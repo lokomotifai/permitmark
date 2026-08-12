@@ -34,7 +34,22 @@ func (client Client) Correlate(ctx context.Context, body CorrelateRequest) (Corr
 	return response.Correlation, err
 }
 
-func (client Client) Health(ctx context.Context) error { return HealthProbe(ctx, client.ipc) }
+func (client Client) Health(ctx context.Context) error {
+	_, err := client.HealthStatus(ctx)
+	return err
+}
+
+func (client Client) HealthStatus(ctx context.Context) (HealthResponse, error) {
+	var response HealthResponse
+	err := client.call(ctx, MethodHealth, emptyBody{}, &response)
+	if err != nil {
+		return HealthResponse{}, err
+	}
+	if response.Status != "live" || response.ProtocolVersion != ipc.ProtocolVersion {
+		return HealthResponse{}, ipc.ErrProtocol
+	}
+	return response, nil
+}
 
 func (client Client) call(ctx context.Context, method string, body, target any) error {
 	requestID, err := randomRequestID()

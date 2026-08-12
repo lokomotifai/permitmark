@@ -14,8 +14,8 @@ once in a fresh TTY session. The verdict is PASS at commit `b302226`, SHA-256
 
 Proofmark's initial compatibility claim is exact Claude Code `2.1.228` with
 binary SHA-256 `43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247`.
-No earlier or later build is implied. The governed production adapter remains
-scheduled for WP-07; the version-pinned codec freezes its observed wire input.
+No earlier or later build is implied. The governed WP-07 adapter uses the
+version-pinned codec and freezes its observed wire input.
 
 The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at
@@ -32,8 +32,19 @@ inside the Proofmark process and emits already-redacted stdout/stderr; the
 PostToolUse handler correlates session, tool-use ID, and ticket, then performs a
 names-only defense-in-depth rescan. PostToolUseFailure emits no invented rewrite
 field and accepts the observed failure only when a rescan proves its text was
-already safe. This local implementation record is not a live compatibility
-verdict until the WP-07 live and independent gates pass.
+already safe.
+
+The WP-07 maker live gate now passes on native macOS with the exact pinned
+Claude binary. One allow, one default deny, and one interactively approved ask
+traverse the production hook, broker, Keychain, evidence, executor, and post
+hook path. The governed executions expose only the named redaction token; the
+deny never starts a child; signed verification reaches sequence 3; and an
+in-memory scan finds zero raw or four contracted Base64 representations across
+Proofmark state, captured output, and the local Claude project-data tree. The
+gate then deletes the explicitly named synthetic Keychain items and the state
+root that was confirmed absent before setup. This remains a maker result, not a
+WP-07 compatibility verdict, until the required independent verifier repeats
+the live gate and records PASS.
 
 ## Maker observations on 2.1.228
 

@@ -1,0 +1,99 @@
+#!/usr/bin/expect -f
+
+if {$argc != 7} {
+    puts stderr "usage: wp07-live-ask.exp CLAUDE SETTINGS PROJECT BINARY SESSION LOG PROMPT"
+    exit 2
+}
+
+lassign $argv claude settings project binary session log_path prompt
+set timeout 1
+match_max 1048576
+log_user 1
+log_file -noappend $log_path
+cd $project
+set binary_dir [file dirname $binary]
+set env(PATH) "$binary_dir:$env(PATH)"
+set mcp_config "{\"mcpServers\":{}}"
+
+spawn -noecho $claude \
+    --settings $settings \
+    --setting-sources "" \
+    --strict-mcp-config \
+    --mcp-config $mcp_config \
+    --tools Bash \
+    --model haiku \
+    --max-budget-usd 0.10 \
+    --permission-mode manual \
+    --disable-slash-commands \
+    --no-chrome \
+    --session-id $session \
+    --debug-file "$log_path.debug" \
+    $prompt
+
+set trust_seen 0
+set approval_seen 0
+set execution_seen 0
+set deadline [expr {[clock seconds] + 90}]
+
+proc file_contains {path needle} {
+    if {![file exists $path]} {
+        return 0
+    }
+    set handle [open $path r]
+    set content [read $handle]
+    close $handle
+    return [expr {[string first $needle $content] >= 0}]
+}
+
+expect {
+    -exact "Yes, I trust this folder" {
+        if {$trust_seen != 0} {
+            puts stderr "duplicate workspace trust prompt"
+            exit 1
+        }
+        set trust_seen 1
+        send -- "\r"
+        exp_continue
+    }
+    -exact "Approve the synthetic WP-07 ask probe." {
+        if {$approval_seen != 0} {
+            puts stderr "duplicate Proofmark approval prompt"
+            exit 1
+        }
+        set approval_seen 1
+        expect -exact "Do you want to proceed?"
+        send -- "\r"
+        exp_continue
+    }
+    -exact "ask:\[PROOFMARK_REDACTED:WP07_LIVE_SECRET\]" {
+        exp_continue
+    }
+    eof {
+        if {$approval_seen != 1 || $execution_seen != 1} {
+            puts stderr "interactive ask evidence incomplete"
+            exit 1
+        }
+        catch wait result
+        exit 0
+    }
+    timeout {
+        set debug_path "$log_path.debug"
+        if {$approval_seen == 0 && [file_contains $debug_path "Hook result has permissionBehavior=ask"]} {
+            set approval_seen 1
+            after 500
+            send -- "\r"
+        }
+        if {$approval_seen == 1 && $execution_seen == 0 && [file_contains $debug_path "ask:\[PROOFMARK_REDACTED:WP07_LIVE_SECRET\]"]} {
+            set execution_seen 1
+            after 5000
+            send -- "\004"
+            after 100
+            send -- "\004"
+        }
+        if {[clock seconds] >= $deadline} {
+            puts stderr "interactive ask timed out"
+            exit 1
+        }
+        exp_continue
+    }
+}

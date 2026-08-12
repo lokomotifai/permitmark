@@ -60,7 +60,9 @@ func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		if err := platform.EnsurePrivateFile(paths.RuntimeDB); err != nil {
 			return brokerError(stderr)
 		}
-		if err := execbroker.ServeProduction(context.Background(), execbroker.ProductionConfig{Endpoint: paths.Socket, RuntimeDB: paths.RuntimeDB, EvidenceDB: paths.EvidenceDB, Catalog: paths.Catalog}); err != nil {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		defer stop()
+		if err := execbroker.ServeProduction(ctx, execbroker.ProductionConfig{Endpoint: paths.Socket, RuntimeDB: paths.RuntimeDB, EvidenceDB: paths.EvidenceDB, Catalog: paths.Catalog}); err != nil {
 			return brokerError(stderr)
 		}
 		return 0

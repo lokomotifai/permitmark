@@ -23,7 +23,8 @@ unexport GOEXPERIMENT
 	test-evidence test-evidence-race \
 	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
 	gate-wp04 test-redaction-50mib gate-wp06 test-broker-kill-matrix \
-	test-broker-cross gate-wp05 test-fake-claude-e2e test-invariants gate-wp07-offline clean
+	test-broker-cross gate-wp05 test-fake-claude-e2e test-invariants \
+	gate-wp07-offline gate-wp07-live clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -137,6 +138,10 @@ test-invariants:
 
 gate-wp07-offline:
 	scripts/gate-wp07-offline.sh
+
+gate-wp07-live:
+	@test -n "$(CLAUDE_BIN)" || { printf '%s\n' "CLAUDE_BIN is required" >&2; exit 2; }
+	scripts/gate-wp07-live.sh "$(CLAUDE_BIN)"
 
 clean:
 	$(GO) clean -cache -testcache
