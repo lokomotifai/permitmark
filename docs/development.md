@@ -22,6 +22,10 @@ decision and a clean gate run. GoReleaser configuration is build-only and has
 publication disabled. The WP-10 release gate additionally requires GoReleaser,
 govulncheck, and an explicitly authorized local vulnerability database; tool or
 database acquisition remains outside hermetic verification.
+The passing WP-10 observation used GoReleaser 2.17.1, govulncheck 1.6.0,
+Syft 1.50.0, and an official `vuln.go.dev` bulk database served to govulncheck
+through an absolute `file://` URL. Reproduction must set `GOVULNDB` to such a
+reviewed local database; the gate refuses an HTTP(S) database URL.
 
 ## Bootstrap boundary
 
