@@ -29,7 +29,7 @@ unexport GOEXPERIMENT
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08
 
 fmt-check:
-	@files="$$($(GOFMT) -l .)"; \
+	@files="$$(find . -path ./artifacts -prune -o -path ./.git -prune -o -type f -name '*.go' -print | sort | xargs $(GOFMT) -l)"; \
 	if test -n "$$files"; then \
 		printf '%s\n' "$$files"; \
 		printf '%s\n' "gofmt check failed" >&2; \
