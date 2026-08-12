@@ -1,0 +1,17 @@
+# Local build and verification output.
+/artifacts/
+/dist/
+/proofmark
+*.test
+*.out
+
+# Local editor and operating-system state.
+.DS_Store
+.idea/
+.vscode/
+
+# Proofmark user state never belongs in a project.
+.proofmark/*.db
+.proofmark/*.db-wal
+.proofmark/*.db-shm
+.proofmark/runtime/

@@ -1,0 +1,9 @@
+version: 1
+default: deny
+rules:
+  - id: local-redaction-proof
+    command: 'printf *{{pm:EXAMPLE_API_KEY}}*'
+    secrets:
+      - EXAMPLE_API_KEY
+    decision: allow
+    reason: Prove local injection and return-path redaction with synthetic data.

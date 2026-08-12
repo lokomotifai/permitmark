@@ -1,0 +1,82 @@
+# Development and hermetic verification
+
+## Toolchain policy
+
+The language floor is Go 1.25. Verification uses the latest installed supported
+patch from the Go 1.25 or Go 1.26 line and rejects automatic toolchain download
+with `GOTOOLCHAIN=local`. WP-00 has no module dependency beyond the standard
+library and uses `GOPROXY=off` with `GOFLAGS=-mod=readonly`.
+Go telemetry is disabled, and Go plus golangci-lint caches are kept under the
+ignored `artifacts/cache` tree so a hermetic gate does not write user-global
+state.
+
+The lint gate requires an installed golangci-lint 2.x binary and uses the
+checked-in v2 configuration. The gate records the complete reported version;
+advancing the accepted major or changing lint semantics requires an engineering
+decision and a clean gate run. GoReleaser configuration is build-only and has
+publication disabled; GoReleaser is not required by WP-00.
+
+## Bootstrap boundary
+
+Tool installation or upgrade is not hermetic verification. It may contact a
+package registry or upstream release host and therefore requires Checkpoint N
+authorization in [PLAN.md](../PLAN.md), including exact tool, destination
+domains, credential use, and data classification.
+
+After that approval, the operator may use the platform's approved package
+manager or an official checksum-verified archive to install:
+
+- a supported Go 1.25.x or 1.26.x toolchain;
+- golangci-lint 2.x compatible with that Go line.
+
+This repository intentionally contains no bootstrap script that downloads or
+executes remote content. The operator records command, resolved version,
+checksum, contacted domains, and UTC timestamp in the authorization ledger
+before treating the tool as available.
+
+## WP-00 environment observation
+
+On 2026-08-12, before implementation-time bootstrap, these local observations
+were made:
+
+    go version
+    zsh: command not found: go
+
+    command -v golangci-lint
+    no path returned
+
+    git --version
+    git version 2.50.1 (Apple Git-155)
+
+The absence of Go and golangci-lint was an observed gate blocker, not implicit
+permission to download them. After explicit Checkpoint N approval, Homebrew
+installed Go 1.26.5 and golangci-lint 2.12.2 from public bottles with analytics
+and automatic update disabled. The command, bottle checksums, network data class,
+and UTC observation are recorded in PLAN.md. `scripts/gate-wp00.sh` captures the
+active `go version`, selected `go env` values, Git, Make, linter version, and
+binary build metadata in its local manifest.
+
+## Commands
+
+With tools already available and the network disabled:
+
+    make fmt-check
+    make vet
+    make lint
+    make test
+    make test-arch
+    make scan-fixtures
+    make build
+    make gate-wp00
+
+`make verify-change` composes the per-change subset. `make gate-wp00` repeats
+those checks, checks module identity and license inputs, builds with cgo disabled,
+executes help/version, verifies there is no Git remote, and records a nonempty
+SHA-256 digest.
+
+## License inputs
+
+WP-00 production code imports only the Go standard library. The distributable
+license inputs are the unmodified Apache License 2.0 text in `LICENSE`, product
+notice in `NOTICE`, and name guidance in `TRADEMARKS.md`. New third-party module
+licenses are recorded at the milestone that first introduces each dependency.

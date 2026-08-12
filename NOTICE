@@ -1,0 +1,12 @@
+Proofmark
+Copyright 2026 Lokomotif AI
+
+This product includes software developed for the Proofmark project.
+
+Proofmark is distributed under the Apache License, Version 2.0. The license does
+not grant permission to use the Proofmark or Lokomotif AI names or marks except
+for reasonable and customary description of origin. See TRADEMARKS.md.
+
+WP-00 production code uses only the Go standard library. Third-party
+attributions will be appended when their owning implementation milestones add
+reviewed dependencies.

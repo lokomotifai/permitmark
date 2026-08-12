@@ -1,0 +1,110 @@
+// Package archtest mechanically enforces the module dependency direction.
+package archtest
+
+import (
+	"encoding/json"
+	"io"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+const modulePath = "github.com/lokomotifai/proofmark"
+
+var allowedInternalImports = map[string][]string{
+	modulePath + "/cmd/proofmark":               {modulePath + "/internal/app"},
+	modulePath + "/internal/app":                {modulePath + "/internal/execbroker", modulePath + "/internal/adapter/claudecode", modulePath + "/internal/dashboard", modulePath + "/internal/platform"},
+	modulePath + "/internal/adapter/claudecode": {modulePath + "/internal/core"},
+	modulePath + "/internal/execbroker":         {modulePath + "/internal/core", modulePath + "/internal/policy", modulePath + "/internal/secret", modulePath + "/internal/redact", modulePath + "/internal/evidence", modulePath + "/internal/ipc"},
+	modulePath + "/internal/dashboard":          {modulePath + "/internal/core", modulePath + "/internal/policy", modulePath + "/internal/evidence"},
+	modulePath + "/internal/policy":             {modulePath + "/internal/core"},
+	modulePath + "/internal/secret":             {modulePath + "/internal/core"},
+	modulePath + "/internal/redact":             {modulePath + "/internal/core"},
+	modulePath + "/internal/evidence":           {modulePath + "/internal/core"},
+	modulePath + "/internal/ipc":                {modulePath + "/internal/core"},
+	modulePath + "/internal/platform":           {modulePath + "/internal/core"},
+	modulePath + "/internal/core":               {},
+	modulePath + "/internal/archtest":           {},
+}
+
+type listedPackage struct {
+	ImportPath string
+	Imports    []string
+	Standard   bool
+}
+
+func TestInternalImportBoundaries(t *testing.T) {
+	t.Parallel()
+
+	packages := listPackages(t)
+	for _, pkg := range packages {
+		if pkg.Standard || !strings.HasPrefix(pkg.ImportPath, modulePath+"/") {
+			continue
+		}
+
+		allowed, known := allowedInternalImports[pkg.ImportPath]
+		if !known && strings.Contains(pkg.ImportPath, "/internal/") {
+			t.Errorf("package %s has no architecture allowlist entry", pkg.ImportPath)
+			continue
+		}
+
+		for _, imported := range pkg.Imports {
+			if !strings.HasPrefix(imported, modulePath+"/internal/") {
+				continue
+			}
+			if !slices.Contains(allowed, imported) {
+				t.Errorf("forbidden internal import edge: %s -> %s", pkg.ImportPath, imported)
+			}
+		}
+	}
+}
+
+func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
+	t.Parallel()
+
+	for _, pkg := range listPackages(t) {
+		if pkg.Standard || !strings.HasPrefix(pkg.ImportPath, modulePath+"/") || pkg.ImportPath == modulePath+"/internal/archtest" {
+			continue
+		}
+		for _, imported := range pkg.Imports {
+			switch imported {
+			case "net", "net/http", "net/rpc", "net/smtp":
+				t.Errorf("WP-00 production package %s imports network package %s", pkg.ImportPath, imported)
+			}
+		}
+	}
+}
+
+func listPackages(t *testing.T) []listedPackage {
+	t.Helper()
+
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate architecture test source")
+	}
+	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
+	command := exec.Command("go", "list", "-json", "-deps", "./...")
+	command.Dir = repositoryRoot
+	output, err := command.Output()
+	if err != nil {
+		t.Fatalf("go list -json -deps ./...: %v", err)
+	}
+
+	decoder := json.NewDecoder(strings.NewReader(string(output)))
+	var packages []listedPackage
+	for {
+		var pkg listedPackage
+		err := decoder.Decode(&pkg)
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("decode go list output: %v", err)
+		}
+		packages = append(packages, pkg)
+	}
+	return packages
+}
