@@ -650,9 +650,11 @@ func TestCanonicalV1Golden(t *testing.T) {
 }
 
 func FuzzVerifyEnvelope(f *testing.F) {
-	records, _ := fixtureChain(&testing.T{})
-	document, _ := json.Marshal(records[0])
-	f.Add(document)
+	document, err := os.ReadFile(filepath.Join("..", "..", "contracts", "evidence", "v1", "envelope-1.json"))
+	if err != nil {
+		f.Fatalf("read fuzz seed: %v", err)
+	}
+	f.Add(bytes.TrimSpace(document))
 	f.Add([]byte(`{"schema_version":1}`))
 	f.Fuzz(func(t *testing.T, input []byte) {
 		_, _ = VerifyEnvelopeJSON(input)
