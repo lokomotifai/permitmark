@@ -342,7 +342,7 @@ func TestReadOnlyPermissionAndCorruptionClassification(t *testing.T) {
 
 func TestReadOnlyDatabaseClassification(t *testing.T) {
 	if runtime.GOOS == "windows" {
-		t.Skip("Unix mode classification")
+		return
 	}
 	anchors := newMemoryAnchors()
 	store, path := openTestStore(t, anchors)
