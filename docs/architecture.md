@@ -8,9 +8,10 @@ streaming matched redaction, signed SQLite evidence, local IPC, and an embedded
 read-only loopback dashboard. The open-source v1 has no remote service, central
 policy, alternate secret backend, other-agent adapter, or commercial package.
 
-WP-03 materializes the native keychain, local identity, name-only catalog, and
-platform state primitives. Later packages appear only in their owning milestone
-with real behavior and tests.
+The repository currently materializes the composition root, Claude adapter,
+core/policy engine, native keychain and local identity, platform state
+primitives, and the signed evidence package. Later packages appear only in
+their owning milestone with real behavior and tests.
 
 ## Dependency direction
 
@@ -89,6 +90,14 @@ the database tail to the external anchor.
 
 Generic map marshaling is never hash input. Evidence export adds record hash,
 signature, and public key without changing the canonical payload.
+
+The database uses WAL journaling, FULL synchronous commits, a bounded busy
+timeout, user-only files, immutable-row triggers, and a versioned migration.
+Append validation completes before `BEGIN IMMEDIATE`; request-key uniqueness
+makes duplicate delivery idempotent. Verification opens query-only when used
+through the read-only constructor and reports bounded classes rather than an
+untrusted record. The committed v1 fixtures are verified a second time by
+`test/consumer`, which imports no Proofmark package.
 
 ## Output boundary
 

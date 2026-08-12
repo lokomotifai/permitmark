@@ -2,12 +2,15 @@
 
 ## Toolchain policy
 
-The language floor is Go 1.25. Verification uses the latest installed supported
-patch from the Go 1.25 or Go 1.26 line and rejects automatic toolchain download
-with `GOTOOLCHAIN=local`. WP-00 has no module dependency beyond the standard
-library. WP-02 adds exact `mvdan.cc/sh/v3` 3.13.1 and
+The language floor is Go 1.26.4 per PLAN.md D-060. Verification uses the latest
+installed Go 1.26 patch and rejects automatic toolchain download with
+`GOTOOLCHAIN=local`. WP-00 has no module dependency beyond the standard library.
+WP-02 adds exact `mvdan.cc/sh/v3` 3.13.1 and
 `go.yaml.in/yaml/v3` 3.0.5 module requirements. All post-bootstrap checks use
 `GOPROXY=off` with `GOFLAGS=-mod=readonly`.
+WP-04 adds the separately authorized `modernc.org/sqlite` v1.56.0 and exact
+`modernc.org/libc` v1.74.4 pair. Its reviewed declared runtime graph is pinned
+in `go.mod`/`go.sum`; the driver embeds SQLite 3.53.3 and remains cgo-free.
 Go telemetry is disabled, and Go plus golangci-lint caches are kept under the
 ignored `artifacts/cache` tree so a hermetic gate does not write user-global
 state.
@@ -28,7 +31,7 @@ domains, credential use, and data classification.
 After that approval, the operator may use the platform's approved package
 manager or an official checksum-verified archive to install:
 
-- a supported Go 1.25.x or 1.26.x toolchain;
+- a supported Go 1.26 toolchain at or above 1.26.4;
 - golangci-lint 2.x compatible with that Go line.
 
 WP-02's separately approved module bootstrap contacted only `proxy.golang.org`
@@ -94,8 +97,11 @@ WP-02 adds the reviewed BSD 3-Clause text for `mvdan.cc/sh/v3` under
 
 WP-03 adds `github.com/lexfrei/keychain` 1.1.1 and its declared graph:
 `github.com/ebitengine/purego` 0.10.1, `github.com/godbus/dbus/v5` 5.2.2,
-and the module-graph-selected `golang.org/x/sys` 0.42.0. Their reviewed terms
+and the combined module-graph-selected `golang.org/x/sys` 0.47.0. Their reviewed terms
 are recorded under `LICENSES/` and attributed in `NOTICE`. Keychain 1.1.1
 declares Go 1.26.4; no published stable tag in the authorized audit preserves
-the former Go 1.25 floor. The primary integration decision supersedes the floor
-before this branch is represented as merged product state.
+the former Go 1.25 floor, so PLAN.md D-060 supersedes it.
+
+WP-04 adds the reviewed BSD 3-Clause texts for `modernc.org/sqlite` and
+`modernc.org/libc`, plus the exact transitive module/license inventory in
+`LICENSES/sqlite-dependency-inventory.md`.

@@ -1,8 +1,9 @@
 # Local operations and recovery
 
-This document describes the v1 state contract. The WP-03 internal keychain and
-state primitives are implemented and native-tested; public initialization,
-broker, evidence database, and dashboard composition remain later milestones.
+This document describes the v1 state contract. The native keychain, local
+identity, platform state, evidence database, and verification/recovery
+primitives are implemented and gated; public CLI composition, broker state, and
+dashboard integration land in later work packages.
 
 ## Persistent locations
 
@@ -63,6 +64,21 @@ operator action; v1 has no signing-key rotation.
 
 Recovery never deletes evidence, silently downgrades schema, falls back to a
 file-backed value, or runs the original placeholder command.
+
+## Evidence verification failures
+
+Evidence verification is read-only. It reports the first failing sequence and
+a bounded class such as `hash`, `signature`, `chain`, `public_key`,
+`anchor_mismatch`, `anchor_ahead`, or `corrupt`; it never prints a complete
+untrusted row. A lagging anchor is not repaired by verification. Writable
+startup recovery advances it only when the anchor identifies an exact prefix
+and every signed extension record verifies. An absent anchor for a nonempty
+database, an anchor ahead of the database, or a different branch requires
+operator investigation and blocks governed execution.
+
+The schema-version-1 compatibility fixtures and independent consumer live in
+`contracts/evidence/v1` and `test/consumer`. Their stable two-record chain head
+is `017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab`.
 
 ## Platform prerequisites
 

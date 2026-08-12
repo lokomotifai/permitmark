@@ -19,6 +19,12 @@ Aleksei Sviridkin, under the BSD 3-Clause license. See LICENSES/keychain.txt.
 
 The keychain dependency graph includes `github.com/ebitengine/purego` version
 0.10.1 under Apache License 2.0, `github.com/godbus/dbus/v5` version 5.2.2
-under the BSD 2-Clause license, and `golang.org/x/sys` version 0.42.0 under the
+under the BSD 2-Clause license, and `golang.org/x/sys` version 0.47.0 under the
 BSD 3-Clause license. See LICENSES/purego.txt, LICENSES/godbus-dbus.txt, and
 LICENSES/golang-x-sys.txt.
+
+This product includes `modernc.org/sqlite` version 1.56.0 and its exact
+`modernc.org/libc` version 1.74.4 pair under BSD 3-Clause terms. The embedded
+SQLite library reports version 3.53.3. See LICENSES/modernc-sqlite.txt,
+LICENSES/modernc-libc.txt, and LICENSES/sqlite-dependency-inventory.md for the
+complete reviewed runtime graph and license inventory.

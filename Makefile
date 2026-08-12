@@ -4,20 +4,24 @@ GO ?= go
 GOFMT ?= gofmt
 GOLANGCI_LINT ?= golangci-lint
 
-export CGO_ENABLED := 0
-export GOTOOLCHAIN := local
-export GOPROXY := off
-export GOFLAGS := -mod=readonly
-export GOENV := off
-export GOTELEMETRY := off
+override export CGO_ENABLED := 0
+override export GOTOOLCHAIN := local
+override export GOPROXY := off
+override export GOSUMDB := off
+override export GOFLAGS := -mod=readonly
+override export GOENV := off
+override export GOTELEMETRY := off
 export GOCACHE := $(CURDIR)/artifacts/cache/go-build
-export GOMODCACHE := $(CURDIR)/artifacts/cache/go-mod
+export GOMODCACHE ?= $(CURDIR)/artifacts/cache/go-mod
 export GOLANGCI_LINT_CACHE := $(CURDIR)/artifacts/cache/golangci-lint
 unexport GOEXPERIMENT
 
 .PHONY: fmt-check vet lint test test-arch build generate-fixture scan-fixtures \
 	verify-change gate-wp00 test-hook-probe-offline test-hook-contract-offline \
-	gate-wp01-live gate-wp02 test-keychain-native gate-wp03 clean
+	gate-wp01-live gate-wp02 test-keychain-native gate-wp03 \
+	test-evidence test-evidence-race \
+	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
+	gate-wp04 clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -85,6 +89,27 @@ test-keychain-native:
 
 gate-wp03:
 	scripts/gate-wp03.sh
+
+test-evidence:
+	$(GO) test ./internal/evidence ./test/consumer -count=1
+
+test-evidence-race:
+	$(GO) test -race ./internal/evidence -run 'Test(ConcurrentAppend|IdempotentAppend|AnchorRecovery)' -count=1
+
+test-evidence-golden:
+	$(GO) test ./internal/evidence -run 'TestCanonicalV1Golden' -count=1
+
+test-inv007:
+	$(GO) test ./internal/evidence -run 'TestINV007TamperDetection' -count=1
+
+fuzz-evidence:
+	$(GO) test ./internal/evidence -fuzz=FuzzVerifyEnvelope -fuzztime=30s
+
+verify-evidence-cgo-free:
+	scripts/verify-evidence-cgo-free.sh
+
+gate-wp04:
+	scripts/gate-wp04.sh
 
 clean:
 	$(GO) clean -cache -testcache
