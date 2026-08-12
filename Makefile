@@ -16,7 +16,8 @@ export GOLANGCI_LINT_CACHE := $(CURDIR)/artifacts/cache/golangci-lint
 unexport GOEXPERIMENT
 
 .PHONY: fmt-check vet lint test test-arch build generate-fixture scan-fixtures \
-	verify-change gate-wp00 test-hook-probe-offline clean
+	verify-change gate-wp00 test-hook-probe-offline test-hook-contract-offline \
+	gate-wp01-live clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -67,6 +68,14 @@ gate-wp00:
 test-hook-probe-offline:
 	$(GO) test ./test/integration/hookprobe -count=1
 	scripts/test-hook-probe-offline.sh
+
+test-hook-contract-offline: test-hook-probe-offline
+	$(GO) test ./internal/adapter/claudecode -count=1
+	@! rg -n --fixed-strings "SYNTHETIC_SENTINEL_FROM_GENERATOR" contracts/claude-code/2.1.228
+
+gate-wp01-live: test-hook-contract-offline
+	@test -n "$(CLAUDE_BIN)" || { printf '%s\n' "CLAUDE_BIN is required" >&2; exit 2; }
+	scripts/gate-wp01-live.sh "$(CLAUDE_BIN)"
 
 clean:
 	$(GO) clean -cache -testcache

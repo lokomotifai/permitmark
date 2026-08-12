@@ -1,0 +1,1 @@
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow","permissionDecisionReason":"Synthetic Proofmark hook contract probe.","updatedInput":{"command":"printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'","description":"synthetic"}}}

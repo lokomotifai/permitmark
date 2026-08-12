@@ -67,6 +67,76 @@ func TestPreAskAndDenyTransport(t *testing.T) {
 	}
 }
 
+func TestPreSentinelModeEmitsOnlySyntheticSentinelCommand(t *testing.T) {
+	t.Parallel()
+
+	input := `{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"printf original"}}`
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	code := run([]string{"--capture-dir", t.TempDir(), "--mode", "pre-sentinel"}, strings.NewReader(input), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("run code = %d, stderr = %q", code, stderr.String())
+	}
+	if !strings.Contains(stdout.String(), "SYNTHETIC_SENTINEL_FROM_GENERATOR") {
+		t.Fatalf("sentinel mode response lacks synthetic sentinel: %q", stdout.String())
+	}
+	if !strings.Contains(stdout.String(), `"permissionDecision":"allow"`) {
+		t.Fatalf("sentinel mode is not an allow decision: %q", stdout.String())
+	}
+}
+
+func TestPreScenarioCommands(t *testing.T) {
+	t.Parallel()
+
+	input := `{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"printf original","description":"synthetic"}}`
+	for _, test := range []struct {
+		mode        string
+		want        string
+		wantTimeout bool
+	}{
+		{mode: "pre-stdout", want: "PROOFMARK_SYNTHETIC_STDOUT"},
+		{mode: "pre-stderr", want: "PROOFMARK_SYNTHETIC_STDERR"},
+		{mode: "pre-both", want: "PROOFMARK_SYNTHETIC_STDERR"},
+		{mode: "pre-child-nonzero", want: "exit 17"},
+		{mode: "pre-tool-timeout", want: "sleep 2", wantTimeout: true},
+		{mode: "pre-large", want: "52428800"},
+	} {
+		test := test
+		t.Run(test.mode, func(t *testing.T) {
+			t.Parallel()
+			var stdout bytes.Buffer
+			var stderr bytes.Buffer
+			code := run([]string{"--capture-dir", t.TempDir(), "--mode", test.mode}, strings.NewReader(input), &stdout, &stderr)
+			if code != 0 {
+				t.Fatalf("code = %d, stderr = %q", code, stderr.String())
+			}
+			if !strings.Contains(stdout.String(), test.want) {
+				t.Fatalf("response %q does not contain %q", stdout.String(), test.want)
+			}
+			if test.wantTimeout && !strings.Contains(stdout.String(), `"timeout":100`) {
+				t.Fatalf("response does not replace timeout: %q", stdout.String())
+			}
+		})
+	}
+}
+
+func TestParallelModeRecordsBoundedTiming(t *testing.T) {
+	t.Parallel()
+
+	captureDir := t.TempDir()
+	input := `{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"printf original"}}`
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	code := run([]string{"--capture-dir", captureDir, "--mode", "pre-parallel", "--delay", "2ms"}, strings.NewReader(input), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("code = %d, stderr = %q", code, stderr.String())
+	}
+	matches, err := filepath.Glob(filepath.Join(captureDir, "timing-*.json"))
+	if err != nil || len(matches) != 1 {
+		t.Fatalf("timing captures = %v, err = %v", matches, err)
+	}
+}
+
 func TestPostReplacementDoesNotReturnSyntheticSentinel(t *testing.T) {
 	t.Parallel()
 
@@ -96,6 +166,7 @@ func TestMalformedAndNonzeroModesAreObservable(t *testing.T) {
 	}{
 		{mode: "malformed-output", wantCode: 0, wantStdout: "{"},
 		{mode: "nonzero", wantCode: 23},
+		{mode: "exit-two", wantCode: 2},
 	} {
 		test := test
 		t.Run(test.mode, func(t *testing.T) {
@@ -185,8 +256,30 @@ func TestWriteSettingsUsesExecFormAndRestrictedMode(t *testing.T) {
 	if !bytes.Contains(content, []byte(`"args"`)) || !bytes.Contains(content, []byte(`"pre-ask"`)) {
 		t.Fatalf("settings do not contain exec-form args: %s", content)
 	}
+	if !bytes.Contains(content, []byte(`$(touch PROOFMARK_SHELL_INTERPRETED);*?`)) {
+		t.Fatalf("settings do not contain literal shell-metacharacter argv: %s", content)
+	}
 	if bytes.Contains(content, []byte(`"command":"sh"`)) || bytes.Contains(content, []byte(`"command":"bash"`)) {
 		t.Fatalf("settings introduce a shell intermediary: %s", content)
+	}
+
+	parallelPath := filepath.Join(root, "parallel.json")
+	code = run([]string{
+		"--mode", "write-settings",
+		"--settings-output", parallelPath,
+		"--probe-binary", binaryPath,
+		"--capture-dir", captureDir,
+		"--pre-mode", "pre-parallel",
+	}, strings.NewReader(""), &stdout, &stderr)
+	if code != 0 {
+		t.Fatalf("parallel settings code = %d, stderr = %q", code, stderr.String())
+	}
+	parallelContent, err := os.ReadFile(parallelPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(parallelContent, []byte(`"--delay"`)) || !bytes.Contains(parallelContent, []byte(`"1s"`)) {
+		t.Fatalf("parallel settings lack bounded overlap delay: %s", parallelContent)
 	}
 }
 

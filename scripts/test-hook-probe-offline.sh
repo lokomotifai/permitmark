@@ -17,7 +17,7 @@ test -x "$prepared_root/bin/hookprobe"
 test -s "$prepared_root/project/.claude/settings.probe.json"
 test -s "$prepared_root/manifest.txt"
 grep -q '^network_activity=none$' "$prepared_root/manifest.txt"
-grep -q '^live_execution=not_performed_checkpoint_A_pending$' "$prepared_root/manifest.txt"
+grep -q '^live_execution=not_performed$' "$prepared_root/manifest.txt"
 
 response=$(
 	printf '%s\n' '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"printf {{pm:EXAMPLE_API_KEY}}","timeout":120000,"run_in_background":false}}' |

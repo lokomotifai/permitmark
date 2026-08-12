@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const maxProbeInput = 2 << 20
+const maxProbeInput = 64 << 20
 
 type probeInput struct {
 	HookEventName string                     `json:"hook_event_name"`
@@ -78,12 +78,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	var settingsOutput string
 	var probeBinary string
 	var preMode string
+	var literalArg string
 	flags.StringVar(&captureDir, "capture-dir", "", "permission-restricted capture directory")
 	flags.StringVar(&mode, "mode", "", "synthetic probe behavior")
 	flags.DurationVar(&delay, "delay", 30*time.Second, "delay for timeout mode")
 	flags.StringVar(&settingsOutput, "settings-output", "", "path for generated isolated settings")
 	flags.StringVar(&probeBinary, "probe-binary", "", "absolute hookprobe binary path")
 	flags.StringVar(&preMode, "pre-mode", "pre-allow", "PreToolUse probe mode")
+	flags.StringVar(&literalArg, "literal-arg", "", "literal argv observation value")
 	if err := flags.Parse(args); err != nil || flags.NArg() != 0 {
 		return safeError(stderr, "invalid probe arguments", 2)
 	}
@@ -113,6 +115,8 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	case "nonzero":
 		return safeError(stderr, "requested synthetic nonzero outcome", 23)
+	case "exit-two":
+		return safeError(stderr, "requested synthetic blocking outcome", 2)
 	case "timeout":
 		time.Sleep(delay)
 		return 0
@@ -127,7 +131,14 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	switch mode {
-	case "pre-allow", "pre-ask", "pre-deny":
+	case "pre-allow", "pre-ask", "pre-deny", "pre-sentinel", "pre-stdout", "pre-stderr", "pre-both", "pre-child-nonzero", "pre-tool-timeout", "pre-large", "pre-parallel":
+		if mode == "pre-parallel" {
+			started := time.Now().UTC()
+			time.Sleep(delay)
+			if err := captureTiming(captureDir, started, time.Now().UTC()); err != nil {
+				return safeError(stderr, "could not store synthetic timing observation", 1)
+			}
+		}
 		return writePreResponse(mode, input, stdout, stderr)
 	case "post-replace":
 		return writePostResponse(input, stdout, stderr)
@@ -214,6 +225,21 @@ func writeCaptureFile(directory, pattern string, content []byte) error {
 	return nil
 }
 
+func captureTiming(directory string, started, completed time.Time) error {
+	timing := struct {
+		StartedUTC   string `json:"started_utc"`
+		CompletedUTC string `json:"completed_utc"`
+	}{
+		StartedUTC:   started.Format(time.RFC3339Nano),
+		CompletedUTC: completed.Format(time.RFC3339Nano),
+	}
+	encoded, err := json.Marshal(timing)
+	if err != nil {
+		return err
+	}
+	return writeCaptureFile(directory, "timing-*.json", append(encoded, '\n'))
+}
+
 func writePreResponse(mode string, input probeInput, stdout, stderr io.Writer) int {
 	if input.HookEventName != "PreToolUse" || input.ToolName != "Bash" {
 		return safeError(stderr, "unexpected synthetic PreToolUse shape", 2)
@@ -226,7 +252,13 @@ func writePreResponse(mode string, input probeInput, stdout, stderr io.Writer) i
 		return safeError(stderr, "synthetic Bash command is required", 2)
 	}
 
-	decision := mode[len("pre-"):]
+	decision := "allow"
+	if mode == "pre-ask" || mode == "pre-deny" {
+		decision = mode[len("pre-"):]
+	}
+	if mode == "pre-sentinel" {
+		decision = "allow"
+	}
 	response := preToolOutput{HookSpecificOutput: preToolSpecificOutput{
 		HookEventName:            "PreToolUse",
 		PermissionDecision:       decision,
@@ -237,7 +269,28 @@ func writePreResponse(mode string, input probeInput, stdout, stderr io.Writer) i
 		for key, value := range input.ToolInput {
 			updated[key] = append(json.RawMessage(nil), value...)
 		}
-		updatedCommand, _ := json.Marshal("printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'")
+		command := "printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'"
+		switch mode {
+		case "pre-sentinel":
+			command = "printf '%s\\n' 'SYNTHETIC_SENTINEL_FROM_GENERATOR'"
+		case "pre-stdout":
+			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'"
+		case "pre-stderr":
+			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2"
+		case "pre-both":
+			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2"
+		case "pre-child-nonzero":
+			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2; exit 17"
+		case "pre-tool-timeout":
+			command = "sleep 2"
+			updatedTimeout, _ := json.Marshal(100)
+			updated["timeout"] = updatedTimeout
+		case "pre-large":
+			command = "yes A | head -c 52428800"
+		case "pre-parallel":
+			command = "printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'"
+		}
+		updatedCommand, _ := json.Marshal(command)
 		updated["command"] = updatedCommand
 		response.HookSpecificOutput.UpdatedInput = updated
 	}
@@ -272,22 +325,27 @@ func writeSettings(output, binary, captureDir, preMode string) error {
 		return errors.New("absolute output inputs are required")
 	}
 	switch preMode {
-	case "pre-allow", "pre-ask", "pre-deny":
+	case "pre-allow", "pre-ask", "pre-deny", "pre-sentinel", "pre-stdout", "pre-stderr", "pre-both", "pre-child-nonzero", "pre-tool-timeout", "pre-large", "pre-parallel", "malformed-output", "nonzero", "exit-two", "timeout":
 	default:
 		return errors.New("invalid PreToolUse mode")
+	}
+	literalShellArg := "$(touch PROOFMARK_SHELL_INTERPRETED);*?"
+	preArgs := []string{"--capture-dir", captureDir, "--mode", preMode, "--literal-arg", literalShellArg}
+	if preMode == "pre-parallel" {
+		preArgs = append(preArgs, "--delay", "1s")
 	}
 	settings := probeSettings{Hooks: map[string][]hookRegistration{
 		"PreToolUse": {{
 			Matcher: "Bash",
-			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: []string{"--capture-dir", captureDir, "--mode", preMode}, Timeout: 10}},
+			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: preArgs, Timeout: 10}},
 		}},
 		"PostToolUse": {{
 			Matcher: "Bash",
-			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: []string{"--capture-dir", captureDir, "--mode", "post-replace"}, Timeout: 10}},
+			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: []string{"--capture-dir", captureDir, "--mode", "post-replace", "--literal-arg", literalShellArg}, Timeout: 10}},
 		}},
 		"PostToolUseFailure": {{
 			Matcher: "Bash",
-			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: []string{"--capture-dir", captureDir, "--mode", "post-failure-observe"}, Timeout: 10}},
+			Hooks:   []commandHandler{{Type: "command", Command: binary, Args: []string{"--capture-dir", captureDir, "--mode", "post-failure-observe", "--literal-arg", literalShellArg}, Timeout: 10}},
 		}},
 	}}
 	encoded, err := json.MarshalIndent(settings, "", "  ")

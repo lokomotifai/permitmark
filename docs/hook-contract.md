@@ -2,24 +2,91 @@
 
 ## Observation status
 
-No authenticated live Claude Code probe has been authorized or run in this
-repository. The compatibility floor `2.1.223`, documented event fields, exec-form
-handler behavior, settings precedence, native `ask` transport, failure shape,
-and concurrency semantics are planning hypotheses until WP-01 records a
-synthetic live observation and an independent verifier repeats it.
+Checkpoint A was approved on 2026-08-12 for a disposable project and synthetic
+prompts/tool calls only. Preflight upgraded the installed Homebrew cask build
+`2.1.221` to the official native Claude Code `2.1.228` build, SHA-256
+`43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247`.
+The maker has now run all bounded live synthetic observations and committed
+normalized fixtures. An independent repeat is still required before a
+compatibility claim is made.
 
-Proofmark therefore makes no current Claude Code compatibility claim. Production
-hook adapter packages must not be implemented against assumed JSON while the
-live-probe checkpoint is pending.
+Proofmark therefore makes no current Claude Code compatibility claim. The
+version-pinned codec exists only to enforce the observed fixture contract; the
+governed production adapter remains blocked on the independent gate.
 
-The repository does contain a non-production synthetic observer at
+The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at
 `scripts/live-hook-probe.sh`. `make test-hook-probe-offline` proves that the
 observer captures stdin and literal argv in mode-0600 files, emits selectable
 allow/ask/deny and post-replacement probe responses, preserves optional Bash
 input fields, uses exec-form settings, and makes no Claude or network call. The
-launcher deliberately refuses any action other than offline `prepare` until
-Checkpoint A is recorded.
+launcher refuses live execution without the exact recorded Checkpoint A token.
+
+## Maker observations on 2.1.228
+
+- Exec-form `command` plus `args` passed shell metacharacters literally; no shell
+  marker file was created.
+- PreToolUse `allow` replaced Bash input. PostToolUse received the replaced input
+  and structured Bash response, and `updatedToolOutput` replaced what the model
+  saw.
+- PreToolUse `deny` produced no PostToolUse. Print-mode `ask` was rejected with
+  no later hook event; interactive approval displayed Claude's native permission
+  dialog and was inferable only from execution plus PostToolUse.
+- A synthetic sentinel returned in PreToolUse `updatedInput` was retained in the
+  local Claude transcript even though PostToolUse replaced the model-visible
+  output. Post replacement is therefore too late to protect transcript storage.
+- Malformed hook JSON, hook exit `23`, and a 10-second hook timeout all failed
+  open: Claude executed the original Bash command and then ran PostToolUse.
+  Exact exit `2` instead blocked the command and produced no PostToolUse, matching
+  the native `/hooks` help. D-058 permits only structured `deny` or exact exit 2;
+  the handler must complete before Claude's timeout.
+- Successful Bash stderr was merged into `tool_response.stdout`; the observed
+  `stderr` field stayed empty. A nonzero child and a Bash timeout instead emitted
+  PostToolUseFailure with `error`, `duration_ms`, and `is_interrupt`, but no
+  `tool_response`. The empty `{}` observer response did not rewrite that failure.
+- A 50 MiB stdout was persisted before PostToolUse. The hook received a 29,999
+  character preview plus `persistedOutputPath` and `persistedOutputSize`; the
+  persisted file was exactly 52,428,800 bytes and mode 0644 inside Claude's local
+  project-data tree. Two delayed PreToolUse intervals overlapped and retained
+  distinct `tool_use_id` values.
+- One synthetic scalar proved command-line settings over local project and local
+  project over shared project. `/status` showed version 2.1.228 and `Command line
+  arguments`. `/hooks` displayed zero configured hooks even though command-line
+  exec-form hooks were active in live print sessions, so that UI does not expose
+  this settings source. Real user and managed settings were not modified; the
+  isolated session had no plugin source.
+
+These observations use only unmistakably synthetic strings. Raw maker evidence
+is permission-restricted and ignored under `artifacts/gates/WP-01/maker/`; only
+sanitized normalized fixtures will enter `contracts/claude-code/2.1.228/`.
+
+Raw stream/debug/transcript captures also show Claude's upstream analytics flag
+as enabled. Proofmark did not enable a local OpenTelemetry exporter, so no OTel
+artifact is claimed. The raw UI transcript contains local account metadata and
+is deliberately ignored; normalized committed fixtures contain none.
+
+## Supported input and output
+
+The initial compatibility claim is exact Claude Code `2.1.228` (D-059). Hook
+stdin has common nonempty `session_id`, `transcript_path`, `cwd`, `prompt_id`,
+`permission_mode`, `hook_event_name`, `tool_name`, `tool_input`, and
+`tool_use_id`; `effort.level` is optional. Bash input requires `command` and may
+include `description`, `timeout`, and `run_in_background`.
+
+PostToolUse adds `duration_ms` and a structured `tool_response` with `stdout`,
+`stderr`, `interrupted`, `isImage`, and `noOutputExpected`. Large output may add
+the paired persisted path and size. PostToolUseFailure instead adds
+`duration_ms`, `error`, and `is_interrupt` and has no `tool_response`.
+
+PreToolUse emits `hookSpecificOutput` with event name, `allow`/`ask`/`deny`, a
+bounded reason, and secret-free `updatedInput` for allow/ask. PostToolUse emits a
+structured Bash `updatedToolOutput`. PostToolUseFailure has no observed rewrite
+field and Proofmark does not invent one.
+
+The offline codec accepts at most one 1 MiB JSON object and rejects unknown or
+unsupported events/tools, missing required fields, duplicate keys, extra JSON
+documents, unexpected fields, and type mismatches. The observed 50 MiB command
+still produced hook JSON below that cap because Claude supplied a bounded preview.
 
 ## Security constraint that does not depend on field spelling
 
