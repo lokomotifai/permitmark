@@ -120,7 +120,7 @@ gate-wp06:
 
 test-broker-kill-matrix:
 	$(GO) test ./internal/execbroker -run '^TestBrokerKillMatrix$$' -count=1 -v
-	$(GO) test ./test/integration -run '^TestBrokerAutoStartSingleInstance$$' -count=1 -v
+	$(GO) test ./test/integration -run '^TestBroker(AutoStartSingleInstance|DetachedReadiness)$$' -count=1 -v
 
 test-broker-cross:
 	scripts/verify-broker-cross.sh

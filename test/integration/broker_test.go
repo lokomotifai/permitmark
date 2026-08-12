@@ -90,6 +90,36 @@ func TestBrokerAutoStartSingleInstance(t *testing.T) {
 	}
 }
 
+func TestBrokerDetachedReadiness(t *testing.T) {
+	root := shortTemp(t, "pm-detached-")
+	endpoint := filepath.Join(root, "broker.sock")
+	marker := filepath.Join(root, "starts")
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	start := func() error {
+		return ipc.StartDetached(os.Args[0], "-test.run=^TestBrokerProcessHelper$", "--", endpoint, marker)
+	}
+	if err := ipc.EnsureRunning(ctx, endpoint, filepath.Join(root, "startup.lock"), start, execbroker.HealthProbe); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(marker)
+	if err != nil || bytes.Count(data, []byte("started\n")) != 1 {
+		t.Fatalf("detached marker=%q err=%v", data, err)
+	}
+	shutdownProcessBroker(t, endpoint)
+	for {
+		_, statErr := os.Lstat(endpoint)
+		if errors.Is(statErr, os.ErrNotExist) {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal("detached broker did not shut down cleanly")
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+}
+
 func TestBrokerProcessHelper(t *testing.T) {
 	separator := -1
 	for index, arg := range os.Args {

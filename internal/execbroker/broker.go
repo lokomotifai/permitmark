@@ -297,6 +297,21 @@ func (broker *Broker) Claim(ctx context.Context, ticketID string, ownerPID int64
 	if _, err := core.ParseExecutionID(ticketID); err != nil {
 		return Ticket{}, err
 	}
+	persisted, err := broker.config.Runtime.Ticket(ctx, ticketID)
+	if err != nil {
+		return Ticket{}, err
+	}
+	document, err := broker.config.Policies.Load(ctx, persisted.PolicyPath, filepath.Dir(persisted.PolicyPath))
+	if err != nil || document.Path != persisted.PolicyPath || document.Digest.String() != persisted.PolicyDigest {
+		return Ticket{}, core.NewError(core.ErrPolicyUnavailable)
+	}
+	verification, err := broker.config.Evidence.Verify(ctx)
+	if err != nil || !verification.AnchorMatch {
+		return Ticket{}, ErrEvidenceUnavailable
+	}
+	if err := broker.config.Policies.Confirm(ctx, document); err != nil {
+		return Ticket{}, core.NewError(core.ErrPolicyUnavailable)
+	}
 	return broker.config.Runtime.Claim(ctx, ticketID, ownerPID, ownerStartNonce, broker.config.Clock().UTC())
 }
 

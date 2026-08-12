@@ -35,7 +35,7 @@ run test "$GOSUMDB" = off
 run test "$CGO_ENABLED" = 0
 run go test ./internal/ipc ./internal/execbroker ./internal/platform -count=1
 run go test -race ./internal/ipc ./internal/execbroker -count=1
-run go test ./test/integration -run 'Test(BrokerAutoStartSingleInstance|PeerIdentity|TicketSingleUse|DuplicateDelivery|RestartBetweenIssueAndClaim|EvidenceFailureIssuesNoTicket)' -count=1 -v
+run go test ./test/integration -run 'Test(BrokerAutoStartSingleInstance|BrokerDetachedReadiness|PeerIdentity|TicketSingleUse|DuplicateDelivery|RestartBetweenIssueAndClaim|EvidenceFailureIssuesNoTicket)' -count=1 -v
 run make test-broker-kill-matrix
 run go test ./internal/execbroker -run 'Test(RuntimeExpiryCleanupAndNoPersistedSyntheticValue|DuplicateDeliveryEvidenceCardinalityAndTicketSingleUse|EvidenceFailureIssuesNoTicket)' -count=1 -v
 run make test-broker-cross

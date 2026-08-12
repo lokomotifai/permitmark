@@ -49,6 +49,9 @@ WP-10 native Windows gate observes its ACL and peer identity on a real host.
 
 Unclaimed allow/ask tickets expire after five minutes. Claim is one atomic
 runtime transaction binding the ticket to an owner PID and process-start nonce.
+A claim re-reads the exact stored policy path, requires its digest to match,
+and verifies the evidence chain and keychain anchor before it consumes the
+ticket.
 A broker restart retains issued tickets, converts a claimed ticket to a
 non-claimable orphan, and never changes evidence. Cleanup may remove terminal
 ticket detail after 24 hours, but retains secret-free task results and

@@ -215,6 +215,22 @@ func TestRestartBetweenIssueAndClaimAndOrphanNeverReclaims(t *testing.T) {
 	}
 }
 
+func TestClaimDependencyFailureDoesNotConsumeTicket(t *testing.T) {
+	broker, _, evidenceStore, request := newTestBroker(t)
+	issued, err := broker.EvaluateAndIssue(context.Background(), request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidenceStore.verifyErr = ErrEvidenceUnavailable
+	if _, err := broker.Claim(context.Background(), issued.TicketID, 2101, "blocked-claim"); !errors.Is(err, ErrEvidenceUnavailable) {
+		t.Fatalf("blocked claim=%v", err)
+	}
+	evidenceStore.verifyErr = nil
+	if _, err := broker.Claim(context.Background(), issued.TicketID, 2102, "recovered-claim"); err != nil {
+		t.Fatalf("ticket consumed before dependencies recovered: %v", err)
+	}
+}
+
 func TestRuntimeExpiryCleanupAndNoPersistedSyntheticValue(t *testing.T) {
 	broker, runtimeStore, _, request := newTestBroker(t)
 	issued, err := broker.EvaluateAndIssue(context.Background(), request)

@@ -310,6 +310,10 @@ func (store *RuntimeStore) Claim(ctx context.Context, ticketID string, ownerPID 
 	return ticket, nil
 }
 
+func (store *RuntimeStore) Ticket(ctx context.Context, ticketID string) (Ticket, error) {
+	return queryTicket(ctx, store.db, ticketID)
+}
+
 func (store *RuntimeStore) Complete(ctx context.Context, ticketID string, state TicketState, safeError string, now time.Time) error {
 	if state != StateCompleted && state != StateFailed || (safeError != "" && !validSafeToken(safeError, 64)) {
 		return ErrRuntimeUnsafe
