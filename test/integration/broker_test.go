@@ -350,7 +350,7 @@ func newBrokerEnvironmentAt(t *testing.T, failName, runtimePath string, evidence
 	server, _ := ipc.NewServer(listener, service)
 	done := make(chan error, 1)
 	go func() { done <- server.Serve() }()
-	return &brokerEnvironment{endpoint: endpoint, runtimePath: runtimePath, runtime: store, evidence: evidenceStore, server: server, done: done, request: execbroker.EvaluateRequest{Agent: "claude-code", Session: "integration-session", Task: "integration-task", WorkingDir: "/synthetic", OriginalCommand: "printf %s {{pm:ALPHA_SECRET}} {{pm:BETA_SECRET}}"}}
+	return &brokerEnvironment{endpoint: endpoint, runtimePath: runtimePath, runtime: store, evidence: evidenceStore, server: server, done: done, request: execbroker.EvaluateRequest{Agent: "claude-code", Session: "integration-session", Task: "integration-task", WorkingDir: filepath.Dir(runtimePath), OriginalCommand: "printf %s {{pm:ALPHA_SECRET}} {{pm:BETA_SECRET}}"}}
 }
 func (environment *brokerEnvironment) close() {
 	_ = environment.server.Close()
