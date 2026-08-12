@@ -10,8 +10,10 @@ policy, alternate secret backend, other-agent adapter, or commercial package.
 
 The repository currently materializes the composition root, Claude adapter,
 core/policy engine, native keychain and local identity, platform state
-primitives, and the signed evidence package. Later packages appear only in
-their owning milestone with real behavior and tests.
+primitives, the signed evidence package, and bounded streaming redaction. Later
+packages appear only in their owning milestone with real behavior and tests.
+The redaction package is an adapter-neutral in-memory component; it does not
+import process, filesystem, network, keychain, evidence, or Claude Code code.
 
 ## Dependency direction
 
@@ -102,14 +104,40 @@ untrusted record. The committed v1 fixtures are verified a second time by
 ## Output boundary
 
 For each value used in one execution, the redactor derives raw, standard-base64
-padded/unpadded, and URL-safe-base64 padded/unpadded patterns. Per-stream
-scanners retain no more than the longest-pattern-minus-one suffix plus fixed I/O
-buffers, choose the longest match at a position, and replace it with
-`[PROOFMARK_REDACTED:NAME]`. A write or allocation failure cancels the child;
-there is no passthrough, spill, truncation, or stream concatenation.
+padded/unpadded, and URL-safe-base64 padded/unpadded byte patterns. Identical
+patterns are deduplicated without converting them to strings. The constructor
+takes ownership of value buffers and zeroes them after building its automaton;
+the automaton's derived edge bytes and every per-stream pending buffer are
+zeroed at successful close or coordinated failure. Pattern-bearing types have
+no exported formatting or debugging surface.
 
-The opt-in high-entropy scanner runs only after matched redaction. Arbitrary
-encoding discovery and generic DLP are outside the default guarantee.
+Stdout and stderr use independent scanner states over one immutable pattern
+automaton. Each scanner keeps a ring with at most the longest-pattern-minus-one
+bytes between calls, plus a fixed 32 KiB safe-output buffer. A transient final
+lookahead byte proves the oldest starting position before it is emitted. At one
+starting offset the longest complete pattern wins; an equal-length tie chooses
+the lexicographically smallest validated secret name. Scanning then resumes
+after that leftmost replacement, so overlapping starts inside a replaced range
+do not produce another token. Repetition and adjacency do. EOF alone proves and
+emits an unmatched partial prefix. Invalid UTF-8 child output remains byte exact.
+
+The replacement is exactly `[PROOFMARK_REDACTED:NAME]`. A short destination
+write, destination error, non-EOF source error, or explicit abort poisons both
+streams, invokes the execution cancellation callback at most once, zeroes owned
+state after in-flight scanning stops, and never emits an unscanned remainder.
+The original destinations remain caller-owned and are not closed. Normal EOF
+flushes both streams exactly. There is no passthrough, disk spill, whole-output
+buffer, stream concatenation, drop, or retry through an unreliable writer.
+
+The opt-in high-entropy scanner runs after matched redaction and is unreachable
+from the default options. It considers maximal runs of 32 through 512 ASCII
+characters from alphanumeric plus `_./+=-`, requires at least three of uppercase,
+lowercase, digit, and punctuation, and requires Shannon entropy of at least 4.0
+bits per character. A qualifying run becomes
+`[PROOFMARK_REDACTED:HIGH_ENTROPY]`; longer or nonqualifying runs remain exact.
+Arbitrary transformations, hexadecimal, percent encoding, compression,
+encryption, split-across-stream values, generic DLP, and other encoding discovery
+are outside default raw/base64 matched coverage.
 
 ## Local communication and network boundary
 

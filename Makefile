@@ -21,7 +21,7 @@ unexport GOEXPERIMENT
 	gate-wp01-live gate-wp02 test-keychain-native gate-wp03 \
 	test-evidence test-evidence-race \
 	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
-	gate-wp04 clean
+	gate-wp04 test-redaction-50mib gate-wp06 clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -110,6 +110,12 @@ verify-evidence-cgo-free:
 
 gate-wp04:
 	scripts/gate-wp04.sh
+
+test-redaction-50mib:
+	$(GO) test ./internal/redact -run '^TestStreaming50MiB$$' -count=1 -v
+
+gate-wp06:
+	scripts/gate-wp06.sh
 
 clean:
 	$(GO) clean -cache -testcache

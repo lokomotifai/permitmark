@@ -84,10 +84,12 @@ func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
 	}
 }
 
-func TestCorePolicyHaveNoInfrastructureImports(t *testing.T) {
+func TestCorePolicyRedactHaveNoInfrastructureImports(t *testing.T) {
 	t.Parallel()
 	for _, pkg := range listPackages(t) {
-		if pkg.ImportPath != modulePath+"/internal/core" && pkg.ImportPath != modulePath+"/internal/policy" {
+		if pkg.ImportPath != modulePath+"/internal/core" &&
+			pkg.ImportPath != modulePath+"/internal/policy" &&
+			pkg.ImportPath != modulePath+"/internal/redact" {
 			continue
 		}
 		for _, imported := range pkg.Imports {
