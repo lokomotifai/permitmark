@@ -233,7 +233,8 @@ test-wp12-ledger:
 gate-wp12-dogfood:
 	scripts/gate-wp12-dogfood.sh
 
-verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-redaction-50mib build-snapshot gate-platform-native verify-no-egress verify-no-secret-artifacts
+verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-redaction-50mib build-snapshot gate-platform-native verify-no-egress
+	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS='dist artifacts/gates/WP-10 artifacts/cache'
 
 clean:
 	$(GO) clean -cache -testcache
