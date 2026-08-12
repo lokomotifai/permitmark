@@ -91,11 +91,19 @@ With tools already available and the network disabled:
     make build-snapshot
     make verify-release-artifacts
     make gate-wp10-local-core
+    make verify-nightly
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
 executes help/version, verifies there is no Git remote, and records a nonempty
 SHA-256 digest.
+
+`make verify-nightly` is the exact disabled nightly-workflow command. It clears
+the test cache, runs all eleven invariants, broker kill/restart cases, the 50 MiB
+redaction stream, rebuilds the local snapshot needed by the native archive
+observation, repeats the macOS native gate, and finishes with zero-egress and
+raw/four-Base64 artifact scans. It remains network-disabled and performs no
+publication.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,
