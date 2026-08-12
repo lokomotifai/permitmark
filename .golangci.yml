@@ -19,10 +19,18 @@ linters:
       enable-all: true
       disable:
         - fieldalignment
+  exclusions:
+    paths:
+      - ^artifacts/
+      - ^dist/
 
 formatters:
   enable:
     - gofmt
+  exclusions:
+    paths:
+      - ^artifacts/
+      - ^dist/
 
 issues:
   max-issues-per-linter: 0
