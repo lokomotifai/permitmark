@@ -34,17 +34,17 @@ names-only defense-in-depth rescan. PostToolUseFailure emits no invented rewrite
 field and accepts the observed failure only when a rescan proves its text was
 already safe.
 
-The WP-07 maker live gate now passes on native macOS with the exact pinned
-Claude binary. One allow, one default deny, and one interactively approved ask
-traverse the production hook, broker, Keychain, evidence, executor, and post
-hook path. The governed executions expose only the named redaction token; the
-deny never starts a child; signed verification reaches sequence 3; and an
-in-memory scan finds zero raw or four contracted Base64 representations across
-Proofmark state, captured output, and the local Claude project-data tree. The
-gate then deletes the explicitly named synthetic Keychain items and the state
-root that was confirmed absent before setup. This remains a maker result, not a
-WP-07 compatibility verdict, until the required independent verifier repeats
-the live gate and records PASS.
+The WP-07 maker and independent live gates pass on native macOS with the exact
+pinned Claude binary. One allow, one default deny, and one interactively
+approved ask traverse the production hook, broker, Keychain, evidence,
+executor, and post-hook path. The governed executions expose only the named
+redaction token; the deny never starts a child; signed verification reaches
+sequence 3; and the independent in-memory scan found zero raw or four
+contracted Base64 representations across 111 retained Proofmark/Claude files
+and 158,748,225 bytes. Both gates delete the explicitly named synthetic
+Keychain items and the state root that was confirmed absent before setup.
+Independent PASS at commit `445b9cb` has verdict SHA-256
+`f61e10b6393aa1af73ece2624573cb30bdfb04d66ec85302babb55c3fc907207`.
 
 ## Maker observations on 2.1.228
 
