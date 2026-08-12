@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "policy_digest": "a6eb85d8c9f46496472de29fbdc55711d625bcb366517cac662ef873ab562fe9",
+  "cases": [
+    {
+      "name": "first-match-ask",
+      "decision": "ask",
+      "rule_id": "synthetic-read",
+      "safe_reason": "rule_ask"
+    },
+    {
+      "name": "allowlist-miss",
+      "decision": "deny",
+      "rule_id": "synthetic-read",
+      "safe_reason": "allowlist_miss"
+    },
+    {
+      "name": "matched-deny",
+      "decision": "deny",
+      "rule_id": "synthetic-deny",
+      "safe_reason": "rule_deny"
+    },
+    {
+      "name": "default-deny",
+      "decision": "deny",
+      "rule_id": "default-deny",
+      "safe_reason": "default_deny"
+    }
+  ]
+}

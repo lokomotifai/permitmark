@@ -1,0 +1,13 @@
+version: 1
+default: deny
+rules:
+  - id: repeated
+    command: 'printf *'
+    secrets: [EXAMPLE_API_KEY]
+    decision: deny
+    reason: Synthetic rule one.
+  - id: repeated
+    command: 'curl *'
+    secrets: [EXAMPLE_API_KEY]
+    decision: deny
+    reason: Synthetic rule two.

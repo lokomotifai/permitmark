@@ -28,6 +28,7 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/internal/platform":           {modulePath + "/internal/core"},
 	modulePath + "/internal/core":               {},
 	modulePath + "/internal/archtest":           {},
+	modulePath + "/test/integration/policygate": {modulePath + "/internal/core", modulePath + "/internal/policy"},
 }
 
 type listedPackage struct {
@@ -73,6 +74,29 @@ func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
 			switch imported {
 			case "net", "net/http", "net/rpc", "net/smtp":
 				t.Errorf("WP-00 production package %s imports network package %s", pkg.ImportPath, imported)
+			}
+		}
+	}
+}
+
+func TestCorePolicyHaveNoInfrastructureImports(t *testing.T) {
+	t.Parallel()
+	for _, pkg := range listPackages(t) {
+		if pkg.ImportPath != modulePath+"/internal/core" && pkg.ImportPath != modulePath+"/internal/policy" {
+			continue
+		}
+		for _, imported := range pkg.Imports {
+			for _, prohibited := range []string{
+				modulePath + "/internal/adapter",
+				modulePath + "/internal/evidence",
+				modulePath + "/internal/secret",
+				modulePath + "/internal/ipc",
+				modulePath + "/internal/dashboard",
+				"database/sql", "net", "net/http", "net/rpc", "net/smtp",
+			} {
+				if imported == prohibited || strings.HasPrefix(imported, prohibited+"/") {
+					t.Errorf("infrastructure import edge: %s -> %s", pkg.ImportPath, imported)
+				}
 			}
 		}
 	}

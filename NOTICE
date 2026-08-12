@@ -7,6 +7,9 @@ Proofmark is distributed under the Apache License, Version 2.0. The license does
 not grant permission to use the Proofmark or Lokomotif AI names or marks except
 for reasonable and customary description of origin. See TRADEMARKS.md.
 
-WP-00 production code uses only the Go standard library. Third-party
-attributions will be appended when their owning implementation milestones add
-reviewed dependencies.
+This product includes `mvdan.cc/sh/v3` version 3.13.1, copyright Daniel Martí
+and contributors, under its BSD 3-Clause license. See LICENSES/mvdan-sh.txt.
+
+This product includes `go.yaml.in/yaml/v3` version 3.0.5, copyright Canonical
+Ltd., Kirill Simonov, and contributors, under Apache License 2.0 and MIT terms.
+See LICENSES/yaml-v3.txt.

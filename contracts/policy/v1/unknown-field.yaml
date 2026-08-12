@@ -1,0 +1,4 @@
+version: 1
+default: deny
+rules: []
+endpoint: https://example.invalid

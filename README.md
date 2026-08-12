@@ -92,8 +92,19 @@ example containing a fake secret name only. Its essential form is:
         decision: allow
         reason: Prove local injection and return-path redaction with synthetic data.
 
-The parser and enforcement engine arrive in WP-02. The example is documentation
-data in WP-00 and is not yet evaluated by the binary.
+The WP-02 internal policy engine parses this schema strictly. The root contains
+only `version`, `default`, and ordered `rules`; version is exactly 1 and default
+is exactly `deny`. Each rule has a unique lowercase ID, a 1–4,096-byte anchored
+glob, 1–64 unique canonical secret names, one `allow`/`ask`/`deny` decision, and
+a printable 1–256-character reason. A rule authorizes only when it is the first
+matching command glob and its allowlist contains every requested name.
+
+Glob matching is byte-oriented over valid UTF-8: `*` matches any byte sequence,
+`?` one byte, and backslash escapes only `*`, `?`, or backslash. There are no
+regular expressions, character classes, remote includes, merge keys, aliases,
+or extra YAML documents. Unknown fields, duplicate keys, unsafe shell positions,
+and malformed input fail closed. The current public binary still exposes only
+the WP-00 help/version behavior; WP-08 owns the CLI integration.
 
 ## Platform contract
 
@@ -112,16 +123,19 @@ introduced outside Proofmark remain outside the threat model on every platform.
 
 ## Build from the local source tree
 
-WP-00 uses only the Go standard library. Go 1.25 is the language floor; local and
-CI verification use the newest supported patch of Go 1.25 or Go 1.26. Commands
+Go 1.25 is the language floor; local and CI verification use the newest supported
+patch of Go 1.25 or Go 1.26. WP-02 pins `mvdan.cc/sh/v3` 3.13.1 for Bash AST
+validation and `go.yaml.in/yaml/v3` 3.0.5 for strict policy decoding. Commands
 set `GOTOOLCHAIN=local` and `GOPROXY=off`, so verification never downloads a
-toolchain or module. Tool installation is a separately authorized bootstrap
-operation documented in [docs/development.md](docs/development.md).
+toolchain or module after the separately authorized bootstrap documented in
+[docs/development.md](docs/development.md).
 
 With the required tools already installed:
 
     make verify-change
     make gate-wp00
+    make test-hook-contract-offline NETWORK=disabled
+    make gate-wp02
     artifacts/wp00/proofmark --help
     artifacts/wp00/proofmark --version
 

@@ -1,0 +1,15 @@
+version: 1
+default: deny
+rules:
+  - id: synthetic-read
+    command: 'curl *example.invalid/status*{{pm:EXAMPLE_API_KEY}}*'
+    secrets:
+      - EXAMPLE_API_KEY
+    decision: ask
+    reason: Confirm access to the synthetic example service.
+  - id: synthetic-deny
+    command: 'printf *{{pm:SECOND_SYNTHETIC}}*'
+    secrets:
+      - SECOND_SYNTHETIC
+    decision: deny
+    reason: Synthetic denial rule.

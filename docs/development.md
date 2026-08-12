@@ -5,7 +5,9 @@
 The language floor is Go 1.25. Verification uses the latest installed supported
 patch from the Go 1.25 or Go 1.26 line and rejects automatic toolchain download
 with `GOTOOLCHAIN=local`. WP-00 has no module dependency beyond the standard
-library and uses `GOPROXY=off` with `GOFLAGS=-mod=readonly`.
+library. WP-02 adds exact `mvdan.cc/sh/v3` 3.13.1 and
+`go.yaml.in/yaml/v3` 3.0.5 module requirements. All post-bootstrap checks use
+`GOPROXY=off` with `GOFLAGS=-mod=readonly`.
 Go telemetry is disabled, and Go plus golangci-lint caches are kept under the
 ignored `artifacts/cache` tree so a hermetic gate does not write user-global
 state.
@@ -28,6 +30,11 @@ manager or an official checksum-verified archive to install:
 
 - a supported Go 1.25.x or 1.26.x toolchain;
 - golangci-lint 2.x compatible with that Go line.
+
+WP-02's separately approved module bootstrap contacted only `proxy.golang.org`
+and `sum.golang.org`, used no credentials, and sent module names plus ordinary
+Go client metadata but no repository source or fixture content. The exact module
+versions, zip SHA-256 values, and UTC time are recorded in PLAN.md.
 
 This repository intentionally contains no bootstrap script that downloads or
 executes remote content. The operator records command, resolved version,
@@ -80,3 +87,7 @@ WP-00 production code imports only the Go standard library. The distributable
 license inputs are the unmodified Apache License 2.0 text in `LICENSE`, product
 notice in `NOTICE`, and name guidance in `TRADEMARKS.md`. New third-party module
 licenses are recorded at the milestone that first introduces each dependency.
+
+WP-02 adds the reviewed BSD 3-Clause text for `mvdan.cc/sh/v3` under
+`LICENSES/mvdan-sh.txt` and the mixed MIT/Apache text for
+`go.yaml.in/yaml/v3` under `LICENSES/yaml-v3.txt`.

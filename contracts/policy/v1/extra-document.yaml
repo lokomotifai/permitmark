@@ -1,0 +1,7 @@
+version: 1
+default: deny
+rules: []
+---
+version: 1
+default: deny
+rules: []

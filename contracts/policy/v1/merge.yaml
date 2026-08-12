@@ -1,0 +1,6 @@
+version: 1
+default: deny
+base: &base
+  decision: deny
+rules:
+  - <<: *base

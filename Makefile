@@ -17,7 +17,7 @@ unexport GOEXPERIMENT
 
 .PHONY: fmt-check vet lint test test-arch build generate-fixture scan-fixtures \
 	verify-change gate-wp00 test-hook-probe-offline test-hook-contract-offline \
-	gate-wp01-live clean
+	gate-wp01-live gate-wp02 clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -76,6 +76,9 @@ test-hook-contract-offline: test-hook-probe-offline
 gate-wp01-live: test-hook-contract-offline
 	@test -n "$(CLAUDE_BIN)" || { printf '%s\n' "CLAUDE_BIN is required" >&2; exit 2; }
 	scripts/gate-wp01-live.sh "$(CLAUDE_BIN)"
+
+gate-wp02: test-hook-contract-offline
+	scripts/gate-wp02.sh
 
 clean:
 	$(GO) clean -cache -testcache
