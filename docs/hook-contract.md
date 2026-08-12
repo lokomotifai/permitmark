@@ -6,13 +6,16 @@ Checkpoint A was approved on 2026-08-12 for a disposable project and synthetic
 prompts/tool calls only. Preflight upgraded the installed Homebrew cask build
 `2.1.221` to the official native Claude Code `2.1.228` build, SHA-256
 `43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247`.
-The maker has now run all bounded live synthetic observations and committed
-normalized fixtures. An independent repeat is still required before a
-compatibility claim is made.
+The maker completed all bounded live synthetic observations and committed
+normalized fixtures. An independent verifier repeated the offline and 15-case
+live gates in a detached clean worktree and separately approved native `ask`
+once in a fresh TTY session. The verdict is PASS at commit `b302226`, SHA-256
+`bc8bb58bd53dfd45f0e197e001d2a99f5cd105b9c7d23494332e8cb308424753`.
 
-Proofmark therefore makes no current Claude Code compatibility claim. The
-version-pinned codec exists only to enforce the observed fixture contract; the
-governed production adapter remains blocked on the independent gate.
+Proofmark's initial compatibility claim is exact Claude Code `2.1.228` with
+binary SHA-256 `43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247`.
+No earlier or later build is implied. The governed production adapter remains
+scheduled for WP-07; the version-pinned codec freezes its observed wire input.
 
 The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at
@@ -115,14 +118,14 @@ Each registration uses command plus argument-array exec form, never a shell
 script. Init must merge handlers without overwriting unrelated settings and must
 record actual precedence through Claude Code `/status` and `/hooks` observations.
 
-## WP-01 evidence requirements
+## WP-01 evidence
 
-The live record will include the exact Claude Code version and binary digest,
+The live record includes the exact Claude Code version and binary digest,
 settings sources, sanitized stdin/stdout fixtures, literal argument observations,
 allow/ask/deny transport, successful and failed Bash response shapes, parallel
 delivery behavior, timeout/nonzero behavior, transcript scan, normalization
 rules, commands, UTC timestamps, and an independent verdict. Only volatile IDs,
-paths, durations, and timestamps may be normalized.
+paths, durations, and timestamps were normalized.
 
 Current upstream documentation links and the original planning findings remain
 in [PLAN.md](../PLAN.md). Rechecking those sources is a network-authorized WP-01
