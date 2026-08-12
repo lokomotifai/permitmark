@@ -2,8 +2,10 @@
 
 This document describes the v1 state contract. The native keychain, local
 identity, platform state, evidence database, public CLI, and broker recovery are
-implemented and gated locally. Dashboard integration and release support land
-in later work packages.
+implemented and gated locally. The read-only loopback dashboard is integrated.
+Local snapshot release artifacts are reproducible and publish-disabled; they
+remain preview artifacts until the platform and signing observations listed
+below are complete.
 
 ## Persistent locations
 
@@ -44,8 +46,8 @@ removed only after its type, ownership, mode, and failed-connect state are
 verified; symlinks and non-sockets are refused. Windows uses a per-user hashed
 named-pipe name, rejects remote clients, restricts its ACL to the current user
 and SYSTEM, and verifies the process token on both ends.
-The Windows path is cross-compiled in WP-05 but remains preview-only until the
-WP-10 native Windows gate observes its ACL and peer identity on a real host.
+The Windows path is cross-compiled but remains preview-only because no native
+Windows host has observed its ACL and peer identity.
 
 Unclaimed allow/ask tickets expire after five minutes. Claim is one atomic
 runtime transaction binding the ticket to an owner PID and process-start nonce.
@@ -68,7 +70,7 @@ directly; it never executes the deterministic policy-rendering string. The
 executor polls broker health while the process is alive and kills the child
 process group on loss or cancellation. Linux additionally sets a parent-death
 signal. Windows uses a kill-on-close Job Object, which remains
-cross-compile-only until the WP-10 native Windows gate.
+cross-compile-only until a native Windows gate is available and authorized.
 
 ## Backup
 

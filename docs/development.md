@@ -19,7 +19,9 @@ The lint gate requires an installed golangci-lint 2.x binary and uses the
 checked-in v2 configuration. The gate records the complete reported version;
 advancing the accepted major or changing lint semantics requires an engineering
 decision and a clean gate run. GoReleaser configuration is build-only and has
-publication disabled; GoReleaser is not required by WP-00.
+publication disabled. The WP-10 release gate additionally requires GoReleaser,
+govulncheck, and an explicitly authorized local vulnerability database; tool or
+database acquisition remains outside hermetic verification.
 
 ## Bootstrap boundary
 
@@ -82,6 +84,9 @@ With tools already available and the network disabled:
     make test-dashboard-readonly
     make test-dashboard-binary-assets
     make gate-wp09
+    make build-snapshot
+    make verify-release-artifacts
+    make gate-wp10-local-core
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
@@ -96,6 +101,13 @@ uses a native macOS harness for Keychain-backed integrity. The native harness
 uses `lsof` against the broker PID to require one TCP listener at the selected
 `127.0.0.1` port and no other broker TCP socket. Linux and Windows dashboard
 behavior remains cross-compile-only until their later native gates.
+
+The WP-10 local-core gate builds five cgo-free targets twice, compares every
+archive, checksum, SBOM, provenance statement, and metadata byte for
+reproducibility, reconciles SPDX packages to Go build information, verifies
+draft package-manager metadata, and runs the available macOS arm64 native
+harness. `make gate-wp10-snapshot` is stricter: it also requires the real
+GoReleaser and govulncheck tools. Both gates are local and publish nothing.
 
 ## License inputs
 

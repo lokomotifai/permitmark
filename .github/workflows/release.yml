@@ -1,0 +1,22 @@
+name: release-build-local-definition
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot-only:
+    if: ${{ false }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.26.x
+          check-latest: false
+      - name: Build and verify unpublished snapshot
+        run: make gate-wp10-snapshot

@@ -1,0 +1,22 @@
+name: hook-drift-local-definition
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    if: ${{ false }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v6
+        with:
+          go-version: 1.26.x
+          check-latest: false
+      - name: Offline pinned contract
+        run: make test-hook-contract-offline NETWORK=disabled
+      - name: Authorized live drift probe
+        run: make gate-wp01-live CLAUDE_BIN="$(command -v claude)"

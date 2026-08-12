@@ -1,0 +1,15 @@
+# Local unpublished metadata draft; .invalid URL and zero digest are deliberate.
+PackageIdentifier: LokomotifAI.Proofmark
+PackageVersion: 0.1.0-preview.0
+InstallerType: zip
+Scope: user
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: proofmark.exe
+    PortableCommandAlias: proofmark
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://example.invalid/lokomotifai/proofmark/releases/download/v0.1.0-preview.0/proofmark_0.1.0-preview.0_windows_amd64.zip
+    InstallerSha256: 0000000000000000000000000000000000000000000000000000000000000000
+ManifestType: installer
+ManifestVersion: 1.10.0

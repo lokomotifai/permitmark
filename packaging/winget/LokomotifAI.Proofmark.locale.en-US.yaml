@@ -1,0 +1,10 @@
+PackageIdentifier: LokomotifAI.Proofmark
+PackageVersion: 0.1.0-preview.0
+PackageLocale: en-US
+Publisher: Lokomotif AI
+PackageName: Proofmark
+License: Apache-2.0
+ShortDescription: Local governed secret access with verifiable evidence.
+PackageUrl: https://example.invalid/lokomotifai/proofmark
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

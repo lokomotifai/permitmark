@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "publication_status": "unpublished-local-preview",
+  "targets": [
+    {
+      "target": "darwin/arm64",
+      "artifact": "preview",
+      "build": "cross-built-and-native-exercised",
+      "runtime": "native-observed-on-current-host",
+      "limitation": "ad-hoc signing only; update-stable Keychain identity unobserved"
+    },
+    {
+      "target": "darwin/amd64",
+      "artifact": "preview",
+      "build": "cross-built",
+      "runtime": "unperformed-on-native-architecture",
+      "limitation": "stable signing and native Keychain continuity unobserved"
+    },
+    {
+      "target": "linux/amd64",
+      "artifact": "preview",
+      "build": "cross-built",
+      "runtime": "unperformed",
+      "limitation": "GNOME Keyring and alternative Secret Service providers unobserved"
+    },
+    {
+      "target": "linux/arm64",
+      "artifact": "preview",
+      "build": "cross-built",
+      "runtime": "unperformed",
+      "limitation": "GNOME Keyring and alternative Secret Service providers unobserved"
+    },
+    {
+      "target": "windows/amd64",
+      "artifact": "preview",
+      "build": "cross-built",
+      "runtime": "unperformed",
+      "limitation": "real Windows Git Bash, named-pipe ACL, Credential Manager, and archive install unobserved"
+    }
+  ]
+}

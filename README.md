@@ -163,14 +163,22 @@ only for policy matching and placeholder validation.
 ## Platform contract
 
 The target matrix is macOS amd64/arm64, Linux amd64/arm64, and Windows amd64.
-Runtime support requires native observation before release:
+No target is currently labeled supported; all local snapshot artifacts remain
+unpublished previews until their native requirements are observed:
 
-- macOS uses native Keychain access and a stable code-signing identity. A CLI
-  fallback through `/usr/bin/security` is prohibited.
-- Linux requires an available, unlocked freedesktop Secret Service provider in
-  the user D-Bus session. There is no headless file fallback.
-- Windows uses Credential Manager and governs Git Bash syntax only. Native
-  PowerShell governance and Windows arm64 are outside v1.
+| Target | Local artifact | Native observation | Current label |
+|---|---|---|---|
+| macOS arm64 | cgo-free build and archive | Keychain/IPC/hook/dashboard observed only with ad-hoc identity | Preview; stable update signature unobserved |
+| macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Preview |
+| Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
+| Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
+| Windows amd64 | cgo-free cross-build and archive | Git Bash/named pipe/Credential Manager unperformed | Preview |
+
+macOS requires a stable code-signing identity; a CLI fallback through
+`/usr/bin/security` is prohibited. Linux requires an available, unlocked
+freedesktop Secret Service provider in the user D-Bus session and has no
+headless file fallback. Windows governs Git Bash syntax only; native PowerShell
+governance and Windows arm64 are outside v1.
 
 The developer, root, same-user hostile process, compromised OS, and secrets
 introduced outside Proofmark remain outside the threat model on every platform.

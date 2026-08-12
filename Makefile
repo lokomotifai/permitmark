@@ -182,5 +182,35 @@ test-dashboard-binary-assets:
 gate-wp09:
 	scripts/gate-wp09.sh
 
+build-snapshot:
+	scripts/build-snapshot.sh dist
+
+verify-release-artifacts:
+	scripts/verify-artifact.sh dist
+
+verify-cross-build:
+	scripts/verify-cross-build.sh
+
+verify-packaging-metadata:
+	scripts/verify-packaging-metadata.sh
+
+verify-workflows:
+	scripts/verify-workflows.sh
+
+verify-goreleaser-config:
+	scripts/verify-goreleaser-config.sh
+
+verify-release-tools:
+	scripts/verify-release-tools.sh
+
+gate-platform-native:
+	scripts/gate-platform-native.sh
+
+gate-wp10-local-core:
+	WP10_REQUIRE_RELEASE_TOOLS=0 scripts/gate-wp10-snapshot.sh
+
+gate-wp10-snapshot:
+	WP10_REQUIRE_RELEASE_TOOLS=1 scripts/gate-wp10-snapshot.sh
+
 clean:
 	$(GO) clean -cache -testcache
