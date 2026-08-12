@@ -494,15 +494,41 @@ func FuzzStreamingRedactor(fuzz *testing.F) {
 	first := fixtures.SyntheticValue("wp06-fuzz-first")
 	second := append([]byte(nil), first[:24]...)
 	second = append(second, []byte("-overlap-tail")...)
-	forms := namedRepresentations(first)
-	fuzz.Add(append([]byte("safe:"), forms[0].content...), []byte{1, 2, 3})
-	fuzz.Add(append(forms[1].content, forms[4].content...), []byte{0, 255, 7})
-	fuzz.Add([]byte{0xff, 0x00, 0x80, 'x'}, []byte{1})
+	firstForms := namedRepresentations(first)
+	secondForms := namedRepresentations(second)
+	fuzz.Add([]byte("safe-prefix-and-suffix"), []byte{1, 2, 3}, uint8(0), uint8(0))
+	fuzz.Add([]byte("adjacent-case"), []byte{0, 255, 7}, uint8(6), uint8(3))
+	fuzz.Add([]byte{0xff, 0x00, 0x80, 'x'}, []byte{1}, uint8(9), uint8(1))
 
-	fuzz.Fuzz(func(t *testing.T, input, chunkPlan []byte) {
-		if len(input) > 4096 {
+	fuzz.Fuzz(func(t *testing.T, noise, chunkPlan []byte, selector, layout uint8) {
+		if len(noise) > 2048 {
 			return
 		}
+		// Corpus entries contain only noise and selectors. Managed raw/base64
+		// representations are derived and inserted after the fuzz engine loads an
+		// entry, so Go's on-disk fuzz cache never persists contracted forms.
+		safeNoise := append([]byte(nil), noise...)
+		for index := range safeNoise {
+			// Every representation for these two synthetic values starts with P
+			// (raw) or U (base64). Removing those start bytes makes the noise
+			// mechanically representation-free without reducing binary coverage.
+			if safeNoise[index] == 'P' || safeNoise[index] == 'U' {
+				safeNoise[index] ^= 0x80
+			}
+		}
+		selectedFirst := firstForms[int(selector)%len(firstForms)].content
+		selectedSecond := secondForms[int(selector/5)%len(secondForms)].content
+		position := 0
+		if len(safeNoise) != 0 {
+			position = int(layout) % (len(safeNoise) + 1)
+		}
+		input := make([]byte, 0, len(safeNoise)+len(selectedFirst)+len(selectedSecond))
+		input = append(input, safeNoise[:position]...)
+		input = append(input, selectedFirst...)
+		if layout&1 != 0 {
+			input = append(input, selectedSecond...)
+		}
+		input = append(input, safeNoise[position:]...)
 		oraclePatterns := append(oracleRepresentations("FUZZ_FIRST", first),
 			oracleRepresentations("FUZZ_SECOND", second)...)
 		want := oracleRedact(input, oraclePatterns)
@@ -532,6 +558,8 @@ func FuzzStreamingRedactor(fuzz *testing.F) {
 		if !bytes.Equal(output.Bytes(), want) {
 			t.Fatal("streaming output differed from reference oracle")
 		}
+		zero(safeNoise)
+		zero(input)
 	})
 }
 
