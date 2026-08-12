@@ -97,6 +97,65 @@ func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
 	}
 }
 
+// TestINV008ZeroOutboundNetwork gives the release invariant a stable named
+// test. Runtime observation is performed by the independent gate; this source
+// half proves production has no client/DNS surface outside local IPC and the
+// loopback-only dashboard server packages.
+func TestINV008ZeroOutboundNetwork(t *testing.T) {
+	t.Parallel()
+
+	for _, pkg := range listPackages(t) {
+		if pkg.Standard || !strings.HasPrefix(pkg.ImportPath, modulePath+"/") || pkg.ImportPath == modulePath+"/internal/archtest" {
+			continue
+		}
+		for _, imported := range pkg.Imports {
+			switch imported {
+			case "net", "net/http", "net/rpc", "net/smtp":
+				localIPC := pkg.ImportPath == modulePath+"/internal/ipc" && imported == "net"
+				loopbackServer := pkg.ImportPath == modulePath+"/internal/dashboard" && (imported == "net" || imported == "net/http")
+				nativeHarness := pkg.ImportPath == modulePath+"/test/integration/wp09native" && (imported == "net" || imported == "net/http")
+				if !localIPC && !loopbackServer && !nativeHarness {
+					t.Errorf("outbound-capable import surface: %s -> %s", pkg.ImportPath, imported)
+				}
+			}
+		}
+	}
+
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate architecture test source")
+	}
+	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
+	prohibited := []string{"http.Client", "http.Get(", "http.Post(", "http.NewRequest(", "http.Transport", "net.Dial(", "net.Dialer", "net.Lookup", "net.Resolve", "net.Resolver"}
+	err := filepath.WalkDir(repositoryRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			if entry.Name() == ".git" || entry.Name() == "artifacts" || entry.Name() == "dist" || path == filepath.Join(repositoryRoot, "test") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) != ".go" || strings.HasSuffix(path, "_test.go") || strings.Contains(path, filepath.Join("internal", "ipc")) {
+			return nil
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		for _, tokenText := range prohibited {
+			if strings.Contains(string(data), tokenText) {
+				t.Errorf("outbound client/DNS token %q in %s", tokenText, path)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestDashboardProductionHasNoNetworkClientPath(t *testing.T) {
 	t.Parallel()
 	_, filename, _, ok := runtime.Caller(0)

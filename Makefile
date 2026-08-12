@@ -3,7 +3,8 @@ SHELL := /bin/sh
 GO ?= go
 GOFMT ?= gofmt
 GOLANGCI_LINT ?= golangci-lint
-INVARIANTS ?= INV-001 INV-004 INV-005 INV-006 INV-009 INV-010 INV-011
+INVARIANTS ?= INV-001 INV-002 INV-003 INV-004 INV-005 INV-006 INV-007 INV-008 INV-009 INV-010 INV-011
+SCAN_ROOTS ?= dist artifacts/gates/WP-11 artifacts/cache
 
 override export CGO_ENABLED := 0
 override export GOTOOLCHAIN := local
@@ -26,7 +27,8 @@ unexport GOEXPERIMENT
 	test-broker-cross gate-wp05 test-fake-claude-e2e test-invariants \
 	gate-wp07-offline gate-wp07-live clean \
 	test-cli-golden test-init-idempotent test-init-conflict-and-rollback \
-	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08
+	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
+	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent
 
 fmt-check:
 	@files="$$(find . -path ./artifacts -prune -o -path ./.git -prune -o -type f -name '*.go' -print | sort | xargs $(GOFMT) -l)"; \
@@ -211,6 +213,18 @@ gate-wp10-local-core:
 
 gate-wp10-snapshot:
 	WP10_REQUIRE_RELEASE_TOOLS=1 scripts/gate-wp10-snapshot.sh
+
+clean-test-cache:
+	$(GO) clean -testcache
+
+verify-no-egress:
+	scripts/verify-no-egress.sh
+
+verify-no-secret-artifacts:
+	scripts/verify-no-secret-artifacts.sh $(SCAN_ROOTS)
+
+gate-wp11-independent:
+	scripts/gate-wp11-independent.sh
 
 clean:
 	$(GO) clean -cache -testcache
