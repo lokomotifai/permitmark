@@ -14,6 +14,8 @@ const (
 	MethodReady            = "ready"
 	MethodEvaluateAndIssue = "evaluate_and_issue"
 	MethodClaim            = "claim"
+	MethodComplete         = "complete"
+	MethodCorrelate        = "correlate"
 	MethodShutdownTest     = "shutdown_test"
 )
 
@@ -47,6 +49,18 @@ type ClaimRequest struct {
 }
 type ClaimResponse struct {
 	Ticket Ticket `json:"ticket"`
+}
+type CompleteRequest struct {
+	TicketID string `json:"ticket_id"`
+	Success  bool   `json:"success"`
+}
+type CorrelateRequest struct {
+	TicketID string `json:"ticket_id"`
+	Session  string `json:"session"`
+	Task     string `json:"task"`
+}
+type CorrelateResponse struct {
+	Correlation Correlation `json:"correlation"`
 }
 type emptyBody struct{}
 
@@ -84,6 +98,31 @@ func (service *Service) Handle(ctx context.Context, request ipc.Request) ipc.Res
 			return ipc.ErrorResponse(request, safeServiceError(err))
 		}
 		return mustResponse(request, ClaimResponse{Ticket: ticket})
+	case MethodComplete:
+		var body CompleteRequest
+		if ipc.DecodeBody(request.Body, &body) != nil {
+			return ipc.ErrorResponse(request, "invalid_request")
+		}
+		state := StateCompleted
+		safeError := ""
+		if !body.Success {
+			state = StateFailed
+			safeError = "execution_failed"
+		}
+		if err := service.config.Broker.config.Runtime.Complete(ctx, body.TicketID, state, safeError, service.config.Broker.config.Clock().UTC()); err != nil {
+			return ipc.ErrorResponse(request, safeServiceError(err))
+		}
+		return mustResponse(request, emptyBody{})
+	case MethodCorrelate:
+		var body CorrelateRequest
+		if ipc.DecodeBody(request.Body, &body) != nil {
+			return ipc.ErrorResponse(request, "invalid_request")
+		}
+		correlation, err := service.config.Broker.Correlate(ctx, body.TicketID, body.Session, body.Task)
+		if err != nil {
+			return ipc.ErrorResponse(request, safeServiceError(err))
+		}
+		return mustResponse(request, CorrelateResponse{Correlation: correlation})
 	case MethodShutdownTest:
 		var body emptyBody
 		if ipc.DecodeBody(request.Body, &body) != nil || !service.config.AllowTestShutdown || service.config.Shutdown == nil {

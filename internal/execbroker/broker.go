@@ -103,6 +103,7 @@ type EvaluateResponse struct {
 	Decision     string `json:"decision"`
 	PolicyRule   string `json:"policy_rule"`
 	PolicyDigest string `json:"policy_digest"`
+	UserReason   string `json:"user_reason"`
 	TicketID     string `json:"ticket_id"`
 	TicketState  string `json:"ticket_state"`
 	Duplicate    bool   `json:"duplicate"`
@@ -115,14 +116,6 @@ func (broker *Broker) EvaluateAndIssue(ctx context.Context, request EvaluateRequ
 	}
 	deliveryKey := newDeliveryKey(validated.agent, validated.session, validated.task)
 	fingerprint := requestFingerprint(request)
-	if existing, found, lookupErr := broker.config.Runtime.LookupResult(ctx, deliveryKey); lookupErr != nil {
-		return EvaluateResponse{}, lookupErr
-	} else if found {
-		if existing.Fingerprint != fingerprint {
-			return EvaluateResponse{}, ErrDuplicateMismatch
-		}
-		return resultResponse(existing, true), nil
-	}
 	document, err := broker.config.Policies.Load(ctx, request.ExplicitPolicyPath, request.WorkingDir)
 	if err != nil {
 		return EvaluateResponse{}, core.NewError(core.ErrPolicyUnavailable)
@@ -165,7 +158,7 @@ func (broker *Broker) EvaluateAndIssue(ctx context.Context, request EvaluateRequ
 		for _, name := range validated.commandNames {
 			names = append(names, name.String())
 		}
-		ticket = &Ticket{ID: id, DeliveryKey: deliveryKey, OriginalCommand: validated.command.Original(), RewrittenCommand: validated.command.Rewritten(), SecretNames: names, PolicyPath: document.Path, PolicyDigest: document.Digest.String(), PolicyRule: result.RuleID, Agent: request.Agent, Session: request.Session, Task: request.Task, Decision: string(result.Decision), EntropyOptIn: request.EntropyOptIn, State: state, CreatedAt: now, UpdatedAt: now, ExpiresAt: now.Add(broker.config.TicketTTL)}
+		ticket = &Ticket{ID: id, DeliveryKey: deliveryKey, OriginalCommand: validated.command.Original(), RewrittenCommand: validated.command.Rewritten(), WorkingDir: request.WorkingDir, SecretNames: names, PolicyPath: document.Path, PolicyDigest: document.Digest.String(), PolicyRule: result.RuleID, Agent: request.Agent, Session: request.Session, Task: request.Task, Decision: string(result.Decision), EntropyOptIn: request.EntropyOptIn, State: state, CreatedAt: now, UpdatedAt: now, ExpiresAt: now.Add(broker.config.TicketTTL)}
 	default:
 		return EvaluateResponse{}, ErrRuntimeUnsafe
 	}
@@ -173,7 +166,7 @@ func (broker *Broker) EvaluateAndIssue(ctx context.Context, request EvaluateRequ
 	if err != nil {
 		return EvaluateResponse{}, err
 	}
-	return resultResponse(storedResult, !created), nil
+	return resultResponse(storedResult, !created, result.UserReason), nil
 }
 
 func (broker *Broker) newTicketID(timestamp time.Time) (string, error) {
@@ -247,8 +240,8 @@ func recordMatchesInput(record evidence.EvidenceRecord, input evidence.EvidenceI
 		record.SecretName == input.SecretName && record.Decision == input.Decision
 }
 
-func resultResponse(result StoredResult, duplicate bool) EvaluateResponse {
-	return EvaluateResponse{Decision: result.Decision, PolicyRule: result.PolicyRule, PolicyDigest: result.PolicyDigest, TicketID: result.TicketID, TicketState: string(result.State), Duplicate: duplicate}
+func resultResponse(result StoredResult, duplicate bool, userReason string) EvaluateResponse {
+	return EvaluateResponse{Decision: result.Decision, PolicyRule: result.PolicyRule, PolicyDigest: result.PolicyDigest, UserReason: userReason, TicketID: result.TicketID, TicketState: string(result.State), Duplicate: duplicate}
 }
 
 func newDeliveryKey(agent core.AgentID, session core.SessionID, task core.TaskID) string {
@@ -313,6 +306,35 @@ func (broker *Broker) Claim(ctx context.Context, ticketID string, ownerPID int64
 		return Ticket{}, core.NewError(core.ErrPolicyUnavailable)
 	}
 	return broker.config.Runtime.Claim(ctx, ticketID, ownerPID, ownerStartNonce, broker.config.Clock().UTC())
+}
+
+type Correlation struct {
+	TicketID     string   `json:"ticket_id"`
+	Session      string   `json:"session"`
+	Task         string   `json:"task"`
+	SecretNames  []string `json:"secret_names"`
+	EntropyOptIn bool     `json:"entropy_opt_in"`
+	State        string   `json:"state"`
+}
+
+func (broker *Broker) Correlate(ctx context.Context, ticketID, session, task string) (Correlation, error) {
+	if _, err := core.ParseExecutionID(ticketID); err != nil {
+		return Correlation{}, err
+	}
+	if _, err := core.ParseSessionID(session); err != nil {
+		return Correlation{}, err
+	}
+	if _, err := core.ParseTaskID(task); err != nil {
+		return Correlation{}, err
+	}
+	ticket, err := broker.config.Runtime.Ticket(ctx, ticketID)
+	if err != nil {
+		return Correlation{}, err
+	}
+	if ticket.Session != session || ticket.Task != task {
+		return Correlation{}, ErrTicketNotFound
+	}
+	return Correlation{TicketID: ticket.ID, Session: ticket.Session, Task: ticket.Task, SecretNames: append([]string(nil), ticket.SecretNames...), EntropyOptIn: ticket.EntropyOptIn, State: string(ticket.State)}, nil
 }
 
 type DependencyState struct {

@@ -85,6 +85,29 @@ func TestDecodeBlocksContractDrift(t *testing.T) {
 	}
 }
 
+func TestCanonicalTicketCommand(t *testing.T) {
+	t.Parallel()
+	identifier := "018f0000-0000-7000-8000-000000000001"
+	command, err := TicketCommand(identifier)
+	if err != nil || command != "proofmark __exec --ticket "+identifier {
+		t.Fatalf("command=%q err=%v", command, err)
+	}
+	parsed, err := ParseTicketCommand(command)
+	if err != nil || parsed != identifier {
+		t.Fatalf("parsed=%q err=%v", parsed, err)
+	}
+	for _, invalid := range []string{
+		" proofmark __exec --ticket " + identifier,
+		"proofmark  __exec --ticket " + identifier,
+		"proofmark __exec --ticket " + identifier + " extra",
+		"/tmp/proofmark __exec --ticket " + identifier,
+	} {
+		if _, err := ParseTicketCommand(invalid); err == nil {
+			t.Fatalf("invalid ticket command accepted: %q", invalid)
+		}
+	}
+}
+
 func readFixture(t *testing.T, name string) []byte {
 	t.Helper()
 	content, err := os.ReadFile(filepath.Join(fixtureRoot, name))

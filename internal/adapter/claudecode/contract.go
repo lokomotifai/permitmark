@@ -7,6 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/lokomotifai/proofmark/internal/core"
 )
 
 const MaxInputBytes = 1 << 20
@@ -109,7 +113,7 @@ func EncodePreDecision(decision Decision, reason string, updated *BashInput) ([]
 	if decision != Allow && decision != Ask && decision != Deny {
 		return nil, errors.New("unsupported pre-tool decision")
 	}
-	if reason == "" {
+	if !validDisplayReason(reason) {
 		return nil, errors.New("decision reason is required")
 	}
 	if decision == Deny && updated != nil {
@@ -126,6 +130,31 @@ func EncodePreDecision(decision Decision, reason string, updated *BashInput) ([]
 	}})
 }
 
+func TicketCommand(ticketID string) (string, error) {
+	identifier, err := core.ParseExecutionID(ticketID)
+	if err != nil {
+		return "", err
+	}
+	return "proofmark __exec --ticket " + identifier.String(), nil
+}
+
+func ParseTicketCommand(command string) (string, error) {
+	const prefix = "proofmark __exec --ticket "
+	if !strings.HasPrefix(command, prefix) || strings.TrimSpace(command) != command || strings.ContainsAny(command, "\t\r\n") {
+		return "", errors.New("unsupported Proofmark ticket command")
+	}
+	identifier, err := core.ParseExecutionID(strings.TrimPrefix(command, prefix))
+	if err != nil {
+		return "", errors.New("unsupported Proofmark ticket command")
+	}
+	return identifier.String(), nil
+}
+
+func WithCommand(input BashInput, command string) BashInput {
+	input.Command = command
+	return input
+}
+
 func EncodePostReplacement(replacement BashResponse) ([]byte, error) {
 	if err := validateBashResponse(replacement); err != nil {
 		return nil, err
@@ -137,14 +166,17 @@ func EncodePostReplacement(replacement BashResponse) ([]byte, error) {
 }
 
 func validateInput(input Input) error {
-	if input.SessionID == "" || input.TranscriptPath == "" || input.CWD == "" || input.PromptID == "" || input.PermissionMode == "" || input.ToolUseID == "" {
+	if !validMetadata(input.SessionID, 256) || !validLocalText(input.TranscriptPath, 4096) || !validLocalText(input.CWD, 4096) || !validMetadata(input.PromptID, 256) || !validMetadata(input.PermissionMode, 64) || !validMetadata(input.ToolUseID, 256) {
 		return errors.New("required common field is absent")
 	}
 	if input.ToolName != "Bash" {
 		return errors.New("unsupported tool")
 	}
-	if input.ToolInput.Command == "" {
+	if !validLocalText(input.ToolInput.Command, core.MaxCommandBytes) || len(input.ToolInput.Description) > 1024 || input.ToolInput.Description != "" && !validLocalText(input.ToolInput.Description, 1024) {
 		return errors.New("bash command is absent")
+	}
+	if input.ToolInput.Timeout != nil && (*input.ToolInput.Timeout < 1 || *input.ToolInput.Timeout > 86_400_000) {
+		return errors.New("bash timeout is invalid")
 	}
 	switch input.HookEventName {
 	case PreToolUse:
@@ -175,7 +207,46 @@ func validateBashResponse(response BashResponse) error {
 	if (response.PersistedOutputPath == "") != (response.PersistedOutputSize == nil) {
 		return errors.New("persisted output path and size must appear together")
 	}
+	if response.PersistedOutputPath != "" && (!validLocalText(response.PersistedOutputPath, 4096) || *response.PersistedOutputSize < 0) {
+		return errors.New("persisted output metadata is invalid")
+	}
 	return nil
+}
+
+func validDisplayReason(value string) bool {
+	if !utf8.ValidString(value) || utf8.RuneCountInString(value) < 1 || utf8.RuneCountInString(value) > 256 {
+		return false
+	}
+	for _, character := range value {
+		if character < 0x20 || character == 0x7f {
+			return false
+		}
+	}
+	return true
+}
+
+func validMetadata(value string, maximum int) bool {
+	if len(value) < 1 || len(value) > maximum {
+		return false
+	}
+	for index := range len(value) {
+		if value[index] < 0x20 || value[index] > 0x7e {
+			return false
+		}
+	}
+	return true
+}
+
+func validLocalText(value string, maximum int) bool {
+	if len(value) < 1 || len(value) > maximum || !utf8.ValidString(value) {
+		return false
+	}
+	for _, character := range value {
+		if character == 0 || character == '\r' || character == '\n' {
+			return false
+		}
+	}
+	return true
 }
 
 func encodeSingle(value any) ([]byte, error) {

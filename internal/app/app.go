@@ -3,12 +3,18 @@ package app
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"runtime"
+	"strings"
+	"time"
 
+	"github.com/lokomotifai/proofmark/internal/adapter/claudecode"
 	"github.com/lokomotifai/proofmark/internal/execbroker"
 	"github.com/lokomotifai/proofmark/internal/platform"
 )
@@ -39,6 +45,10 @@ var (
 // The WP-00 surface is intentionally state-free: it neither starts a broker nor
 // opens files or network connections.
 func Run(args []string, stdout, stderr io.Writer) int {
+	return RunIO(args, os.Stdin, stdout, stderr)
+}
+
+func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 2 && args[0] == "__broker" && args[1] == "serve" {
 		paths, err := platform.ProductionPaths()
 		if err != nil {
@@ -54,6 +64,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			return brokerError(stderr)
 		}
 		return 0
+	}
+	if len(args) >= 2 && args[0] == "hook" {
+		return runHook(args[1:], stdin, stdout, stderr)
+	}
+	if len(args) == 3 && args[0] == "__exec" && args[1] == "--ticket" {
+		return runTicket(args[2], stdout, stderr)
 	}
 	if len(args) != 1 {
 		return usageError(stderr, "expected exactly one of --help or --version")
@@ -77,6 +93,221 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	default:
 		return usageError(stderr, "command is not available in this development milestone")
 	}
+}
+
+func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	raw, err := io.ReadAll(io.LimitReader(stdin, claudecode.MaxInputBytes+1))
+	if err != nil || len(raw) > claudecode.MaxInputBytes {
+		return hookContractError(stderr)
+	}
+	input, err := claudecode.DecodeInput(raw)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	mode := args[0]
+	entropy := false
+	if mode == "pre-tool-use" && len(args) == 2 && args[1] == "--scan-high-entropy" {
+		entropy = true
+	} else if len(args) != 1 {
+		return hookContractError(stderr)
+	}
+	switch mode {
+	case "pre-tool-use":
+		if input.HookEventName != claudecode.PreToolUse {
+			return hookContractError(stderr)
+		}
+		return runPreHook(input, entropy, stdout, stderr)
+	case "post-tool-use":
+		if input.HookEventName != claudecode.PostToolUse {
+			return hookContractError(stderr)
+		}
+		return runPostHook(input, stdout, stderr)
+	case "post-tool-use-failure":
+		if input.HookEventName != claudecode.PostToolUseFailure {
+			return hookContractError(stderr)
+		}
+		return runFailureHook(input, stdout, stderr)
+	default:
+		return hookContractError(stderr)
+	}
+}
+
+func runPreHook(input claudecode.Input, entropy bool, stdout, stderr io.Writer) int {
+	if !strings.Contains(input.ToolInput.Command, "{{pm:") {
+		return writePre(stdout, stderr, claudecode.Allow, "No Proofmark placeholder present.", claudecode.WithCommand(input.ToolInput, input.ToolInput.Command))
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	client, err := productionClient(ctx)
+	if err != nil {
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: broker unavailable.", claudecode.BashInput{})
+	}
+	response, err := client.EvaluateAndIssue(ctx, execbroker.EvaluateRequest{Agent: "claude-code", Session: input.SessionID, Task: input.ToolUseID, WorkingDir: input.CWD, OriginalCommand: input.ToolInput.Command, EntropyOptIn: entropy})
+	if err != nil {
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: governed request unavailable.", claudecode.BashInput{})
+	}
+	switch response.Decision {
+	case "allow", "ask":
+		expectedState := string(execbroker.StateIssuedAllow)
+		if response.Decision == "ask" {
+			expectedState = string(execbroker.StateIssuedAsk)
+		}
+		if response.TicketState != expectedState {
+			return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: execution ticket is no longer claimable.", claudecode.BashInput{})
+		}
+		command, err := claudecode.TicketCommand(response.TicketID)
+		if err != nil {
+			return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: invalid execution ticket.", claudecode.BashInput{})
+		}
+		decision := claudecode.Allow
+		reason := "Allowed by Proofmark rule " + response.PolicyRule + "."
+		if response.Decision == "ask" {
+			decision = claudecode.Ask
+			reason = response.UserReason
+			if reason == "" {
+				reason = "Approval required by Proofmark rule " + response.PolicyRule + "."
+			}
+		}
+		return writePre(stdout, stderr, decision, reason, claudecode.WithCommand(input.ToolInput, command))
+	case "deny":
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark rule "+response.PolicyRule+".", claudecode.BashInput{})
+	default:
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: invalid broker response.", claudecode.BashInput{})
+	}
+}
+
+func runPostHook(input claudecode.Input, stdout, stderr io.Writer) int {
+	ticketID, err := claudecode.ParseTicketCommand(input.ToolInput.Command)
+	if err != nil {
+		return writeHookJSON(stdout, stderr, []byte("{}\n"))
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	client, paths, err := productionClientAndPaths(ctx)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	correlation, err := client.Correlate(ctx, execbroker.CorrelateRequest{TicketID: ticketID, Session: input.SessionID, Task: input.ToolUseID})
+	if err != nil || input.ToolResponse == nil {
+		return hookContractError(stderr)
+	}
+	manager := execbroker.NewNativeValueResolver(paths.Catalog)
+	safeStdout, safeStderr, err := execbroker.RescanStrings(ctx, input.ToolResponse.Stdout, input.ToolResponse.Stderr, correlation.SecretNames, correlation.EntropyOptIn, manager)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	replacement := *input.ToolResponse
+	replacement.Stdout = safeStdout
+	replacement.Stderr = safeStderr
+	encoded, err := claudecode.EncodePostReplacement(replacement)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	return writeHookJSON(stdout, stderr, encoded)
+}
+
+func runFailureHook(input claudecode.Input, stdout, stderr io.Writer) int {
+	ticketID, err := claudecode.ParseTicketCommand(input.ToolInput.Command)
+	if err != nil {
+		return writeHookJSON(stdout, stderr, []byte("{}\n"))
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	client, paths, err := productionClientAndPaths(ctx)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	correlation, err := client.Correlate(ctx, execbroker.CorrelateRequest{TicketID: ticketID, Session: input.SessionID, Task: input.ToolUseID})
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	manager := execbroker.NewNativeValueResolver(paths.Catalog)
+	safeError, _, err := execbroker.RescanStrings(ctx, input.Error, "", correlation.SecretNames, correlation.EntropyOptIn, manager)
+	if err != nil || safeError != input.Error {
+		return hookContractError(stderr)
+	}
+	return writeHookJSON(stdout, stderr, []byte("{}\n"))
+}
+
+func runTicket(ticketID string, stdout, stderr io.Writer) int {
+	if _, err := claudecode.TicketCommand(ticketID); err != nil {
+		return usageError(stderr, "invalid execution ticket")
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	client, paths, err := productionClientAndPaths(ctx)
+	if err != nil {
+		return brokerError(stderr)
+	}
+	nonce, err := executionNonce()
+	if err != nil {
+		return brokerError(stderr)
+	}
+	ticket, err := client.Claim(ctx, execbroker.ClaimRequest{TicketID: ticketID, OwnerPID: int64(os.Getpid()), OwnerStartNonce: nonce})
+	if err != nil {
+		return brokerError(stderr)
+	}
+	result, executionErr := execbroker.ExecuteClaimed(ctx, ticket, execbroker.NewNativeValueResolver(paths.Catalog), client.Health, stdout, stderr)
+	if executionErr != nil {
+		_ = client.Complete(ctx, ticketID, false)
+		return brokerError(stderr)
+	}
+	if err := client.Complete(ctx, ticketID, true); err != nil {
+		return brokerError(stderr)
+	}
+	return result.ExitCode
+}
+
+func productionClient(ctx context.Context) (execbroker.Client, error) {
+	client, _, err := productionClientAndPaths(ctx)
+	return client, err
+}
+
+func productionClientAndPaths(ctx context.Context) (execbroker.Client, platform.Paths, error) {
+	paths, err := platform.ProductionPaths()
+	if err != nil {
+		return execbroker.Client{}, platform.Paths{}, err
+	}
+	if err := EnsureBroker(ctx); err != nil {
+		return execbroker.Client{}, platform.Paths{}, err
+	}
+	client := execbroker.NewClient(paths.Socket)
+	if err := client.Health(ctx); err != nil {
+		return execbroker.Client{}, platform.Paths{}, err
+	}
+	return client, paths, nil
+}
+
+func executionNonce() (string, error) {
+	var value [16]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(value[:]), nil
+}
+
+func writePre(stdout, stderr io.Writer, decision claudecode.Decision, reason string, updated claudecode.BashInput) int {
+	var pointer *claudecode.BashInput
+	if decision != claudecode.Deny {
+		pointer = &updated
+	}
+	encoded, err := claudecode.EncodePreDecision(decision, reason, pointer)
+	if err != nil {
+		return hookContractError(stderr)
+	}
+	return writeHookJSON(stdout, stderr, encoded)
+}
+
+func writeHookJSON(stdout, stderr io.Writer, encoded []byte) int {
+	if _, err := stdout.Write(encoded); err != nil {
+		return hookContractError(stderr)
+	}
+	return 0
+}
+
+func hookContractError(stderr io.Writer) int {
+	_, _ = io.WriteString(stderr, "proofmark: unsupported Claude Code hook contract: governed command blocked\n")
+	return 2
 }
 
 // EnsureBroker starts the same installed binary once under the production

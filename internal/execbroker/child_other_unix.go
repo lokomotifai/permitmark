@@ -1,0 +1,41 @@
+//go:build !windows && !darwin && !linux
+
+package execbroker
+
+import (
+	"os"
+	"os/exec"
+	"syscall"
+)
+
+type platformChild struct {
+	read  *os.File
+	write *os.File
+}
+
+func configurePlatformChild(command *exec.Cmd) (platformChild, error) {
+	read, write, err := os.Pipe()
+	if err != nil {
+		return platformChild{}, err
+	}
+	command.Args = unixWatchdogArgs(command.Path, command.Args[2])
+	command.ExtraFiles = append(command.ExtraFiles, read)
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	return platformChild{read: read, write: write}, nil
+}
+func (child platformChild) afterStart(*exec.Cmd) error { return child.read.Close() }
+func (platformChild) kill(command *exec.Cmd) {
+	if command.Process != nil {
+		_ = syscall.Kill(-command.Process.Pid, syscall.SIGKILL)
+	}
+}
+func (child platformChild) close() {
+	_ = child.read.Close()
+	_ = child.write.Close()
+}
+func platformExitCode(state *os.ProcessState) int {
+	if state == nil {
+		return -1
+	}
+	return state.ExitCode()
+}

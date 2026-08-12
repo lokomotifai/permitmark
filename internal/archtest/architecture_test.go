@@ -33,6 +33,7 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/internal/core":               {},
 	modulePath + "/internal/archtest":           {},
 	modulePath + "/test/integration/policygate": {modulePath + "/internal/core", modulePath + "/internal/policy"},
+	modulePath + "/test/adversarial":            {modulePath + "/internal/core", modulePath + "/internal/execbroker", modulePath + "/internal/policy"},
 	modulePath + "/test/platform":               {modulePath + "/internal/platform", modulePath + "/internal/secret"},
 }
 

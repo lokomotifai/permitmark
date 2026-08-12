@@ -8,10 +8,11 @@ a signed locally verifiable evidence link for each policy decision.
 Proofmark is under active local development. There is no public release,
 published repository, package, signed binary, compatibility claim, or supported
 installation yet. The current public CLI implements only `--help` and
-`--version`; the internal WP-05 broker, authenticated local IPC,
-signed-decision orchestration, and single-use secret-free ticket state are
-implemented for integration by later milestones. The remaining public commands
-in help describe the contracted v1 surface, not features that have shipped.
+`--version`; hidden WP-07 hook and executor surfaces now integrate the local
+broker, policy/evidence path, native value resolution, process supervision, and
+streaming redaction for verification. They are not a supported release. The
+remaining public commands in help describe the contracted v1 surface, not
+features that have shipped.
 
 ## Security promise and boundary
 
@@ -142,8 +143,8 @@ and SYSTEM.
 
 ## Build from the local source tree
 
-Go 1.25 is the language floor; local and CI verification use the newest supported
-patch of Go 1.25 or Go 1.26. WP-02 pins `mvdan.cc/sh/v3` 3.13.1 for Bash AST
+Go 1.26.4 is the language floor under D-060; local verification currently uses
+Go 1.26.5. WP-02 pins `mvdan.cc/sh/v3` 3.13.1 for Bash AST
 validation and `go.yaml.in/yaml/v3` 3.0.5 for strict policy decoding. Commands
 set `GOTOOLCHAIN=local` and `GOPROXY=off`, so verification never downloads a
 toolchain or module after the separately authorized bootstrap documented in

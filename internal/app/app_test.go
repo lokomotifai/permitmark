@@ -2,10 +2,44 @@ package app
 
 import (
 	"bytes"
+	"encoding/json"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 )
+
+func TestHookNoPlaceholderPreservesObservedBashInput(t *testing.T) {
+	directory := t.TempDir()
+	input := map[string]any{
+		"session_id": "session-safe", "transcript_path": filepath.Join(directory, "transcript.jsonl"), "cwd": directory,
+		"prompt_id": "prompt-safe", "permission_mode": "default", "hook_event_name": "PreToolUse", "tool_name": "Bash",
+		"tool_input": map[string]any{"command": "printf ordinary", "description": "ordinary", "timeout": 1000, "run_in_background": false}, "tool_use_id": "tool-safe",
+	}
+	raw, err := json.Marshal(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	if code := RunIO([]string{"hook", "pre-tool-use"}, bytes.NewReader(raw), &stdout, &stderr); code != 0 {
+		t.Fatalf("code=%d stderr=%q", code, stderr.String())
+	}
+	if !bytes.Contains(stdout.Bytes(), []byte(`"permissionDecision":"allow"`)) || !bytes.Contains(stdout.Bytes(), []byte(`"command":"printf ordinary"`)) {
+		t.Fatalf("output=%s", stdout.Bytes())
+	}
+}
+
+func TestHookContractFailureUsesExactFailClosedExit(t *testing.T) {
+	var stdout bytes.Buffer
+	var stderr bytes.Buffer
+	if code := RunIO([]string{"hook", "pre-tool-use"}, strings.NewReader(`{"hook_event_name":"drift"}`), &stdout, &stderr); code != 2 {
+		t.Fatalf("code=%d", code)
+	}
+	if stdout.Len() != 0 || stderr.String() != "proofmark: unsupported Claude Code hook contract: governed command blocked\n" {
+		t.Fatalf("stdout=%q stderr=%q", stdout.String(), stderr.String())
+	}
+}
 
 func TestHelpShowsOnlyPublicCommands(t *testing.T) {
 	t.Parallel()

@@ -51,11 +51,22 @@ Unclaimed allow/ask tickets expire after five minutes. Claim is one atomic
 runtime transaction binding the ticket to an owner PID and process-start nonce.
 A claim re-reads the exact stored policy path, requires its digest to match,
 and verifies the evidence chain and keychain anchor before it consumes the
-ticket.
+ticket. Runtime schema version 2 also binds the exact evaluated working
+directory; a v1 local development database is migrated in place before another
+ticket can be issued.
 A broker restart retains issued tickets, converts a claimed ticket to a
 non-claimable orphan, and never changes evidence. Cleanup may remove terminal
 ticket detail after 24 hours, but retains secret-free task results and
 per-secret request keys so duplicate delivery can never create another ticket.
+
+The executor resolves all requested values before it starts Bash, passes them
+only through per-execution environment slots, and drains stdout and stderr
+through independent matched redactors. It polls broker health while the process
+is alive. On Unix the child is a separate process group with an inherited
+liveness-pipe watchdog, so either broker loss or abrupt executor death kills the
+group; Linux additionally sets a parent-death signal. Windows uses a
+kill-on-close Job Object, which remains cross-compile-only until the WP-10
+native Windows gate.
 
 ## Backup
 

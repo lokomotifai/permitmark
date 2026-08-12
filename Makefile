@@ -3,6 +3,7 @@ SHELL := /bin/sh
 GO ?= go
 GOFMT ?= gofmt
 GOLANGCI_LINT ?= golangci-lint
+INVARIANTS ?= INV-001 INV-004 INV-005 INV-006 INV-009 INV-010 INV-011
 
 override export CGO_ENABLED := 0
 override export GOTOOLCHAIN := local
@@ -22,7 +23,7 @@ unexport GOEXPERIMENT
 	test-evidence test-evidence-race \
 	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
 	gate-wp04 test-redaction-50mib gate-wp06 test-broker-kill-matrix \
-	test-broker-cross gate-wp05 clean
+	test-broker-cross gate-wp05 test-fake-claude-e2e test-invariants gate-wp07-offline clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -127,6 +128,15 @@ test-broker-cross:
 
 gate-wp05:
 	scripts/gate-wp05.sh
+
+test-fake-claude-e2e:
+	$(GO) test ./test/integration -run '^TestFakeClaudeE2E$$' -count=1 -v
+
+test-invariants:
+	INVARIANTS='$(INVARIANTS)' scripts/test-invariants.sh
+
+gate-wp07-offline:
+	scripts/gate-wp07-offline.sh
 
 clean:
 	$(GO) clean -cache -testcache

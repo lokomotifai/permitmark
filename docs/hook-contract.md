@@ -25,6 +25,16 @@ allow/ask/deny and post-replacement probe responses, preserves optional Bash
 input fields, uses exec-form settings, and makes no Claude or network call. The
 launcher refuses live execution without the exact recorded Checkpoint A token.
 
+The WP-07 production codec and hidden CLI now accept only these frozen shapes.
+PreToolUse preserves observed optional Bash fields while replacing only the
+command with a canonical UUIDv7 ticket invocation. The executor resolves values
+inside the Proofmark process and emits already-redacted stdout/stderr; the
+PostToolUse handler correlates session, tool-use ID, and ticket, then performs a
+names-only defense-in-depth rescan. PostToolUseFailure emits no invented rewrite
+field and accepts the observed failure only when a rescan proves its text was
+already safe. This local implementation record is not a live compatibility
+verdict until the WP-07 live and independent gates pass.
+
 ## Maker observations on 2.1.228
 
 - Exec-form `command` plus `args` passed shell metacharacters literally; no shell
@@ -67,6 +77,9 @@ Raw stream/debug/transcript captures also show Claude's upstream analytics flag
 as enabled. Proofmark did not enable a local OpenTelemetry exporter, so no OTel
 artifact is claimed. The raw UI transcript contains local account metadata and
 is deliberately ignored; normalized committed fixtures contain none.
+Proofmark cannot disable, inspect, or make claims about Claude Code telemetry;
+its guarantee is that the governed executor redacts before Claude receives raw
+Bash output.
 
 ## Supported input and output
 
