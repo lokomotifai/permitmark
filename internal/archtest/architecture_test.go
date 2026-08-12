@@ -38,6 +38,8 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/test/integration/wp09native": {modulePath + "/internal/app", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret"},
 	modulePath + "/test/adversarial":            {modulePath + "/internal/core", modulePath + "/internal/execbroker", modulePath + "/internal/policy"},
 	modulePath + "/test/platform":               {modulePath + "/internal/platform", modulePath + "/internal/secret"},
+	modulePath + "/test/dogfoodscan":            {modulePath + "/internal/secret"},
+	modulePath + "/test/dogfoodevidence":        {modulePath + "/internal/evidence", modulePath + "/internal/platform", modulePath + "/internal/secret"},
 }
 
 type listedPackage struct {

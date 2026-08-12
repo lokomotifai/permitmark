@@ -28,7 +28,8 @@ unexport GOEXPERIMENT
 	gate-wp07-offline gate-wp07-live clean \
 	test-cli-golden test-init-idempotent test-init-conflict-and-rollback \
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
-	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent
+	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
+	test-wp12-ledger gate-wp12-dogfood
 
 fmt-check:
 	@files="$$(find . -path ./artifacts -prune -o -path ./.git -prune -o -type f -name '*.go' -print | sort | xargs $(GOFMT) -l)"; \
@@ -225,6 +226,12 @@ verify-no-secret-artifacts:
 
 gate-wp11-independent:
 	scripts/gate-wp11-independent.sh
+
+test-wp12-ledger:
+	$(GO) test ./test/dogfoodledger ./test/dogfoodevidence ./test/dogfoodscan -count=1
+
+gate-wp12-dogfood:
+	scripts/gate-wp12-dogfood.sh
 
 clean:
 	$(GO) clean -cache -testcache
