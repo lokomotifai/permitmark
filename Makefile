@@ -21,7 +21,8 @@ unexport GOEXPERIMENT
 	gate-wp01-live gate-wp02 test-keychain-native gate-wp03 \
 	test-evidence test-evidence-race \
 	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
-	gate-wp04 test-redaction-50mib gate-wp06 clean
+	gate-wp04 test-redaction-50mib gate-wp06 test-broker-kill-matrix \
+	test-broker-cross gate-wp05 clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -116,6 +117,16 @@ test-redaction-50mib:
 
 gate-wp06:
 	scripts/gate-wp06.sh
+
+test-broker-kill-matrix:
+	$(GO) test ./internal/execbroker -run '^TestBrokerKillMatrix$$' -count=1 -v
+	$(GO) test ./test/integration -run '^TestBrokerAutoStartSingleInstance$$' -count=1 -v
+
+test-broker-cross:
+	scripts/verify-broker-cross.sh
+
+gate-wp05:
+	scripts/gate-wp05.sh
 
 clean:
 	$(GO) clean -cache -testcache

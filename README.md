@@ -7,9 +7,11 @@ a signed locally verifiable evidence link for each policy decision.
 
 Proofmark is under active local development. There is no public release,
 published repository, package, signed binary, compatibility claim, or supported
-installation yet. The current public binary implements only `--help` and `--version`; the
-remaining commands in help describe the contracted v1 public surface, not
-features that have shipped.
+installation yet. The current public CLI implements only `--help` and
+`--version`; the internal WP-05 broker, authenticated local IPC,
+signed-decision orchestration, and single-use secret-free ticket state are
+implemented for integration by later milestones. The remaining public commands
+in help describe the contracted v1 surface, not features that have shipped.
 
 ## Security promise and boundary
 

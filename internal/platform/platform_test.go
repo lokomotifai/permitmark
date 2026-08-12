@@ -25,6 +25,9 @@ func TestPlatformPaths(t *testing.T) {
 		if paths.StateRoot != test.state || (test.goos != "windows" && filepath.Dir(paths.Catalog) != paths.StateRoot) {
 			t.Errorf("PathsFor(%s) = %#v", test.goos, paths)
 		}
+		if test.goos == "windows" && len(paths.Socket) < len(`\\.\pipe\proofmark-`) {
+			t.Errorf("Windows pipe path = %q", paths.Socket)
+		}
 	}
 	if _, err := PathsFor("linux", Roots{Home: "relative"}); err == nil {
 		t.Fatal("relative home accepted")

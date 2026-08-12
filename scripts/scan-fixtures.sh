@@ -59,6 +59,7 @@ fi
 if rg -n \
 	--glob '*.go' \
 	--glob '!internal/archtest/**' \
+	--glob '!internal/ipc/**' \
 	'"net"|"net/http"|"net/rpc"|"net/smtp"' . ; then
 	printf '%s\n' "non-loopback network client surface found before its owning milestone" >&2
 	failure=1

@@ -1,6 +1,8 @@
 package platform
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"os"
 	"path/filepath"
@@ -12,6 +14,7 @@ type Roots struct {
 	State        string
 	Config       string
 	LocalAppData string
+	UserIdentity string
 }
 
 type Paths struct {
@@ -41,6 +44,10 @@ func ProductionPaths() (Paths, error) {
 		roots.State = os.Getenv("XDG_STATE_HOME")
 	case "windows":
 		roots.LocalAppData = os.Getenv("LOCALAPPDATA")
+		roots.UserIdentity, err = productionUserIdentity()
+		if err != nil {
+			return Paths{}, errors.New("proofmark platform: user identity unavailable")
+		}
 	}
 	return PathsFor(runtime.GOOS, roots)
 }
@@ -84,6 +91,15 @@ func PathsFor(goos string, roots Roots) (Paths, error) {
 		return Paths{}, errors.New("proofmark platform: unsupported platform")
 	}
 	runtimeRoot := filepath.Join(stateRoot, "run")
+	socket := filepath.Join(runtimeRoot, "broker.sock")
+	if goos == "windows" {
+		identity := roots.UserIdentity
+		if identity == "" {
+			identity = roots.LocalAppData
+		}
+		digest := sha256.Sum256([]byte("proofmark-pipe-v1\x00" + identity))
+		socket = `\\.\pipe\proofmark-` + hex.EncodeToString(digest[:16])
+	}
 	return Paths{
 		StateRoot:   stateRoot,
 		ConfigRoot:  configRoot,
@@ -91,7 +107,7 @@ func PathsFor(goos string, roots Roots) (Paths, error) {
 		Catalog:     filepath.Join(stateRoot, "catalog.json"),
 		RuntimeDB:   filepath.Join(stateRoot, "runtime.db"),
 		EvidenceDB:  filepath.Join(stateRoot, "evidence.db"),
-		Socket:      filepath.Join(runtimeRoot, "broker.sock"),
+		Socket:      socket,
 	}, nil
 }
 

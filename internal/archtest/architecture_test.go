@@ -78,6 +78,9 @@ func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
 		for _, imported := range pkg.Imports {
 			switch imported {
 			case "net", "net/http", "net/rpc", "net/smtp":
+				if pkg.ImportPath == modulePath+"/internal/ipc" && imported == "net" {
+					continue
+				}
 				t.Errorf("WP-00 production package %s imports network package %s", pkg.ImportPath, imported)
 			}
 		}

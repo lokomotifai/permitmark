@@ -36,6 +36,24 @@ and SYSTEM. Broader or ambiguous permissions make readiness false.
 No state file contains an expanded command, child environment, tool output,
 managed value, or signing seed.
 
+The broker protocol is schema version 1 canonical JSON inside a four-byte
+big-endian length prefix, with a 1 MiB frame limit. On Unix it uses
+`run/broker.sock`; the runtime directory is mode `0700`, the socket is mode
+`0600`, and both clients and the server verify peer UID. A stale socket is
+removed only after its type, ownership, mode, and failed-connect state are
+verified; symlinks and non-sockets are refused. Windows uses a per-user hashed
+named-pipe name, rejects remote clients, restricts its ACL to the current user
+and SYSTEM, and verifies the process token on both ends.
+The Windows path is cross-compiled in WP-05 but remains preview-only until the
+WP-10 native Windows gate observes its ACL and peer identity on a real host.
+
+Unclaimed allow/ask tickets expire after five minutes. Claim is one atomic
+runtime transaction binding the ticket to an owner PID and process-start nonce.
+A broker restart retains issued tickets, converts a claimed ticket to a
+non-claimable orphan, and never changes evidence. Cleanup may remove terminal
+ticket detail after 24 hours, but retains secret-free task results and
+per-secret request keys so duplicate delivery can never create another ticket.
+
 ## Backup
 
 Stop governed activity cleanly before backing up. Treat the evidence database,

@@ -1,0 +1,115 @@
+package execbroker
+
+import (
+	"context"
+	"crypto/ed25519"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"os"
+	"time"
+
+	"github.com/lokomotifai/proofmark/internal/evidence"
+	"github.com/lokomotifai/proofmark/internal/ipc"
+	"github.com/lokomotifai/proofmark/internal/secret"
+)
+
+type ProductionConfig struct {
+	Endpoint   string
+	RuntimeDB  string
+	EvidenceDB string
+	Catalog    string
+}
+
+type nativeIdentityAdapter struct{ manager *secret.Manager }
+
+func (adapter nativeIdentityAdapter) PublicKey(ctx context.Context, chainID string) (ed25519.PublicKey, error) {
+	key, err := adapter.manager.PublicKey(ctx, chainID)
+	return ed25519.PublicKey(key), err
+}
+func (adapter nativeIdentityAdapter) SignHash(ctx context.Context, chainID string, hash [32]byte) ([]byte, error) {
+	return adapter.manager.SignHash(ctx, chainID, hash[:])
+}
+func (adapter nativeIdentityAdapter) Get(ctx context.Context, chainID string) (evidence.Anchor, error) {
+	anchor, err := adapter.manager.ReadAnchor(ctx, chainID)
+	if errors.Is(err, secret.ErrNotFound) {
+		return evidence.Anchor{}, evidence.ErrAnchorNotFound
+	}
+	if err != nil {
+		return evidence.Anchor{}, err
+	}
+	return evidence.Anchor{ChainID: anchor.ChainID, Sequence: anchor.Sequence, Hash: anchor.Hash}, nil
+}
+func (adapter nativeIdentityAdapter) Put(ctx context.Context, anchor evidence.Anchor) error {
+	return adapter.manager.WriteAnchor(ctx, secret.Anchor{ChainID: anchor.ChainID, Sequence: anchor.Sequence, Hash: anchor.Hash})
+}
+
+type unavailableEvidence struct{}
+
+func (unavailableEvidence) Append(context.Context, evidence.EvidenceInput) (evidence.EvidenceRecord, error) {
+	return evidence.EvidenceRecord{}, ErrEvidenceUnavailable
+}
+func (unavailableEvidence) Verify(context.Context) (evidence.VerificationResult, error) {
+	return evidence.VerificationResult{}, ErrEvidenceUnavailable
+}
+
+// ServeProduction binds only the fixed per-user endpoint supplied by the
+// platform production-path constructor. Test roots use Serve with injected
+// components instead of this composition function.
+func ServeProduction(ctx context.Context, config ProductionConfig) error {
+	runtimeStore, err := OpenRuntime(ctx, config.RuntimeDB)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = runtimeStore.Close() }()
+	var evidenceStore EvidenceStore = unavailableEvidence{}
+	manager := secret.NewNative(config.Catalog)
+	if info, statErr := os.Stat(config.EvidenceDB); statErr == nil && info.Size() > 0 {
+		adapter := nativeIdentityAdapter{manager: manager}
+		opened, openErr := evidence.Open(ctx, config.EvidenceDB, evidence.Config{Signer: adapter, Anchors: adapter})
+		if openErr == nil {
+			defer func() { _ = opened.Close() }()
+			evidenceStore = opened
+		}
+	}
+	broker, err := New(BrokerConfig{Runtime: runtimeStore, Evidence: evidenceStore, Policies: OSFilePolicyLoader{}})
+	if err != nil {
+		return err
+	}
+	var nonceBytes [16]byte
+	if _, randomErr := rand.Read(nonceBytes[:]); randomErr != nil {
+		return ErrRuntimeUnavailable
+	}
+	listener, err := ipc.Listen(config.Endpoint)
+	if err != nil {
+		return err
+	}
+	service, err := NewService(ServiceConfig{Broker: broker, StartNonce: hex.EncodeToString(nonceBytes[:])})
+	if err != nil {
+		_ = listener.Close()
+		return err
+	}
+	server, err := ipc.NewServer(listener, service)
+	if err != nil {
+		_ = listener.Close()
+		return err
+	}
+	done := make(chan error, 1)
+	go func() { done <- server.Serve() }()
+	select {
+	case err := <-done:
+		return err
+	case <-ctx.Done():
+		_ = server.Close()
+		select {
+		case err := <-done:
+			return err
+		case <-time.After(2 * time.Second):
+			return ErrRuntimeUnavailable
+		}
+	}
+}
+
+func EnsureProductionRunning(ctx context.Context, endpoint, lockPath, executable string) error {
+	return ipc.EnsureRunning(ctx, endpoint, lockPath, func() error { return ipc.StartDetached(executable, "__broker", "serve") }, HealthProbe)
+}
