@@ -4,6 +4,7 @@ package execbroker
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"net/url"
 	"os"
@@ -16,7 +17,7 @@ import (
 )
 
 const (
-	RuntimeSchemaVersion     = 2
+	RuntimeSchemaVersion     = 3
 	DefaultTicketTTL         = 5 * time.Minute
 	DefaultTerminalRetention = 24 * time.Hour
 )
@@ -68,6 +69,7 @@ type Ticket struct {
 	DeliveryKey      string      `json:"delivery_key"`
 	OriginalCommand  string      `json:"original_command"`
 	RewrittenCommand string      `json:"rewritten_command"`
+	DirectArguments  []string    `json:"direct_arguments,omitempty"`
 	WorkingDir       string      `json:"working_dir"`
 	SecretNames      []string    `json:"secret_names"`
 	PolicyPath       string      `json:"policy_path"`
@@ -173,6 +175,12 @@ func (store *RuntimeStore) initialize(ctx context.Context) error {
 		}
 		version = 2
 	}
+	if version == 2 {
+		if _, err := store.db.ExecContext(ctx, "ALTER TABLE tickets ADD COLUMN direct_arguments TEXT NOT NULL DEFAULT ''; UPDATE runtime_schema SET version=3 WHERE singleton=1"); err != nil {
+			return ErrRuntimeUnavailable
+		}
+		version = 3
+	}
 	if version != RuntimeSchemaVersion {
 		return ErrRuntimeUnavailable
 	}
@@ -260,7 +268,11 @@ func (store *RuntimeStore) PutIssue(ctx context.Context, issue IssueRecord) (Sto
 	}
 	if issue.Ticket != nil {
 		ticket := issue.Ticket
-		if _, err := transaction.ExecContext(ctx, insertTicketSQL, ticket.ID, ticket.DeliveryKey, ticket.OriginalCommand, ticket.RewrittenCommand, ticket.WorkingDir, encodeNames(ticket.SecretNames), ticket.PolicyPath, ticket.PolicyDigest, ticket.PolicyRule, ticket.Agent, ticket.Session, ticket.Task, ticket.Decision, boolInt(ticket.EntropyOptIn), ticket.State, ticket.CreatedAt.UnixNano(), ticket.UpdatedAt.UnixNano(), ticket.ExpiresAt.UnixNano(), ticket.SafeError); err != nil {
+		directArguments, encodeErr := encodeArguments(ticket.DirectArguments)
+		if encodeErr != nil {
+			return StoredResult{}, false, ErrRuntimeUnsafe
+		}
+		if _, err := transaction.ExecContext(ctx, insertTicketSQL, ticket.ID, ticket.DeliveryKey, ticket.OriginalCommand, ticket.RewrittenCommand, ticket.WorkingDir, directArguments, encodeNames(ticket.SecretNames), ticket.PolicyPath, ticket.PolicyDigest, ticket.PolicyRule, ticket.Agent, ticket.Session, ticket.Task, ticket.Decision, boolInt(ticket.EntropyOptIn), ticket.State, ticket.CreatedAt.UnixNano(), ticket.UpdatedAt.UnixNano(), ticket.ExpiresAt.UnixNano(), ticket.SafeError); err != nil {
 			return StoredResult{}, false, ErrRuntimeUnavailable
 		}
 	}
@@ -400,9 +412,10 @@ func queryTicket(ctx context.Context, query interface {
 }, ticketID string) (Ticket, error) {
 	var ticket Ticket
 	var names string
+	var directArguments string
 	var entropy int
 	var created, updated, expires int64
-	err := query.QueryRowContext(ctx, selectTicketSQL, ticketID).Scan(&ticket.ID, &ticket.DeliveryKey, &ticket.OriginalCommand, &ticket.RewrittenCommand, &ticket.WorkingDir, &names, &ticket.PolicyPath, &ticket.PolicyDigest, &ticket.PolicyRule, &ticket.Agent, &ticket.Session, &ticket.Task, &ticket.Decision, &entropy, &ticket.State, &created, &updated, &expires, &ticket.OwnerPID, &ticket.OwnerStartNonce, &ticket.SafeError)
+	err := query.QueryRowContext(ctx, selectTicketSQL, ticketID).Scan(&ticket.ID, &ticket.DeliveryKey, &ticket.OriginalCommand, &ticket.RewrittenCommand, &ticket.WorkingDir, &directArguments, &names, &ticket.PolicyPath, &ticket.PolicyDigest, &ticket.PolicyRule, &ticket.Agent, &ticket.Session, &ticket.Task, &ticket.Decision, &entropy, &ticket.State, &created, &updated, &expires, &ticket.OwnerPID, &ticket.OwnerStartNonce, &ticket.SafeError)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Ticket{}, ErrTicketNotFound
 	}
@@ -410,6 +423,10 @@ func queryTicket(ctx context.Context, query interface {
 		return Ticket{}, ErrRuntimeUnavailable
 	}
 	ticket.SecretNames = decodeNames(names)
+	ticket.DirectArguments, err = decodeArguments(directArguments)
+	if err != nil {
+		return Ticket{}, ErrRuntimeUnsafe
+	}
 	ticket.EntropyOptIn = entropy == 1
 	ticket.CreatedAt = fromUnixNano(created)
 	ticket.UpdatedAt = fromUnixNano(updated)
@@ -483,6 +500,26 @@ func decodeNames(value string) []string {
 	}
 	return strings.Split(value, "\x1f")
 }
+func encodeArguments(arguments []string) (string, error) {
+	if len(arguments) == 0 {
+		return "", nil
+	}
+	encoded, err := json.Marshal(arguments)
+	if err != nil || len(encoded) > 1<<20 {
+		return "", ErrRuntimeUnsafe
+	}
+	return string(encoded), nil
+}
+func decodeArguments(value string) ([]string, error) {
+	if value == "" {
+		return nil, nil
+	}
+	var arguments []string
+	if err := json.Unmarshal([]byte(value), &arguments); err != nil || len(arguments) == 0 {
+		return nil, ErrRuntimeUnsafe
+	}
+	return arguments, nil
+}
 func boolInt(value bool) int {
 	if value {
 		return 1
@@ -504,7 +541,7 @@ func validSafeToken(value string, maximum int) bool {
 
 const runtimeSchema = `
 CREATE TABLE IF NOT EXISTS runtime_schema(singleton INTEGER PRIMARY KEY CHECK(singleton=1),version INTEGER NOT NULL);
-INSERT OR IGNORE INTO runtime_schema(singleton,version) VALUES(1,2);
+INSERT OR IGNORE INTO runtime_schema(singleton,version) VALUES(1,3);
 CREATE TABLE IF NOT EXISTS request_results(
  delivery_key TEXT PRIMARY KEY CHECK(length(delivery_key)=64), fingerprint TEXT NOT NULL CHECK(length(fingerprint)=64),
  ticket_id TEXT NOT NULL, decision TEXT NOT NULL CHECK(decision IN('allow','ask','deny')), policy_rule TEXT NOT NULL, policy_digest TEXT NOT NULL CHECK(length(policy_digest)=64),
@@ -513,7 +550,7 @@ CREATE TABLE IF NOT EXISTS request_results(
 CREATE TABLE IF NOT EXISTS request_keys(request_key TEXT PRIMARY KEY CHECK(length(request_key)=64),delivery_key TEXT NOT NULL REFERENCES request_results(delivery_key),secret_name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS tickets(
  ticket_id TEXT PRIMARY KEY,delivery_key TEXT NOT NULL UNIQUE REFERENCES request_results(delivery_key),
- original_command TEXT NOT NULL,rewritten_command TEXT NOT NULL,working_dir TEXT NOT NULL,secret_names TEXT NOT NULL,
+ original_command TEXT NOT NULL,rewritten_command TEXT NOT NULL,working_dir TEXT NOT NULL,direct_arguments TEXT NOT NULL DEFAULT '',secret_names TEXT NOT NULL,
  policy_path TEXT NOT NULL,policy_digest TEXT NOT NULL,policy_rule TEXT NOT NULL,
  agent TEXT NOT NULL,session TEXT NOT NULL,task TEXT NOT NULL,decision TEXT NOT NULL CHECK(decision IN('allow','ask')),
  entropy_opt_in INTEGER NOT NULL CHECK(entropy_opt_in IN(0,1)),
@@ -521,6 +558,6 @@ CREATE TABLE IF NOT EXISTS tickets(
  created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,
  owner_pid INTEGER NOT NULL DEFAULT 0,owner_start_nonce TEXT NOT NULL DEFAULT '',safe_error TEXT NOT NULL DEFAULT '');
 `
-const insertTicketSQL = "INSERT INTO tickets(ticket_id,delivery_key,original_command,rewritten_command,working_dir,secret_names,policy_path,policy_digest,policy_rule,agent,session,task,decision,entropy_opt_in,state,created_at,updated_at,expires_at,safe_error) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-const selectTicketSQL = "SELECT ticket_id,delivery_key,original_command,rewritten_command,working_dir,secret_names,policy_path,policy_digest,policy_rule,agent,session,task,decision,entropy_opt_in,state,created_at,updated_at,expires_at,owner_pid,owner_start_nonce,safe_error FROM tickets WHERE ticket_id=?"
+const insertTicketSQL = "INSERT INTO tickets(ticket_id,delivery_key,original_command,rewritten_command,working_dir,direct_arguments,secret_names,policy_path,policy_digest,policy_rule,agent,session,task,decision,entropy_opt_in,state,created_at,updated_at,expires_at,safe_error) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+const selectTicketSQL = "SELECT ticket_id,delivery_key,original_command,rewritten_command,working_dir,direct_arguments,secret_names,policy_path,policy_digest,policy_rule,agent,session,task,decision,entropy_opt_in,state,created_at,updated_at,expires_at,owner_pid,owner_start_nonce,safe_error FROM tickets WHERE ticket_id=?"
 const selectResultSQL = "SELECT delivery_key,fingerprint,ticket_id,decision,policy_rule,policy_digest,state,safe_error,created_at,updated_at FROM request_results"

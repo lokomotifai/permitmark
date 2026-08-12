@@ -7,10 +7,13 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/lokomotifai/proofmark/internal/core"
 	"github.com/lokomotifai/proofmark/test/fixtures"
 )
 
@@ -79,6 +82,49 @@ func TestExecuteClaimedSupervisorLossKillsProcessGroup(t *testing.T) {
 	if bytes.Contains(output.Bytes(), value) {
 		t.Fatal("managed value emitted after supervisor loss")
 	}
+}
+
+func TestExecuteClaimedDirectArgumentsAreLiteralAndRedacted(t *testing.T) {
+	t.Setenv("PROOFMARK_WP08_DIRECT_HELPER", "1")
+	value := fixtures.SyntheticValue("wp08-direct")
+	marker := filepath.Join(t.TempDir(), "shell-must-not-create")
+	arguments := []string{os.Args[0], "-test.run=TestDirectArgumentHelper", "--", "literal;$(touch " + marker + ")", "{{pm:ALPHA_SECRET}}"}
+	rendered, err := core.RenderArgv(arguments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ticket := executionTicket(rendered)
+	ticket.OriginalCommand = rendered
+	ticket.DirectArguments = arguments
+	var stdout bytes.Buffer
+	result, err := ExecuteClaimed(context.Background(), ticket, executionValues{"ALPHA_SECRET": value}, func(context.Context) error { return nil }, &stdout, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.ExitCode != 0 || stdout.String() != "literal;$(touch "+marker+")|[PROOFMARK_REDACTED:ALPHA_SECRET]" {
+		t.Fatalf("exit=%d stdout=%q", result.ExitCode, stdout.String())
+	}
+	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("direct argument was interpreted by a shell: %v", err)
+	}
+}
+
+func TestDirectArgumentHelper(t *testing.T) {
+	if os.Getenv("PROOFMARK_WP08_DIRECT_HELPER") != "1" {
+		return
+	}
+	separator := -1
+	for index, argument := range os.Args {
+		if argument == "--" {
+			separator = index
+			break
+		}
+	}
+	if separator < 0 || separator+2 >= len(os.Args) {
+		os.Exit(93)
+	}
+	_, _ = os.Stdout.WriteString(strings.Join(os.Args[separator+1:], "|"))
+	os.Exit(0)
 }
 
 func TestPostToolRescanUsesNamesWithoutIPCValues(t *testing.T) {

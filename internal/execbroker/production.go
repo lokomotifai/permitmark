@@ -44,6 +44,63 @@ func (adapter nativeIdentityAdapter) Put(ctx context.Context, anchor evidence.An
 	return adapter.manager.WriteAnchor(ctx, secret.Anchor{ChainID: anchor.ChainID, Sequence: anchor.Sequence, Hash: anchor.Hash})
 }
 
+// InitializeProductionStores creates or validates the native identity,
+// evidence database, anchor, and runtime schema without starting the broker.
+// A newly created identity is retained if later initialization fails so the
+// cryptographic state remains recoverable rather than being silently replaced.
+func InitializeProductionStores(ctx context.Context, config ProductionConfig) (evidence.VerificationResult, error) {
+	manager := secret.NewNative(config.Catalog)
+	adapter := nativeIdentityAdapter{manager: manager}
+	chainID := ""
+	info, statErr := os.Stat(config.EvidenceDB)
+	if errors.Is(statErr, os.ErrNotExist) || statErr == nil && info.Size() == 0 {
+		identity, err := manager.NewIdentity(ctx)
+		if err != nil {
+			return evidence.VerificationResult{}, err
+		}
+		chainID = identity.ChainID
+	} else if statErr != nil {
+		return evidence.VerificationResult{}, statErr
+	}
+	store, err := evidence.Open(ctx, config.EvidenceDB, evidence.Config{ChainID: chainID, Signer: adapter, Anchors: adapter})
+	if err != nil {
+		return evidence.VerificationResult{}, err
+	}
+	verification, verifyErr := store.Verify(ctx)
+	closeErr := store.Close()
+	if verifyErr != nil {
+		return evidence.VerificationResult{}, verifyErr
+	}
+	if closeErr != nil {
+		return evidence.VerificationResult{}, closeErr
+	}
+	runtimeStore, err := OpenRuntime(ctx, config.RuntimeDB)
+	if err != nil {
+		return evidence.VerificationResult{}, err
+	}
+	checkErr := runtimeStore.Check(ctx)
+	closeErr = runtimeStore.Close()
+	if checkErr != nil {
+		return evidence.VerificationResult{}, checkErr
+	}
+	if closeErr != nil {
+		return evidence.VerificationResult{}, closeErr
+	}
+	return verification, nil
+}
+
+// VerifyProductionEvidence opens the chain read-only and performs no migration
+// or anchor recovery.
+func VerifyProductionEvidence(ctx context.Context, evidencePath, catalogPath string) (evidence.VerificationResult, error) {
+	manager := secret.NewNative(catalogPath)
+	store, err := evidence.OpenReadOnly(ctx, evidencePath, nativeIdentityAdapter{manager: manager}, time.Second)
+	if err != nil {
+		return evidence.VerificationResult{}, err
+	}
+	defer func() { _ = store.Close() }()
+	return store.Verify(ctx)
+}
+
 type unavailableEvidence struct{}
 
 func (unavailableEvidence) Append(context.Context, evidence.EvidenceInput) (evidence.EvidenceRecord, error) {

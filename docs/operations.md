@@ -1,9 +1,9 @@
 # Local operations and recovery
 
 This document describes the v1 state contract. The native keychain, local
-identity, platform state, evidence database, and verification/recovery
-primitives are implemented and gated; public CLI composition, broker state, and
-dashboard integration land in later work packages.
+identity, platform state, evidence database, public CLI, and broker recovery are
+implemented and gated locally. Dashboard integration and release support land
+in later work packages.
 
 ## Persistent locations
 
@@ -51,22 +51,24 @@ Unclaimed allow/ask tickets expire after five minutes. Claim is one atomic
 runtime transaction binding the ticket to an owner PID and process-start nonce.
 A claim re-reads the exact stored policy path, requires its digest to match,
 and verifies the evidence chain and keychain anchor before it consumes the
-ticket. Runtime schema version 2 also binds the exact evaluated working
-directory; a v1 local development database is migrated in place before another
-ticket can be issued.
+ticket. Runtime schema version 3 binds the exact evaluated working directory and
+stores the placeholder-bearing original argument vector for direct `run --`;
+v1 and v2 local development databases are migrated forward before another
+ticket can be issued. A newer or unknown schema is refused, never downgraded.
 A broker restart retains issued tickets, converts a claimed ticket to a
 non-claimable orphan, and never changes evidence. Cleanup may remove terminal
 ticket detail after 24 hours, but retains secret-free task results and
 per-secret request keys so duplicate delivery can never create another ticket.
 
-The executor resolves all requested values before it starts Bash, passes them
-only through per-execution environment slots, and drains stdout and stderr
-through independent matched redactors. It polls broker health while the process
-is alive. On Unix the child is a separate process group with an inherited
-liveness-pipe watchdog, so either broker loss or abrupt executor death kills the
-group; Linux additionally sets a parent-death signal. Windows uses a
-kill-on-close Job Object, which remains cross-compile-only until the WP-10
-native Windows gate.
+The executor resolves all requested values before child start and drains stdout
+and stderr through independent matched redactors. Claude Bash tickets use
+per-execution environment slots inside the validated Bash form. Public
+`run --` substitutes inside the original argument vector and starts that vector
+directly; it never executes the deterministic policy-rendering string. The
+executor polls broker health while the process is alive and kills the child
+process group on loss or cancellation. Linux additionally sets a parent-death
+signal. Windows uses a kill-on-close Job Object, which remains
+cross-compile-only until the WP-10 native Windows gate.
 
 ## Backup
 
@@ -93,6 +95,19 @@ operator action; v1 has no signing-key rotation.
   never made claimable again.
 - A malformed current policy blocks that request. A last-valid snapshot may be
   displayed by the dashboard but is never used to enforce the malformed file.
+
+Start with `proofmark verify`. If verification succeeds but the broker is gone,
+the next `proofmark run` or Claude hook starts one broker under the per-user
+startup lock. Re-running `proofmark init` revalidates state, refreshes only the
+bounded Proofmark project sections, and reconnects to the broker. It does not
+replace an existing identity or reset evidence.
+
+If `verify` reports an anchor mismatch, schema error, corruption, or a missing
+identity, stop governed work and preserve the binary digest plus the complete
+integrity unit described under Backup. Do not delete a tail, regenerate a seed,
+copy only `evidence.db`, or manually edit SQLite. A valid lagging anchor is
+advanced only by writable startup recovery after the signed extension and
+prefix anchor both verify.
 
 Recovery never deletes evidence, silently downgrades schema, falls back to a
 file-backed value, or runs the original placeholder command.
@@ -167,7 +182,7 @@ sequence, typed error code, and duration. They never record commands, hook JSON,
 policy reason text, environment maps, child output, values, signing seeds,
 transcript paths, dashboard bodies, or raw keychain errors.
 
-Run `proofmark verify` before and after an observed incident once that command is
-implemented. Preserve the relevant binary digest and secret-free state files
-locally. Do not upload artifacts, contact a third party, or publish a finding
-without the applicable authorization checkpoint.
+Run `proofmark verify` before and after an observed incident. Preserve the
+relevant binary digest and secret-free state files locally. Do not upload
+artifacts, contact a third party, or publish a finding without the applicable
+authorization checkpoint.

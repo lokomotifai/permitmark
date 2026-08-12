@@ -34,6 +34,7 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/internal/archtest":           {},
 	modulePath + "/test/integration/policygate": {modulePath + "/internal/core", modulePath + "/internal/policy"},
 	modulePath + "/test/integration/wp07live":   {modulePath + "/internal/app", modulePath + "/internal/evidence", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret", modulePath + "/test/fixtures"},
+	modulePath + "/test/integration/wp08native": {modulePath + "/internal/app", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret"},
 	modulePath + "/test/adversarial":            {modulePath + "/internal/core", modulePath + "/internal/execbroker", modulePath + "/internal/policy"},
 	modulePath + "/test/platform":               {modulePath + "/internal/platform", modulePath + "/internal/secret"},
 }

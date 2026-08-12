@@ -90,13 +90,14 @@ func New(config BrokerConfig) (*Broker, error) {
 }
 
 type EvaluateRequest struct {
-	Agent              string `json:"agent"`
-	Session            string `json:"session"`
-	Task               string `json:"task"`
-	WorkingDir         string `json:"working_dir"`
-	ExplicitPolicyPath string `json:"explicit_policy_path"`
-	OriginalCommand    string `json:"original_command"`
-	EntropyOptIn       bool   `json:"entropy_opt_in"`
+	Agent              string   `json:"agent"`
+	Session            string   `json:"session"`
+	Task               string   `json:"task"`
+	WorkingDir         string   `json:"working_dir"`
+	ExplicitPolicyPath string   `json:"explicit_policy_path"`
+	OriginalCommand    string   `json:"original_command"`
+	DirectArguments    []string `json:"direct_arguments,omitempty"`
+	EntropyOptIn       bool     `json:"entropy_opt_in"`
 }
 
 type EvaluateResponse struct {
@@ -120,7 +121,7 @@ func (broker *Broker) EvaluateAndIssue(ctx context.Context, request EvaluateRequ
 	if err != nil {
 		return EvaluateResponse{}, core.NewError(core.ErrPolicyUnavailable)
 	}
-	result, err := policy.Evaluate(document.Policy, validated.command.Original(), validated.commandNames)
+	result, err := policy.Evaluate(document.Policy, validated.original, validated.commandNames)
 	if err != nil {
 		return EvaluateResponse{}, err
 	}
@@ -158,7 +159,7 @@ func (broker *Broker) EvaluateAndIssue(ctx context.Context, request EvaluateRequ
 		for _, name := range validated.commandNames {
 			names = append(names, name.String())
 		}
-		ticket = &Ticket{ID: id, DeliveryKey: deliveryKey, OriginalCommand: validated.command.Original(), RewrittenCommand: validated.command.Rewritten(), WorkingDir: request.WorkingDir, SecretNames: names, PolicyPath: document.Path, PolicyDigest: document.Digest.String(), PolicyRule: result.RuleID, Agent: request.Agent, Session: request.Session, Task: request.Task, Decision: string(result.Decision), EntropyOptIn: request.EntropyOptIn, State: state, CreatedAt: now, UpdatedAt: now, ExpiresAt: now.Add(broker.config.TicketTTL)}
+		ticket = &Ticket{ID: id, DeliveryKey: deliveryKey, OriginalCommand: validated.original, RewrittenCommand: validated.rewritten, DirectArguments: append([]string(nil), validated.direct...), WorkingDir: request.WorkingDir, SecretNames: names, PolicyPath: document.Path, PolicyDigest: document.Digest.String(), PolicyRule: result.RuleID, Agent: request.Agent, Session: request.Session, Task: request.Task, Decision: string(result.Decision), EntropyOptIn: request.EntropyOptIn, State: state, CreatedAt: now, UpdatedAt: now, ExpiresAt: now.Add(broker.config.TicketTTL)}
 	default:
 		return EvaluateResponse{}, ErrRuntimeUnsafe
 	}
@@ -181,7 +182,9 @@ type validatedRequest struct {
 	agent        core.AgentID
 	session      core.SessionID
 	task         core.TaskID
-	command      core.ShellCommand
+	original     string
+	rewritten    string
+	direct       []string
 	commandNames []core.SecretName
 }
 
@@ -201,13 +204,34 @@ func validateEvaluateRequest(request EvaluateRequest) (validatedRequest, error) 
 	if !validAbsolutePath(request.WorkingDir) || (request.ExplicitPolicyPath != "" && !validAbsolutePath(request.ExplicitPolicyPath)) {
 		return validatedRequest{}, core.NewError(core.ErrInvalidMetadata)
 	}
-	command, err := core.RewriteShell(request.OriginalCommand)
-	if err != nil {
-		return validatedRequest{}, err
+	if request.OriginalCommand != "" && len(request.DirectArguments) != 0 || request.OriginalCommand == "" && len(request.DirectArguments) == 0 {
+		return validatedRequest{}, core.NewError(core.ErrUnsafeCommand)
 	}
-	names := make([]core.SecretName, 0, len(command.Bindings()))
-	for _, binding := range command.Bindings() {
-		names = append(names, binding.Name())
+	var original, rewritten string
+	var direct []string
+	var names []core.SecretName
+	if len(request.DirectArguments) != 0 {
+		rendered, renderErr := core.RenderArgv(request.DirectArguments)
+		if renderErr != nil {
+			return validatedRequest{}, renderErr
+		}
+		parsed, parseErr := core.ParsePlaceholders(rendered)
+		if parseErr != nil || len(parsed.Names()) == 0 {
+			return validatedRequest{}, core.NewError(core.ErrUnsafeCommand)
+		}
+		original, rewritten = rendered, rendered
+		direct = append([]string(nil), request.DirectArguments...)
+		names = parsed.Names()
+	} else {
+		command, rewriteErr := core.RewriteShell(request.OriginalCommand)
+		if rewriteErr != nil {
+			return validatedRequest{}, rewriteErr
+		}
+		original, rewritten = command.Original(), command.Rewritten()
+		names = make([]core.SecretName, 0, len(command.Bindings()))
+		for _, binding := range command.Bindings() {
+			names = append(names, binding.Name())
+		}
 	}
 	slices.SortFunc(names, func(left, right core.SecretName) int {
 		if left.String() < right.String() {
@@ -219,7 +243,7 @@ func validateEvaluateRequest(request EvaluateRequest) (validatedRequest, error) 
 		return 0
 	})
 	names = slices.CompactFunc(names, func(left, right core.SecretName) bool { return left.String() == right.String() })
-	return validatedRequest{agent: agent, session: session, task: task, command: command, commandNames: names}, nil
+	return validatedRequest{agent: agent, session: session, task: task, original: original, rewritten: rewritten, direct: direct, commandNames: names}, nil
 }
 
 func validAbsolutePath(value string) bool {
@@ -248,7 +272,9 @@ func newDeliveryKey(agent core.AgentID, session core.SessionID, task core.TaskID
 	return hashFields("proofmark-delivery-key-v1\x00", agent.String(), session.String(), task.String())
 }
 func requestFingerprint(request EvaluateRequest) string {
-	return hashFields("proofmark-request-fingerprint-v1\x00", request.Agent, request.Session, request.Task, request.WorkingDir, request.ExplicitPolicyPath, request.OriginalCommand, boolString(request.EntropyOptIn))
+	fields := []string{request.Agent, request.Session, request.Task, request.WorkingDir, request.ExplicitPolicyPath, request.OriginalCommand, boolString(request.EntropyOptIn)}
+	fields = append(fields, request.DirectArguments...)
+	return hashFields("proofmark-request-fingerprint-v1\x00", fields...)
 }
 func hashFields(domain string, fields ...string) string {
 	hasher := sha256.New()

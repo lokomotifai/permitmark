@@ -60,6 +60,9 @@ func TestBroaderPermissionsAndSymlinksRejected(t *testing.T) {
 	if err := os.WriteFile(file, []byte("metadata"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Chmod(file, 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := VerifyPrivateFile(file); err == nil {
 		t.Fatal("broader file permissions accepted")
 	}

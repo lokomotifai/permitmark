@@ -15,8 +15,9 @@ import (
 )
 
 var (
-	ErrExecutionUnsafe = errors.New("proofmark broker: governed execution failed safely")
-	ErrSupervisorLost  = errors.New("proofmark broker: supervisor unavailable")
+	ErrExecutionUnsafe  = errors.New("proofmark broker: governed execution failed safely")
+	ErrSupervisorLost   = errors.New("proofmark broker: supervisor unavailable")
+	ErrValueUnavailable = errors.Join(ErrExecutionUnsafe, errors.New("proofmark broker: managed value unavailable"))
 )
 
 type ValueResolver interface {
@@ -58,7 +59,7 @@ func ExecuteClaimed(ctx context.Context, ticket Ticket, resolver ValueResolver, 
 		if err != nil || secret.ValidateValue(value) != nil {
 			secret.Zero(value)
 			zeroNamedValues(redactionValues)
-			return ExecutionResult{}, ErrExecutionUnsafe
+			return ExecutionResult{}, ErrValueUnavailable
 		}
 		values = append(values, value)
 		redactionValues = append(redactionValues, redact.NamedValue{Name: name, Value: append([]byte(nil), value...)})
@@ -68,10 +69,27 @@ func ExecuteClaimed(ctx context.Context, ticket Ticket, resolver ValueResolver, 
 		return ExecutionResult{}, err
 	}
 
-	environment := governedEnvironment(ticket.SecretNames, values)
+	environmentNames, environmentValues := ticket.SecretNames, values
+	if len(ticket.DirectArguments) != 0 {
+		environmentNames, environmentValues = nil, nil
+	}
+	environment := governedEnvironment(environmentNames, environmentValues)
 	defer clearStrings(environment)
-	child, childStdout, childStderr, err := startGovernedChild(ticket.RewrittenCommand, ticket.WorkingDir, environment)
-	if err != nil {
+	var child *governedChild
+	var childStdout, childStderr io.ReadCloser
+	var startErr error
+	if len(ticket.DirectArguments) != 0 {
+		arguments, replaceErr := replaceDirectArguments(ticket.DirectArguments, ticket.SecretNames, values)
+		if replaceErr != nil {
+			zeroNamedValues(redactionValues)
+			return ExecutionResult{}, ErrExecutionUnsafe
+		}
+		defer clearStrings(arguments)
+		child, childStdout, childStderr, startErr = startGovernedDirectChild(arguments, ticket.WorkingDir, environment)
+	} else {
+		child, childStdout, childStderr, startErr = startGovernedChild(ticket.RewrittenCommand, ticket.WorkingDir, environment)
+	}
+	if startErr != nil {
 		zeroNamedValues(redactionValues)
 		return ExecutionResult{}, ErrExecutionUnsafe
 	}
@@ -104,8 +122,27 @@ func ExecuteClaimed(ctx context.Context, ticket Ticket, resolver ValueResolver, 
 }
 
 func validateExecutionTicket(ticket Ticket) error {
-	if _, err := core.ParseExecutionID(ticket.ID); err != nil || ticket.State != StateClaimed || ticket.RewrittenCommand == "" || len(ticket.RewrittenCommand) > core.MaxCommandBytes || !validAbsolutePath(ticket.WorkingDir) || len(ticket.SecretNames) == 0 || len(ticket.SecretNames) > core.MaxUniquePlaceholders {
+	if _, err := core.ParseExecutionID(ticket.ID); err != nil || ticket.State != StateClaimed || !validAbsolutePath(ticket.WorkingDir) || len(ticket.SecretNames) == 0 || len(ticket.SecretNames) > core.MaxUniquePlaceholders {
 		return ErrExecutionUnsafe
+	}
+	if len(ticket.DirectArguments) == 0 {
+		if ticket.RewrittenCommand == "" || len(ticket.RewrittenCommand) > core.MaxCommandBytes {
+			return ErrExecutionUnsafe
+		}
+	} else {
+		rendered, err := core.RenderArgv(ticket.DirectArguments)
+		if err != nil || rendered != ticket.OriginalCommand || ticket.RewrittenCommand != ticket.OriginalCommand {
+			return ErrExecutionUnsafe
+		}
+		parsed, err := core.ParsePlaceholders(rendered)
+		if err != nil || len(parsed.Names()) != len(ticket.SecretNames) {
+			return ErrExecutionUnsafe
+		}
+		for index, name := range parsed.Names() {
+			if name.String() != ticket.SecretNames[index] {
+				return ErrExecutionUnsafe
+			}
+		}
 	}
 	if !sort.StringsAreSorted(ticket.SecretNames) {
 		return ErrExecutionUnsafe
@@ -115,11 +152,44 @@ func validateExecutionTicket(ticket Ticket) error {
 			return ErrExecutionUnsafe
 		}
 		slot := "PROOFMARK_SECRET_" + decimalString(index)
-		if !strings.Contains(ticket.RewrittenCommand, "${"+slot+"}") {
+		if len(ticket.DirectArguments) == 0 && !strings.Contains(ticket.RewrittenCommand, "${"+slot+"}") {
 			return ErrExecutionUnsafe
 		}
 	}
 	return nil
+}
+
+func replaceDirectArguments(arguments, names []string, values [][]byte) ([]string, error) {
+	if len(arguments) == 0 || len(names) != len(values) {
+		return nil, ErrExecutionUnsafe
+	}
+	byName := make(map[string][]byte, len(names))
+	for index, name := range names {
+		byName[name] = values[index]
+	}
+	replaced := make([]string, len(arguments))
+	for index, argument := range arguments {
+		parsed, err := core.ParsePlaceholders(argument)
+		if err != nil {
+			clearStrings(replaced)
+			return nil, ErrExecutionUnsafe
+		}
+		var builder strings.Builder
+		previous := 0
+		for _, occurrence := range parsed.Occurrences() {
+			value, exists := byName[occurrence.Name().String()]
+			if !exists {
+				clearStrings(replaced)
+				return nil, ErrExecutionUnsafe
+			}
+			builder.WriteString(argument[previous:occurrence.Start()])
+			builder.Write(value)
+			previous = occurrence.End()
+		}
+		builder.WriteString(argument[previous:])
+		replaced[index] = builder.String()
+	}
+	return replaced, nil
 }
 
 func governedEnvironment(names []string, values [][]byte) []string {

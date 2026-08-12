@@ -50,7 +50,8 @@ CREATE TABLE tickets(
 		t.Fatal(err)
 	}
 	defer func() { _ = rows.Close() }()
-	found := false
+	foundWorkingDirectory := false
+	foundDirectArguments := false
 	for rows.Next() {
 		var cid, notNull, primaryKey int
 		var name, columnType string
@@ -59,10 +60,13 @@ CREATE TABLE tickets(
 			t.Fatal(err)
 		}
 		if name == "working_dir" && notNull == 1 {
-			found = true
+			foundWorkingDirectory = true
+		}
+		if name == "direct_arguments" && notNull == 1 {
+			foundDirectArguments = true
 		}
 	}
-	if !found {
-		t.Fatal("working_dir migration missing")
+	if !foundWorkingDirectory || !foundDirectArguments {
+		t.Fatalf("migration missing: working_dir=%t direct_arguments=%t", foundWorkingDirectory, foundDirectArguments)
 	}
 }

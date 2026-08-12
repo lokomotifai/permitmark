@@ -6,6 +6,7 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/lokomotifai/proofmark/internal/core"
 	"github.com/lokomotifai/proofmark/internal/ipc"
 )
 
@@ -144,6 +145,15 @@ func mustResponse(request ipc.Request, body any) ipc.Response {
 	return response
 }
 func safeServiceError(err error) string {
+	var coreError *core.Error
+	if errors.As(err, &coreError) {
+		switch coreError.Code {
+		case core.ErrInvalidPolicy, core.ErrPolicyUnavailable:
+			return "policy_invalid"
+		default:
+			return "invalid_request"
+		}
+	}
 	switch {
 	case errors.Is(err, ErrEvidenceUnavailable):
 		return "evidence_unavailable"

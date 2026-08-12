@@ -27,6 +27,9 @@ func configurePlatformChild(command *exec.Cmd) (platformChild, error) {
 	command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.CREATE_NEW_PROCESS_GROUP, HideWindow: true}
 	return platformChild{job: job}, nil
 }
+func configureDirectPlatformChild(command *exec.Cmd) (platformChild, error) {
+	return configurePlatformChild(command)
+}
 func (child platformChild) afterStart(command *exec.Cmd) error {
 	process, err := windows.OpenProcess(windows.PROCESS_SET_QUOTA|windows.PROCESS_TERMINATE, false, uint32(command.Process.Pid))
 	if err != nil {

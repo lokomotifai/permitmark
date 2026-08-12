@@ -317,7 +317,7 @@ func jsonUint(value any) (uint64, bool) {
 }
 
 func FormatHuman(result VerificationResult) string {
-	return fmt.Sprintf("proofmark evidence v%d: records=%d sequence=%d head=%s anchor=match\n", result.SchemaVersion, result.RecordsChecked, result.FinalSequence, result.ChainHead)
+	return fmt.Sprintf("proofmark evidence v%d: chain=%s records=%d sequence=%d head=%s anchor=match\nVERIFIED\n", result.SchemaVersion, result.ChainID, result.RecordsChecked, result.FinalSequence, result.ChainHead)
 }
 
 func FormatJSON(result VerificationResult) ([]byte, error) {

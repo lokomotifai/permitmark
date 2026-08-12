@@ -23,15 +23,28 @@ func configurePlatformChild(command *exec.Cmd) (platformChild, error) {
 	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	return platformChild{read: read, write: write}, nil
 }
-func (child platformChild) afterStart(*exec.Cmd) error { return child.read.Close() }
+func configureDirectPlatformChild(command *exec.Cmd) (platformChild, error) {
+	command.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	return platformChild{}, nil
+}
+func (child platformChild) afterStart(*exec.Cmd) error {
+	if child.read == nil {
+		return nil
+	}
+	return child.read.Close()
+}
 func (platformChild) kill(command *exec.Cmd) {
 	if command.Process != nil {
 		_ = syscall.Kill(-command.Process.Pid, syscall.SIGKILL)
 	}
 }
 func (child platformChild) close() {
-	_ = child.read.Close()
-	_ = child.write.Close()
+	if child.read != nil {
+		_ = child.read.Close()
+	}
+	if child.write != nil {
+		_ = child.write.Close()
+	}
 }
 func platformExitCode(state *os.ProcessState) int {
 	if state == nil {

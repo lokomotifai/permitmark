@@ -89,16 +89,16 @@ func TestVersionIdentifiesLocalBuild(t *testing.T) {
 	}
 }
 
-func TestUnavailableCommandIsUsageError(t *testing.T) {
+func TestInvalidInitGrammarIsUsageError(t *testing.T) {
 	t.Parallel()
 
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
-	if code := Run([]string{"init"}, &stdout, &stderr); code != 2 {
-		t.Fatalf("Run(init) code = %d, want 2", code)
+	if code := Run([]string{"init", "--unknown", "value"}, &stdout, &stderr); code != 2 {
+		t.Fatalf("Run(invalid init) code = %d, want 2", code)
 	}
 	if stdout.Len() != 0 {
-		t.Fatalf("Run(init) stdout = %q, want empty", stdout.String())
+		t.Fatalf("Run(invalid init) stdout = %q, want empty", stdout.String())
 	}
 	if !strings.HasPrefix(stderr.String(), "proofmark: usage error:") {
 		t.Fatalf("Run(init) stderr = %q, want stable usage prefix", stderr.String())

@@ -24,7 +24,9 @@ unexport GOEXPERIMENT
 	test-evidence-golden test-inv007 fuzz-evidence verify-evidence-cgo-free \
 	gate-wp04 test-redaction-50mib gate-wp06 test-broker-kill-matrix \
 	test-broker-cross gate-wp05 test-fake-claude-e2e test-invariants \
-	gate-wp07-offline gate-wp07-live clean
+	gate-wp07-offline gate-wp07-live clean \
+	test-cli-golden test-init-idempotent test-init-conflict-and-rollback \
+	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -142,6 +144,29 @@ gate-wp07-offline:
 gate-wp07-live:
 	@test -n "$(CLAUDE_BIN)" || { printf '%s\n' "CLAUDE_BIN is required" >&2; exit 2; }
 	scripts/gate-wp07-live.sh "$(CLAUDE_BIN)"
+
+test-cli-golden:
+	$(GO) test ./internal/app -run '^TestCLI(Golden|Help|Version)' -count=1
+
+test-init-idempotent:
+	$(GO) test ./internal/app -run '^TestProjectInstallIsIdempotentAndPreservesUnrelatedContent$$' -count=1
+
+test-init-conflict-and-rollback:
+	$(GO) test ./internal/app -run '^TestProjectInstall(RejectsDuplicateAndConflictingHooks|RollsBackFirstWriteWhenSecondFails)$$' -count=1
+
+test-direct-run:
+	$(GO) test ./internal/execbroker -run '^TestExecuteClaimedDirectArgumentsAreLiteralAndRedacted$$' -count=1
+
+test-recovery-matrix:
+	$(GO) test ./internal/evidence -run '^Test(AnchorRecovery|ReadOnlyPermissionAndCorruptionClassification|VerifyDoesNotRecoverLaggingAnchor)$$' -count=1
+	$(GO) test ./internal/execbroker -run '^Test(RuntimeMigratesV1WorkingDirectoryBinding|RestartBetweenIssueAndClaimAndOrphanNeverReclaims)$$' -count=1
+	$(GO) test ./test/integration -run '^TestRestartBetweenIssueAndClaim$$' -count=1
+
+test-readme-quickstart:
+	scripts/test-readme-quickstart.sh
+
+gate-wp08:
+	scripts/gate-wp08.sh
 
 clean:
 	$(GO) clean -cache -testcache

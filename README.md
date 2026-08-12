@@ -7,12 +7,11 @@ a signed locally verifiable evidence link for each policy decision.
 
 Proofmark is under active local development. There is no public release,
 published repository, package, signed binary, compatibility claim, or supported
-installation yet. The current public CLI implements only `--help` and
-`--version`; hidden WP-07 hook and executor surfaces now integrate the local
-broker, policy/evidence path, native value resolution, process supervision, and
-streaming redaction for verification. They are not a supported release. The
-remaining public commands in help describe the contracted v1 surface, not
-features that have shipped.
+installation yet. The local development CLI implements initialization, hidden
+stdin storage, governed direct execution, verification, and the Claude Code
+hook path. These capabilities have local milestone evidence; they are not a
+supported release or a substitute for the remaining independent,
+cross-platform, and dogfood gates.
 
 ## Security promise and boundary
 
@@ -37,9 +36,8 @@ The intended v1 implementation has these properties:
   lookup, or other outbound network operation. The future dashboard is a
   read-only listener on `127.0.0.1`.
 
-These are release criteria, not claims about the current WP-00 executable. Each
-criterion becomes a product claim only after its named gate in [PLAN.md](PLAN.md)
-has produced observable evidence.
+These remain release criteria. Local milestone evidence does not create a
+published support claim; [PLAN.md](PLAN.md) records the remaining gates.
 
 ## Threat model
 
@@ -65,7 +63,7 @@ Proofmark does not defend against:
 The full normative boundary is in
 [docs/threat-model.md](docs/threat-model.md).
 
-## Planned v1 interface
+## v1 interface
 
     proofmark --help
     proofmark --version
@@ -78,6 +76,44 @@ The full normative boundary is in
 There is deliberately no command that prints or exports a managed value. Hook,
 executor, and broker subcommands are integration surfaces and remain hidden from
 short public help.
+
+## Install-independent quick start
+
+This walkthrough builds the current source tree and uses only a generated
+synthetic value. On macOS, run the same built binary throughout the walkthrough:
+unsigned rebuilds may have a different Keychain identity. Linux needs an
+available, unlocked Secret Service collection. Windows remains preview-only and
+Claude governance is limited to Git Bash.
+
+From the repository root:
+
+    go build -trimpath -o ./proofmark ./cmd/proofmark
+    mkdir -p .proofmark
+    cp .proofmark/policy.example.yaml .proofmark/policy.yaml
+    ./proofmark init
+    fixture=$(scripts/generate-synthetic-fixture.sh readme-quickstart)
+    printf '%s\n' "$fixture" | ./proofmark set EXAMPLE_API_KEY
+    ./proofmark run -- printf '%s\n' '{{pm:EXAMPLE_API_KEY}}'
+    ./proofmark verify
+    ./proofmark verify --json
+    ./proofmark init
+
+The governed `printf` prints
+`[PROOFMARK_REDACTED:EXAMPLE_API_KEY]`, not the generated value. Repeating
+`init` is byte-idempotent and preserves unrelated Claude settings and
+`CLAUDE.md` content. `set` never accepts a positional value; when stdin is a
+terminal, input echo is disabled and restored on every return.
+
+The example policy is intentionally narrow and synthetic. Review a real policy
+before adding names, keep `default: deny`, and remember that `ask` requires the
+trusted Claude permission UI; a non-interactive direct `run` does not treat
+`ask` as approval.
+
+For recovery, run `./proofmark verify` first and then repeat `./proofmark init`
+only if verification succeeds or the documented lagging-anchor recovery applies.
+Never edit evidence rows, delete a bad tail, or replace the signing identity for
+an existing chain. Treat `evidence.db`, its WAL/SHM companions, and the native
+Keychain anchor as one backup unit; see [docs/operations.md](docs/operations.md).
 
 ## Policy example
 
@@ -106,8 +142,9 @@ Glob matching is byte-oriented over valid UTF-8: `*` matches any byte sequence,
 `?` one byte, and backslash escapes only `*`, `?`, or backslash. There are no
 regular expressions, character classes, remote includes, merge keys, aliases,
 or extra YAML documents. Unknown fields, duplicate keys, unsafe shell positions,
-and malformed input fail closed. The current public binary still exposes only
-the WP-00 help/version behavior; WP-08 owns the CLI integration.
+and malformed input fail closed. Direct `run --` uses the original argument
+vector after in-argument substitution; the deterministic rendered form is used
+only for policy matching and placeholder validation.
 
 ## Platform contract
 

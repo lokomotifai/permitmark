@@ -79,6 +79,9 @@ func TestDiscoveryReadsResolvedDescriptorAndDigest(t *testing.T) {
 	if err := os.WriteFile(target, []byte("synthetic policy bytes"), 0o640); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.Chmod(target, 0o640); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Symlink(target, link); err != nil {
 		t.Fatal(err)
 	}

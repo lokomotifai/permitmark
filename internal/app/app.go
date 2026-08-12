@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -31,7 +32,8 @@ Usage:
   proofmark dashboard [--port PORT] [--open]
 
 No public release exists yet. In this development build, only --help and
---version are available.
+--version identify the local build; public commands are implemented but not a
+published or supported release.
 `
 
 var (
@@ -41,9 +43,7 @@ var (
 	Commit  = "dirty"
 )
 
-// Run evaluates one CLI invocation without reading process-global streams.
-// The WP-00 surface is intentionally state-free: it neither starts a broker nor
-// opens files or network connections.
+// Run evaluates one CLI invocation using process stdin.
 func Run(args []string, stdout, stderr io.Writer) int {
 	return RunIO(args, os.Stdin, stdout, stderr)
 }
@@ -73,15 +73,11 @@ func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 3 && args[0] == "__exec" && args[1] == "--ticket" {
 		return runTicket(args[2], stdout, stderr)
 	}
-	if len(args) != 1 {
-		return usageError(stderr, "expected exactly one of --help or --version")
-	}
-
-	switch args[0] {
-	case "--help":
+	if len(args) == 1 && args[0] == "--help" {
 		_, _ = io.WriteString(stdout, helpText)
 		return 0
-	case "--version":
+	}
+	if len(args) == 1 && args[0] == "--version" {
 		_, _ = fmt.Fprintf(
 			stdout,
 			"proofmark %s (%s, %s, %s/%s)\n",
@@ -92,9 +88,8 @@ func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			runtime.GOARCH,
 		)
 		return 0
-	default:
-		return usageError(stderr, "command is not available in this development milestone")
 	}
+	return runPublic(args, stdin, stdout, stderr)
 }
 
 func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -252,6 +247,9 @@ func runTicket(ticketID string, stdout, stderr io.Writer) int {
 	result, executionErr := execbroker.ExecuteClaimed(ctx, ticket, execbroker.NewNativeValueResolver(paths.Catalog), client.Health, stdout, stderr)
 	if executionErr != nil {
 		_ = client.Complete(ctx, ticketID, false)
+		if errors.Is(executionErr, execbroker.ErrValueUnavailable) {
+			return keychainError(stderr)
+		}
 		return brokerError(stderr)
 	}
 	if err := client.Complete(ctx, ticketID, true); err != nil {
