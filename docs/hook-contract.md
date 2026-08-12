@@ -12,6 +12,15 @@ Proofmark therefore makes no current Claude Code compatibility claim. Production
 hook adapter packages must not be implemented against assumed JSON while the
 live-probe checkpoint is pending.
 
+The repository does contain a non-production synthetic observer at
+`test/integration/hookprobe` and a preparation-only launcher at
+`scripts/live-hook-probe.sh`. `make test-hook-probe-offline` proves that the
+observer captures stdin and literal argv in mode-0600 files, emits selectable
+allow/ask/deny and post-replacement probe responses, preserves optional Bash
+input fields, uses exec-form settings, and makes no Claude or network call. The
+launcher deliberately refuses any action other than offline `prepare` until
+Checkpoint A is recorded.
+
 ## Security constraint that does not depend on field spelling
 
 A PreToolUse response must never carry a managed value. An approved request is

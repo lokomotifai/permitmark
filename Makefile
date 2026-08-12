@@ -16,7 +16,7 @@ export GOLANGCI_LINT_CACHE := $(CURDIR)/artifacts/cache/golangci-lint
 unexport GOEXPERIMENT
 
 .PHONY: fmt-check vet lint test test-arch build generate-fixture scan-fixtures \
-	verify-change gate-wp00 clean
+	verify-change gate-wp00 test-hook-probe-offline clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -63,6 +63,10 @@ verify-change: fmt-check vet lint test test-arch scan-fixtures build
 
 gate-wp00:
 	scripts/gate-wp00.sh
+
+test-hook-probe-offline:
+	$(GO) test ./test/integration/hookprobe -count=1
+	scripts/test-hook-probe-offline.sh
 
 clean:
 	$(GO) clean -cache -testcache
