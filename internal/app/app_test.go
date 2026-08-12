@@ -104,3 +104,22 @@ func TestInvalidInitGrammarIsUsageError(t *testing.T) {
 		t.Fatalf("Run(init) stderr = %q, want stable usage prefix", stderr.String())
 	}
 }
+
+func TestInvalidDashboardGrammarIsUsageError(t *testing.T) {
+	t.Parallel()
+	for _, arguments := range [][]string{
+		{"dashboard", "--port"},
+		{"dashboard", "--port", "0"},
+		{"dashboard", "--port", "01"},
+		{"dashboard", "--port", "+3219"},
+		{"dashboard", "--port", "65536"},
+		{"dashboard", "--port", "3219", "--port", "3220"},
+		{"dashboard", "--open", "--open"},
+		{"dashboard", "--unknown"},
+	} {
+		var stdout, stderr bytes.Buffer
+		if code := Run(arguments, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.HasPrefix(stderr.String(), "proofmark: usage error:") {
+			t.Fatalf("arguments=%q code=%d stdout=%q stderr=%q", arguments, code, stdout.String(), stderr.String())
+		}
+	}
+}

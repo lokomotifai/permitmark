@@ -120,3 +120,11 @@ func ClassifyCLIError(err error) CLIErrorClass {
 	}
 	return CLIErrorBroker
 }
+
+func IsDashboardConflict(err error) bool {
+	if errors.Is(err, ErrDashboardConflict) {
+		return true
+	}
+	code, ok := ipc.RemoteErrorCode(err)
+	return ok && code == "dashboard_conflict"
+}

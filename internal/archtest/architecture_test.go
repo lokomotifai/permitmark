@@ -35,6 +35,7 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/test/integration/policygate": {modulePath + "/internal/core", modulePath + "/internal/policy"},
 	modulePath + "/test/integration/wp07live":   {modulePath + "/internal/app", modulePath + "/internal/evidence", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret", modulePath + "/test/fixtures"},
 	modulePath + "/test/integration/wp08native": {modulePath + "/internal/app", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret"},
+	modulePath + "/test/integration/wp09native": {modulePath + "/internal/app", modulePath + "/internal/execbroker", modulePath + "/internal/platform", modulePath + "/internal/secret"},
 	modulePath + "/test/adversarial":            {modulePath + "/internal/core", modulePath + "/internal/execbroker", modulePath + "/internal/policy"},
 	modulePath + "/test/platform":               {modulePath + "/internal/platform", modulePath + "/internal/secret"},
 }
@@ -84,9 +85,46 @@ func TestProductionPackagesHaveNoNetworkClientImports(t *testing.T) {
 				if pkg.ImportPath == modulePath+"/internal/ipc" && imported == "net" {
 					continue
 				}
+				if pkg.ImportPath == modulePath+"/internal/dashboard" && (imported == "net" || imported == "net/http") {
+					continue
+				}
+				if pkg.ImportPath == modulePath+"/test/integration/wp09native" && (imported == "net" || imported == "net/http") {
+					continue
+				}
 				t.Errorf("WP-00 production package %s imports network package %s", pkg.ImportPath, imported)
 			}
 		}
+	}
+}
+
+func TestDashboardProductionHasNoNetworkClientPath(t *testing.T) {
+	t.Parallel()
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate architecture test source")
+	}
+	dashboardRoot := filepath.Join(filepath.Dir(filename), "..", "dashboard")
+	prohibited := []string{"http.Client", "http.Get(", "http.Post(", "http.NewRequest(", "http.Transport", "net.Dial(", "net.Dialer", "net.Lookup", "net.Resolve"}
+	err := filepath.WalkDir(dashboardRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() || filepath.Ext(path) != ".go" || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		data, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		for _, token := range prohibited {
+			if strings.Contains(string(data), token) {
+				t.Errorf("dashboard production network client token %q in %s", token, path)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -15,10 +15,11 @@ import (
 )
 
 type ProductionConfig struct {
-	Endpoint   string
-	RuntimeDB  string
-	EvidenceDB string
-	Catalog    string
+	Endpoint       string
+	RuntimeDB      string
+	EvidenceDB     string
+	Catalog        string
+	StartDashboard func(context.Context, *Broker, DashboardStartRequest) (DashboardStartResponse, error)
 }
 
 type nativeIdentityAdapter struct{ manager *secret.Manager }
@@ -141,7 +142,13 @@ func ServeProduction(ctx context.Context, config ProductionConfig) error {
 	if err != nil {
 		return err
 	}
-	service, err := NewService(ServiceConfig{Broker: broker, StartNonce: hex.EncodeToString(nonceBytes[:])})
+	serviceConfig := ServiceConfig{Broker: broker, StartNonce: hex.EncodeToString(nonceBytes[:])}
+	if config.StartDashboard != nil {
+		serviceConfig.StartDashboard = func(_ context.Context, request DashboardStartRequest) (DashboardStartResponse, error) {
+			return config.StartDashboard(ctx, broker, request)
+		}
+	}
+	service, err := NewService(serviceConfig)
 	if err != nil {
 		_ = listener.Close()
 		return err

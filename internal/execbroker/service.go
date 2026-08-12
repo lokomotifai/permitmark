@@ -17,6 +17,7 @@ const (
 	MethodClaim            = "claim"
 	MethodComplete         = "complete"
 	MethodCorrelate        = "correlate"
+	MethodDashboardStart   = "dashboard_start"
 	MethodShutdownTest     = "shutdown_test"
 )
 
@@ -25,6 +26,7 @@ type ServiceConfig struct {
 	StartNonce        string
 	AllowTestShutdown bool
 	Shutdown          func()
+	StartDashboard    func(context.Context, DashboardStartRequest) (DashboardStartResponse, error)
 }
 
 type Service struct{ config ServiceConfig }
@@ -62,6 +64,15 @@ type CorrelateRequest struct {
 }
 type CorrelateResponse struct {
 	Correlation Correlation `json:"correlation"`
+}
+type DashboardStartRequest struct {
+	Port               int    `json:"port"`
+	WorkingDir         string `json:"working_dir"`
+	ExplicitPolicyPath string `json:"explicit_policy_path"`
+}
+type DashboardStartResponse struct {
+	URL   string `json:"url"`
+	Ready bool   `json:"ready"`
 }
 type emptyBody struct{}
 
@@ -124,6 +135,16 @@ func (service *Service) Handle(ctx context.Context, request ipc.Request) ipc.Res
 			return ipc.ErrorResponse(request, safeServiceError(err))
 		}
 		return mustResponse(request, CorrelateResponse{Correlation: correlation})
+	case MethodDashboardStart:
+		var body DashboardStartRequest
+		if ipc.DecodeBody(request.Body, &body) != nil || service.config.StartDashboard == nil {
+			return ipc.ErrorResponse(request, "invalid_request")
+		}
+		response, err := service.config.StartDashboard(ctx, body)
+		if err != nil {
+			return ipc.ErrorResponse(request, safeServiceError(err))
+		}
+		return mustResponse(request, response)
 	case MethodShutdownTest:
 		var body emptyBody
 		if ipc.DecodeBody(request.Body, &body) != nil || !service.config.AllowTestShutdown || service.config.Shutdown == nil {
@@ -167,6 +188,8 @@ func safeServiceError(err error) string {
 		return "ticket_not_found"
 	case errors.Is(err, ErrRuntimeUnsafe):
 		return "unsafe_state"
+	case errors.Is(err, ErrDashboardConflict):
+		return "dashboard_conflict"
 	default:
 		return "unavailable"
 	}

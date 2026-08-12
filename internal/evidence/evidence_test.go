@@ -239,6 +239,69 @@ func TestConcurrentAppend(t *testing.T) {
 	}
 }
 
+func TestRecentIsBoundedNewestFirst(t *testing.T) {
+	anchors := newMemoryAnchors()
+	store, _ := openTestStore(t, anchors)
+	for index := 1; index <= 5; index++ {
+		if _, err := store.Append(context.Background(), testInput(index)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	records, err := store.Recent(context.Background(), 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != 3 || records[0].Sequence != 5 || records[1].Sequence != 4 || records[2].Sequence != 3 {
+		t.Fatalf("recent order = %+v", records)
+	}
+	for _, limit := range []int{-1, 0, 101} {
+		if _, err := store.Recent(context.Background(), limit); err == nil {
+			t.Fatalf("limit %d accepted", limit)
+		}
+	}
+}
+
+func TestReadOnlyRecentDuringConcurrentWrites(t *testing.T) {
+	anchors := newMemoryAnchors()
+	writer, path := openTestStore(t, anchors)
+	reader, err := OpenReadOnly(context.Background(), path, anchors, time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = reader.Close() }()
+	writeDone := make(chan error, 1)
+	go func() {
+		for index := 1; index <= 50; index++ {
+			if _, appendErr := writer.Append(context.Background(), testInput(index)); appendErr != nil {
+				writeDone <- appendErr
+				return
+			}
+		}
+		writeDone <- nil
+	}()
+	for index := 0; index < 100; index++ {
+		records, recentErr := reader.Recent(context.Background(), 20)
+		if recentErr != nil {
+			t.Fatal(recentErr)
+		}
+		if len(records) > 20 {
+			t.Fatalf("unbounded recent result: %d", len(records))
+		}
+		for recordIndex := 1; recordIndex < len(records); recordIndex++ {
+			if records[recordIndex-1].Sequence <= records[recordIndex].Sequence {
+				t.Fatalf("recent order changed: %+v", records)
+			}
+		}
+	}
+	if writeErr := <-writeDone; writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	verification, err := reader.Verify(context.Background())
+	if err != nil || verification.FinalSequence != 50 || !verification.AnchorMatch {
+		t.Fatalf("verification=%+v err=%v", verification, err)
+	}
+}
+
 func TestAnchorRecovery(t *testing.T) {
 	anchors := newMemoryAnchors()
 	store, _ := openTestStore(t, anchors)

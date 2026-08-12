@@ -51,6 +51,18 @@ func (client Client) HealthStatus(ctx context.Context) (HealthResponse, error) {
 	return response, nil
 }
 
+func (client Client) Ready(ctx context.Context, body ReadyRequest) (Readiness, error) {
+	var response Readiness
+	err := client.call(ctx, MethodReady, body, &response)
+	return response, err
+}
+
+func (client Client) StartDashboard(ctx context.Context, body DashboardStartRequest) (DashboardStartResponse, error) {
+	var response DashboardStartResponse
+	err := client.call(ctx, MethodDashboardStart, body, &response)
+	return response, err
+}
+
 func (client Client) call(ctx context.Context, method string, body, target any) error {
 	requestID, err := randomRequestID()
 	if err != nil {

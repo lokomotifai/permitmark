@@ -60,8 +60,10 @@ if rg -n \
 	--glob '*.go' \
 	--glob '!internal/archtest/**' \
 	--glob '!internal/ipc/**' \
+	--glob '!internal/dashboard/**' \
+	--glob '!test/integration/wp09native/**' \
 	'"net"|"net/http"|"net/rpc"|"net/smtp"' . ; then
-	printf '%s\n' "non-loopback network client surface found before its owning milestone" >&2
+	printf '%s\n' "network surface found outside approved IPC or loopback-dashboard packages" >&2
 	failure=1
 fi
 

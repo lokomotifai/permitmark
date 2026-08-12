@@ -62,7 +62,12 @@ func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 		defer stop()
-		if err := execbroker.ServeProduction(ctx, execbroker.ProductionConfig{Endpoint: paths.Socket, RuntimeDB: paths.RuntimeDB, EvidenceDB: paths.EvidenceDB, Catalog: paths.Catalog}); err != nil {
+		config := productionConfig(paths)
+		starter := &dashboardStarter{}
+		config.StartDashboard = func(ctx context.Context, broker *execbroker.Broker, request execbroker.DashboardStartRequest) (execbroker.DashboardStartResponse, error) {
+			return starter.Start(ctx, broker, config, request)
+		}
+		if err := execbroker.ServeProduction(ctx, config); err != nil {
 			return brokerError(stderr)
 		}
 		return 0

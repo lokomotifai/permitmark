@@ -142,11 +142,10 @@ are outside default raw/base64 matched coverage.
 ## Local communication and network boundary
 
 The broker uses a user-owned Unix-domain socket or a current-user Windows named
-pipe. It does not expose a TCP control API. The only planned TCP listener is the
-read-only dashboard on `127.0.0.1`, with strict host/origin validation and no
-external assets. Proofmark has no non-loopback dial path, DNS lookup, analytics,
-crash reporter, updater, or remote secret client.
-
-In WP-00, production packages are forbidden from directly importing Go network
-client packages. Later dashboard code may import server primitives only after
-its owning security tests mechanically restrict bind and route behavior.
+pipe. It does not expose a TCP control API. The only TCP listener is the
+read-only dashboard on IPv4 `127.0.0.1`, with exact Host/Origin validation,
+GET/HEAD-only routing, restrictive browser headers, and embedded local assets.
+Proofmark has no non-loopback dial path, DNS lookup, analytics, crash reporter,
+updater, or remote secret client. Architecture tests permit `net` and `net/http`
+only for this server package and mechanically reject network-client primitives
+there.

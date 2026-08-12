@@ -112,6 +112,38 @@ prefix anchor both verify.
 Recovery never deletes evidence, silently downgrades schema, falls back to a
 file-backed value, or runs the original placeholder command.
 
+## Local dashboard
+
+Run `proofmark dashboard` after initialization. It prints the exact local URL
+and `ready: true` or `ready: false`; it does not keep the invoking terminal
+attached. The broker owns the listener and stops it during graceful broker
+shutdown. The default is `127.0.0.1:3219`; `--port` accepts one decimal port
+from 1 through 65535, and `--open` is the only action that launches a browser.
+
+Only these routes exist: `/healthz`, `/readyz`, `/api/v1/status`,
+`/api/v1/policy`, `/api/v1/decisions?limit=N`, `/api/v1/integrity`, and the
+three embedded UI asset routes. `N` defaults to 20 and is limited to 100. All
+routes permit only GET and HEAD. The listener accepts exact
+`127.0.0.1:<port>` or `localhost:<port>` Host values and rejects a nonempty
+foreign Origin. API and asset responses use `Cache-Control: no-store` plus a
+restrictive Content Security Policy and framing, MIME-sniffing, referrer, and
+permissions headers.
+
+`/healthz` is process liveness and does not imply safe execution. `/readyz`
+returns HTTP 503 when a typed dependency is blocked. A locked keychain,
+malformed/corrupt evidence database, invalid policy, or read-only evidence
+verification failure therefore remains fail-closed and is reported with a
+bounded code, never the backend error. A previously verified policy summary may
+remain visible while a malformed replacement is blocked; it is display-only
+and is never used for enforcement.
+
+The dashboard opens evidence with SQLite read-only/query-only settings and
+verifies the signed chain and keychain anchor before displaying recent rows.
+It never reads ticket commands, child output, environments, transcripts,
+managed values, policy reasons, or signing seeds. If a selected port or project
+differs from the running dashboard, stop/restart the broker before starting the
+new selection; Proofmark does not silently move the listener.
+
 ## Evidence verification failures
 
 Evidence verification is read-only. It reports the first failing sequence and

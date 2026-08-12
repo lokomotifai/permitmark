@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -29,10 +32,77 @@ func runPublic(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "verify":
 		return runVerify(args[1:], stdout, stderr)
 	case "dashboard":
-		return usageError(stderr, "dashboard is not available in this development milestone")
+		return runDashboard(args[1:], stdout, stderr)
 	default:
 		return usageError(stderr, "unknown command")
 	}
+}
+
+func runDashboard(args []string, stdout, stderr io.Writer) int {
+	port := 3219
+	portSet := false
+	open := false
+	for len(args) > 0 {
+		switch args[0] {
+		case "--open":
+			if open {
+				return usageError(stderr, "--open may be specified once")
+			}
+			open = true
+			args = args[1:]
+		case "--port":
+			if len(args) < 2 || args[1] == "" || strings.HasPrefix(args[1], "+") || strings.HasPrefix(args[1], "0") {
+				return usageError(stderr, "invalid dashboard port")
+			}
+			parsed, err := strconv.Atoi(args[1])
+			if err != nil || parsed < 1 || parsed > 65535 || portSet {
+				return usageError(stderr, "invalid dashboard port")
+			}
+			port, portSet = parsed, true
+			args = args[2:]
+		default:
+			return usageError(stderr, "unknown dashboard option")
+		}
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return internalError(stderr)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	client, err := productionClient(ctx)
+	if err != nil {
+		return brokerError(stderr)
+	}
+	response, err := client.StartDashboard(ctx, execbroker.DashboardStartRequest{Port: port, WorkingDir: cwd})
+	if err != nil {
+		if execbroker.IsDashboardConflict(err) {
+			return usageError(stderr, "dashboard already runs with different settings")
+		}
+		return brokerError(stderr)
+	}
+	if _, err := fmt.Fprintf(stdout, "%s\nready: %t\n", response.URL, response.Ready); err != nil {
+		return 1
+	}
+	if open && openDashboardURL(response.URL) != nil {
+		return internalError(stderr)
+	}
+	return 0
+}
+
+func openDashboardURL(url string) error {
+	var command *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		command = exec.Command("open", url)
+	case "linux":
+		command = exec.Command("xdg-open", url)
+	case "windows":
+		command = exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
+	default:
+		return errors.New("unsupported browser launcher")
+	}
+	return command.Start()
 }
 
 func runInit(args []string, stdout, stderr io.Writer) int {

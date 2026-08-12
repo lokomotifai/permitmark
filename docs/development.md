@@ -78,11 +78,24 @@ With tools already available and the network disabled:
     make scan-fixtures
     make build
     make gate-wp00
+    make test-dashboard-security
+    make test-dashboard-readonly
+    make test-dashboard-binary-assets
+    make gate-wp09
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
 executes help/version, verifies there is no Git remote, and records a nonempty
 SHA-256 digest.
+
+The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
+listener, exercises the complete GET/HEAD and write-method rejection matrix,
+checks Host/Origin/CSP/no-store behavior, races bounded evidence reads with
+writes, scans embedded assets and the binary for remote/mutating markers, and
+uses a native macOS harness for Keychain-backed integrity. The native harness
+uses `lsof` against the broker PID to require one TCP listener at the selected
+`127.0.0.1` port and no other broker TCP socket. Linux and Windows dashboard
+behavior remains cross-compile-only until their later native gates.
 
 ## License inputs
 

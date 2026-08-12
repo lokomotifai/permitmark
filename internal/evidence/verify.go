@@ -247,6 +247,36 @@ func (store *Store) Export(ctx context.Context, output io.Writer) error {
 	return nil
 }
 
+// Recent returns at most limit stored envelopes in newest-first order. It
+// exposes no operational database tables and performs no write. Callers must
+// Verify first and discard records newer than that verified sequence if an
+// appender races the read.
+func (store *Store) Recent(ctx context.Context, limit int) ([]EvidenceRecord, error) {
+	if store == nil || store.db == nil || limit < 1 || limit > 100 {
+		return nil, newFailure(FailureUnavailable, 0)
+	}
+	if err := store.checkSchema(ctx); err != nil {
+		return nil, err
+	}
+	rows, err := store.db.QueryContext(ctx, "SELECT "+selectRecordColumns+" FROM evidence_records ORDER BY sequence DESC LIMIT ?", limit)
+	if err != nil {
+		return nil, classifyDatabaseError(err, 0)
+	}
+	defer func() { _ = rows.Close() }()
+	records := make([]EvidenceRecord, 0, limit)
+	for rows.Next() {
+		record, scanErr := scanRecord(rows)
+		if scanErr != nil {
+			return nil, classifyDatabaseError(scanErr, 0)
+		}
+		records = append(records, record)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, classifyDatabaseError(err, 0)
+	}
+	return records, nil
+}
+
 // VerifyEnvelopeJSON rejects unknown, missing, duplicate, reordered, or
 // trailing fields and verifies the v1 hash and signature.
 func VerifyEnvelopeJSON(document []byte) (EvidenceRecord, error) {

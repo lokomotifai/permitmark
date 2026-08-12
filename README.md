@@ -96,6 +96,7 @@ From the repository root:
     ./proofmark run -- printf '%s\n' '{{pm:EXAMPLE_API_KEY}}'
     ./proofmark verify
     ./proofmark verify --json
+    ./proofmark dashboard
     ./proofmark init
 
 The governed `printf` prints
@@ -103,6 +104,19 @@ The governed `printf` prints
 `init` is byte-idempotent and preserves unrelated Claude settings and
 `CLAUDE.md` content. `set` never accepts a positional value; when stdin is a
 terminal, input echo is disabled and restored on every return.
+
+`dashboard` asks the existing per-user broker to start the embedded read-only
+UI on `127.0.0.1:3219`, prints its local URL and readiness, and then exits while
+the broker continues serving it. Use `--port PORT` to select another local
+port. A different port or project conflicts with an already-running dashboard;
+restart the broker before changing those settings. The browser is launched only
+when `--open` is explicitly present.
+
+The dashboard has no remote asset, form, editor, or write method. It displays
+only typed readiness, the active policy path/digest/default plus rule IDs,
+decisions and secret names, bounded recent evidence decisions, and chain
+integrity. It never returns commands, managed values, output, environment,
+policy reasons, transcript paths, signing material, or raw backend errors.
 
 The example policy is intentionally narrow and synthetic. Review a real policy
 before adding names, keep `default: deny`, and remember that `ask` requires the

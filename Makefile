@@ -168,5 +168,19 @@ test-readme-quickstart:
 gate-wp08:
 	scripts/gate-wp08.sh
 
+test-dashboard-security:
+	$(GO) test ./internal/dashboard -run 'Test(ContractedRoutesAndSecurityHeaders|GETAndHEADOnlyAndBoundedRequest|HostOriginQueryAndTraversalRejection|ProviderErrorsAreBounded|JSONEscapesInjectionAndAssetsUseTextNodes|RealListenerIsIPv4LoopbackAndShutsDown|LockedKeychainAndMalformedDatabaseReadinessAreTyped|ManagerRejectsPortConflict)' -count=1 -v
+
+test-dashboard-readonly:
+	$(GO) test ./internal/dashboard -run 'Test(ResponsesCannotContainProviderPrivateFields|ConcurrentReadRequestsRemainBounded)' -count=1 -v
+	$(GO) test ./internal/evidence -run 'Test(RecentIsBoundedNewestFirst|ReadOnlyRecentDuringConcurrentWrites)' -count=1 -v
+	$(GO) test ./internal/execbroker -run 'TestDashboardStart(ServiceIsExplicitAndTyped|ConflictHasStableRemoteCode)' -count=1 -v
+
+test-dashboard-binary-assets:
+	scripts/test-dashboard-binary-assets.sh
+
+gate-wp09:
+	scripts/gate-wp09.sh
+
 clean:
 	$(GO) clean -cache -testcache

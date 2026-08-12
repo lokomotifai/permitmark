@@ -38,6 +38,7 @@ const (
 var (
 	ErrRuntimeUnavailable = errors.New("proofmark broker: runtime unavailable")
 	ErrRuntimeUnsafe      = errors.New("proofmark broker: unsafe runtime state")
+	ErrDashboardConflict  = errors.New("proofmark broker: dashboard conflict")
 	ErrDuplicateMismatch  = errors.New("proofmark broker: duplicate request mismatch")
 	ErrTicketNotFound     = errors.New("proofmark broker: ticket not found")
 	ErrTicketExpired      = errors.New("proofmark broker: ticket expired")
