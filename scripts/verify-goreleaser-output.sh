@@ -55,6 +55,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	awk '$1=="dep" {print $2" "$3}' "$build_info" | sort >"$destination/build-dependencies.txt"
 	jq -r --arg archive "${archive##*/}" '
 		.packages[] |
+		select(any(.externalRefs[]?; .referenceCategory == "PACKAGE-MANAGER" and (.referenceLocator | startswith("pkg:golang/")))) |
 		select(.name != "stdlib" and .name != "github.com/lokomotifai/proofmark" and .name != $archive) |
 		.name + " " + .versionInfo
 	' "$sbom" | sort >"$destination/sbom-dependencies.txt"
