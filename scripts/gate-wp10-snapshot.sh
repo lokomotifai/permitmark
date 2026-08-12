@@ -50,8 +50,11 @@ run make verify-change
 
 require_release_tools=${WP10_REQUIRE_RELEASE_TOOLS:-1}
 release_tools=unperformed_missing_checkpoint_N
-if command -v goreleaser >/dev/null 2>&1 && command -v govulncheck >/dev/null 2>&1; then
+if command -v goreleaser >/dev/null 2>&1 && command -v govulncheck >/dev/null 2>&1 && command -v syft >/dev/null 2>&1 && test -n "${GOVULNDB:-}"; then
 	run make verify-release-tools
+	PROOFMARK_SOURCE_COMMIT=$(git rev-parse HEAD)
+	export PROOFMARK_SOURCE_COMMIT
+	run test "${#PROOFMARK_SOURCE_COMMIT}" -eq 40
 	run goreleaser release --snapshot --clean
 	mv dist "$run_root/goreleaser-dist"
 	run scripts/verify-goreleaser-output.sh "${run_root#"$repository_root/"}/goreleaser-dist"
@@ -86,6 +89,23 @@ snapshot_checksum_digest=$(shasum -a 256 dist/checksums.txt | awk '{print $1}')
 snapshot_provenance_digest=$(shasum -a 256 dist/provenance.intoto.jsonl | awk '{print $1}')
 repro_digest=$(shasum -a 256 "$primary_digests" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
+goreleaser_version=unperformed
+goreleaser_binary_digest=unperformed
+govulncheck_binary_digest=unperformed
+syft_version=unperformed
+syft_binary_digest=unperformed
+vulnerability_database_modified=unperformed
+vulnerability_database_index_digest=unperformed
+if test "$release_tools" = observed_pass; then
+	goreleaser_version=$(goreleaser --version | awk '$1=="GitVersion:" {print $2; exit}')
+	goreleaser_binary_digest=$(shasum -a 256 "$(command -v goreleaser)" | awk '{print $1}')
+	govulncheck_binary_digest=$(shasum -a 256 "$(command -v govulncheck)" | awk '{print $1}')
+	syft_version=$(syft version | awk '$1=="Version:" {print $2; exit}')
+	syft_binary_digest=$(shasum -a 256 "$(command -v syft)" | awk '{print $1}')
+	database_root=${GOVULNDB#file://}
+	vulnerability_database_modified=$(jq -er '.modified' "$database_root/index/db.json")
+	vulnerability_database_index_digest=$(shasum -a 256 "$database_root/index/db.json" | awk '{print $1}')
+fi
 
 {
 	printf 'kind=proofmark-wp10-snapshot-gate-v1\n'
@@ -96,6 +116,13 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'snapshot_version=%s\n' "$(jq -r '.version' dist/snapshot.json)"
 	printf 'go_version=%s\n' "$(go version)"
 	printf 'goreleaser_govulncheck=%s\n' "$release_tools"
+	printf 'goreleaser_version=%s\n' "$goreleaser_version"
+	printf 'goreleaser_binary_sha256=%s\n' "$goreleaser_binary_digest"
+	printf 'govulncheck_binary_sha256=%s\n' "$govulncheck_binary_digest"
+	printf 'syft_version=%s\n' "$syft_version"
+	printf 'syft_binary_sha256=%s\n' "$syft_binary_digest"
+	printf 'vulnerability_database_modified=%s\n' "$vulnerability_database_modified"
+	printf 'vulnerability_database_index_sha256=%s\n' "$vulnerability_database_index_digest"
 	printf 'archives=5\n'
 	printf 'sboms_spdx23=5\n'
 	printf 'checksums_sha256=%s\n' "$snapshot_checksum_digest"

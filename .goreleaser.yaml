@@ -17,7 +17,7 @@ builds:
       - -trimpath
       - -buildvcs=true
     ldflags:
-      - -s -w -X github.com/lokomotifai/proofmark/internal/app.Version={{ .Version }} -X github.com/lokomotifai/proofmark/internal/app.Commit={{ .Commit }}
+      - -s -w -X github.com/lokomotifai/proofmark/internal/app.Version={{ .Version }} -X github.com/lokomotifai/proofmark/internal/app.Commit={{ index .Env "PROOFMARK_SOURCE_COMMIT" }}
     mod_timestamp: "{{ .CommitTimestamp }}"
     goos:
       - darwin

@@ -13,6 +13,7 @@ build = value.fetch("builds").fetch(0)
 abort "cgo enabled" unless build.fetch("env").include?("CGO_ENABLED=0")
 abort "trimpath absent" unless build.fetch("flags").include?("-trimpath")
 abort "buildvcs absent" unless build.fetch("flags").include?("-buildvcs=true")
+abort "explicit source commit linker metadata absent" unless build.fetch("ldflags").any? { |flag| flag.include?("internal/app.Commit={{ index .Env \"PROOFMARK_SOURCE_COMMIT\" }}") }
 abort "wrong OS matrix" unless build.fetch("goos") == ["darwin", "linux", "windows"]
 abort "wrong architecture matrix" unless build.fetch("goarch") == ["amd64", "arm64"]
 abort "windows arm64 not ignored" unless build.fetch("ignore").include?({"goos" => "windows", "goarch" => "arm64"})
