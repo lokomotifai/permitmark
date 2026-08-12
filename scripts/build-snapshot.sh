@@ -111,7 +111,7 @@ subject_files=$(find "$output_root" -maxdepth 1 -type f \( -name '*.tar.gz' -o -
 	printf '{"uri":"file:go.sum","digest":{"sha256":"%s"}},' "$go_sum_digest"
 	printf '{"uri":"urn:proofmark:go-module-graph","digest":{"sha256":"%s"}}' "$module_graph_digest"
 	printf ']},"runDetails":{"builder":{"id":"urn:proofmark:builder:local-snapshot-v1"},'
-	printf '"metadata":{"invocationId":"%s","startedOn":"%s","finishedOn":"%s"}}}}}\n' "$source_commit" "$source_time" "$source_time"
+	printf '"metadata":{"invocationId":"%s","startedOn":"%s","finishedOn":"%s"}}}}\n' "$source_commit" "$source_time" "$source_time"
 } >"$output_root/provenance.intoto.jsonl"
 chmod 0600 "$output_root/provenance.intoto.jsonl"
 

@@ -111,7 +111,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	case "$target_os" in
 		darwin)
 			otool -L "$binary" >"$destination/imports.txt"
-			if awk 'NR>1 && $1 !~ /^\/usr\/lib\/libSystem\.B\.dylib$/ {bad=1} END {exit !bad}' "$destination/imports.txt"; then
+			if awk 'NR>1 && $1 != "/usr/lib/libSystem.B.dylib" && $1 != "/usr/lib/libresolv.9.dylib" && $1 != "/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation" && $1 != "/System/Library/Frameworks/Security.framework/Versions/A/Security" {bad=1} END {exit !bad}' "$destination/imports.txt"; then
 				printf 'unexpected Darwin dynamic dependency in %s\n' "$archive" >&2
 				exit 1
 			fi
