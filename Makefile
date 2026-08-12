@@ -17,7 +17,7 @@ unexport GOEXPERIMENT
 
 .PHONY: fmt-check vet lint test test-arch build generate-fixture scan-fixtures \
 	verify-change gate-wp00 test-hook-probe-offline test-hook-contract-offline \
-	gate-wp01-live gate-wp02 clean
+	gate-wp01-live gate-wp02 test-keychain-native gate-wp03 clean
 
 fmt-check:
 	@files="$$($(GOFMT) -l .)"; \
@@ -79,6 +79,12 @@ gate-wp01-live: test-hook-contract-offline
 
 gate-wp02: test-hook-contract-offline
 	scripts/gate-wp02.sh
+
+test-keychain-native:
+	scripts/test-keychain-native.sh
+
+gate-wp03:
+	scripts/gate-wp03.sh
 
 clean:
 	$(GO) clean -cache -testcache

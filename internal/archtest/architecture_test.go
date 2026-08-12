@@ -3,7 +3,11 @@ package archtest
 
 import (
 	"encoding/json"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -29,6 +33,7 @@ var allowedInternalImports = map[string][]string{
 	modulePath + "/internal/core":               {},
 	modulePath + "/internal/archtest":           {},
 	modulePath + "/test/integration/policygate": {modulePath + "/internal/core", modulePath + "/internal/policy"},
+	modulePath + "/test/platform":               {modulePath + "/internal/platform", modulePath + "/internal/secret"},
 }
 
 type listedPackage struct {
@@ -99,6 +104,89 @@ func TestCorePolicyHaveNoInfrastructureImports(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func TestNativeKeychainHasNoProductionCLIFallback(t *testing.T) {
+	t.Parallel()
+
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate architecture test source")
+	}
+	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
+	var productionFiles []string
+	err := filepath.WalkDir(repositoryRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			if entry.Name() == ".git" || entry.Name() == "artifacts" {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) == ".go" && !strings.HasSuffix(path, "_test.go") && !strings.Contains(path, string(filepath.Separator)+"internal"+string(filepath.Separator)+"archtest"+string(filepath.Separator)) {
+			productionFiles = append(productionFiles, path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	prohibited := []string{"With" + "SecurityCLI", "/usr/bin/" + "security"}
+	for _, path := range productionFiles {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, token := range prohibited {
+			if strings.Contains(string(data), token) {
+				t.Errorf("prohibited native-keychain fallback token in production file %s", path)
+			}
+		}
+	}
+}
+
+func TestNativeKeychainConstructorIsOptionFree(t *testing.T) {
+	t.Parallel()
+
+	_, filename, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("locate architecture test source")
+	}
+	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
+	fileSet := token.NewFileSet()
+	parsed, err := parser.ParseFile(fileSet, filepath.Join(repositoryRoot, "internal", "secret", "store.go"), nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	constructorCalls := 0
+	prohibitedOption := "With" + "SecurityCLI"
+	ast.Inspect(parsed, func(node ast.Node) bool {
+		selector, ok := node.(*ast.SelectorExpr)
+		if ok && selector.Sel.Name == prohibitedOption {
+			t.Error("native keychain CLI option selected")
+		}
+		call, ok := node.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		called, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok {
+			return true
+		}
+		packageName, packageOK := called.X.(*ast.Ident)
+		if ok && packageOK && packageName.Name == "keychain" && called.Sel.Name == "New" {
+			constructorCalls++
+			if len(call.Args) != 0 {
+				t.Error("native keychain constructor has options")
+			}
+		}
+		return true
+	})
+	if constructorCalls != 1 {
+		t.Fatalf("native keychain constructor calls = %d, want 1", constructorCalls)
 	}
 }
 

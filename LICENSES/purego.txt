@@ -1,0 +1,2 @@
+github.com/ebitengine/purego version 0.10.1 is distributed under the Apache
+License, Version 2.0. The complete unmodified license text is in ../LICENSE.

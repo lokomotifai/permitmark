@@ -1,8 +1,8 @@
 # Local operations and recovery
 
-This document describes the intended v1 state contract. The WP-00 executable is
-state-free and implements no initialization, keychain, broker, database, or
-dashboard operation.
+This document describes the v1 state contract. The WP-03 internal keychain and
+state primitives are implemented and native-tested; public initialization,
+broker, evidence database, and dashboard composition remain later milestones.
 
 ## Persistent locations
 
@@ -71,6 +71,45 @@ identity. Linux requires a functioning Secret Service implementation and
 unlocked user collection. Windows requires Credential Manager; Claude governance
 in v1 additionally requires Git Bash. Missing, locked, headless, or incompatible
 prerequisites fail closed and are not replaced with another backend.
+
+Proofmark uses only the dependency's silent native-default constructor. It does
+not enable its optional command-line route, install another provider, or retry
+through files, environment, clipboard, prompts, argv, or a remote service.
+Native backend errors are reduced to `not_found`, `locked`, `unavailable`,
+`permission`, or `corrupt`; raw platform payloads are discarded.
+
+macOS Keychain items are associated with the creating binary's code identity.
+The native gate proves an in-process set/get/delete round trip for the exact
+unsigned local test binary and records its signing observation. Rebuilding an
+unsigned or ad-hoc binary can change its identity, so dogfood and release
+binaries require one stable Apple Team ID. Proofmark deliberately does not use
+the native dependency's alternate command-line behavior to work around this.
+
+Linux needs a user session bus, a Secret Service provider, a default collection,
+and noninteractive access to an unlocked collection. Missing D-Bus/provider or
+default collection maps to unavailable; a required unlock prompt maps to locked.
+Headless installations without these facilities are unsupported.
+
+Windows uses Credential Manager and its platform size-handling implementation.
+State directories/files are created with protected ACLs containing exactly the
+current user SID and SYSTEM. Pipe ownership verification is applied when the
+WP-05 named-pipe transport is created; WP-03 supplies the ACL primitives, not a
+pipe transport.
+
+## Catalog and identity recovery
+
+Managed values use account `secret/NAME`. The name-only catalog is a strict,
+versioned JSON file sorted by canonical name with a UTC last-set timestamp. A
+native set happens before the atomic catalog replacement. If replacement fails,
+the returned recoverable error names the canonical account, and explicit
+reconciliation queries only that account and adds only its name. There is no
+broad native enumeration.
+
+Signing seeds are 32-byte Ed25519 seeds under `signing/CHAIN_ID`. The API can
+derive the public key and sign a raw 32-byte hash but has no private-seed read or
+export method. Anchors under `anchor/CHAIN_ID` contain strict JSON with schema,
+chain ID, sequence, and hash only. Identity creation deletes a newly written
+seed if the genesis anchor cannot be written.
 
 ## Diagnostics
 

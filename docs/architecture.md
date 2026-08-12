@@ -8,8 +8,8 @@ streaming matched redaction, signed SQLite evidence, local IPC, and an embedded
 read-only loopback dashboard. The open-source v1 has no remote service, central
 policy, alternate secret backend, other-agent adapter, or commercial package.
 
-WP-00 materializes only the composition root, CLI boundary, architecture test,
-and verification tooling. Future packages appear only in their owning milestone
+WP-03 materializes the native keychain, local identity, name-only catalog, and
+platform state primitives. Later packages appear only in their owning milestone
 with real behavior and tests.
 
 ## Dependency direction
@@ -63,6 +63,16 @@ only safely scanned bytes.
 | Execution ticket | Per-user `runtime.db` | Placeholder command and names only |
 | Policy | Project or user YAML | Names, globs, and reasons; never values |
 | Instructions | Bounded `CLAUDE.md` section | Sorted secret names only |
+
+`internal/secret` wraps one silent native-default store. Production cannot
+select a fake, another provider, a file backend, or a command-line fallback.
+Tests inject the narrow set/get/delete store directly. All native errors become
+secret-free typed classes, and all retrieved buffers are caller-owned and
+explicitly zeroed after use.
+
+The keychain service is fixed to `ai.lokomotif.proofmark`. Account names are
+`secret/NAME`, `signing/CHAIN_ID`, and `anchor/CHAIN_ID`; no keychain list API is
+used. An atomic local catalog contains only sorted names and UTC timestamps.
 
 Evidence and runtime state are physically separate. Tickets never contain a
 value, expanded command, child environment, or output. Dashboard reads never

@@ -13,3 +13,12 @@ and contributors, under its BSD 3-Clause license. See LICENSES/mvdan-sh.txt.
 This product includes `go.yaml.in/yaml/v3` version 3.0.5, copyright Canonical
 Ltd., Kirill Simonov, and contributors, under Apache License 2.0 and MIT terms.
 See LICENSES/yaml-v3.txt.
+
+This product includes `github.com/lexfrei/keychain` version 1.1.1, copyright
+Aleksei Sviridkin, under the BSD 3-Clause license. See LICENSES/keychain.txt.
+
+The keychain dependency graph includes `github.com/ebitengine/purego` version
+0.10.1 under Apache License 2.0, `github.com/godbus/dbus/v5` version 5.2.2
+under the BSD 2-Clause license, and `golang.org/x/sys` version 0.42.0 under the
+BSD 3-Clause license. See LICENSES/purego.txt, LICENSES/godbus-dbus.txt, and
+LICENSES/golang-x-sys.txt.

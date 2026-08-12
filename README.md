@@ -7,7 +7,7 @@ a signed locally verifiable evidence link for each policy decision.
 
 Proofmark is under active local development. There is no public release,
 published repository, package, signed binary, compatibility claim, or supported
-installation yet. The WP-00 binary implements only `--help` and `--version`; the
+installation yet. The current public binary implements only `--help` and `--version`; the
 remaining commands in help describe the contracted v1 public surface, not
 features that have shipped.
 
@@ -120,6 +120,23 @@ Runtime support requires native observation before release:
 
 The developer, root, same-user hostile process, compromised OS, and secrets
 introduced outside Proofmark remain outside the threat model on every platform.
+
+The implemented WP-03 keychain layer uses `github.com/lexfrei/keychain`'s
+silent native default only. It has no file, environment, clipboard, remote, or
+command-line fallback and provides no private-key or managed-value export. The
+service is `ai.lokomotif.proofmark`; managed accounts are `secret/NAME`, while
+signing seeds and secret-free anchors use chain-scoped accounts. The local
+catalog contains sorted names and UTC last-set timestamps only. A catalog write
+failure after a native write is reported for explicit name-only reconciliation;
+Proofmark never enumerates the keychain.
+
+On macOS, development binaries without a stable Apple Team ID may lose silent
+access after a rebuild because native Keychain access is tied to code identity.
+The same native test binary can round-trip and delete a synthetic item, but that
+does not establish update-stable production identity. On Linux, a session D-Bus
+and unlocked Secret Service collection are mandatory. On Windows, Credential
+Manager is current-user scoped and Proofmark state ACLs permit only that user
+and SYSTEM.
 
 ## Build from the local source tree
 

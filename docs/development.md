@@ -91,3 +91,11 @@ licenses are recorded at the milestone that first introduces each dependency.
 WP-02 adds the reviewed BSD 3-Clause text for `mvdan.cc/sh/v3` under
 `LICENSES/mvdan-sh.txt` and the mixed MIT/Apache text for
 `go.yaml.in/yaml/v3` under `LICENSES/yaml-v3.txt`.
+
+WP-03 adds `github.com/lexfrei/keychain` 1.1.1 and its declared graph:
+`github.com/ebitengine/purego` 0.10.1, `github.com/godbus/dbus/v5` 5.2.2,
+and the module-graph-selected `golang.org/x/sys` 0.42.0. Their reviewed terms
+are recorded under `LICENSES/` and attributed in `NOTICE`. Keychain 1.1.1
+declares Go 1.26.4; no published stable tag in the authorized audit preserves
+the former Go 1.25 floor. The primary integration decision supersedes the floor
+before this branch is represented as merged product state.

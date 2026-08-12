@@ -1,0 +1,107 @@
+package platform
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
+)
+
+type Roots struct {
+	Home         string
+	State        string
+	Config       string
+	LocalAppData string
+}
+
+type Paths struct {
+	StateRoot   string
+	ConfigRoot  string
+	RuntimeRoot string
+	Catalog     string
+	RuntimeDB   string
+	EvidenceDB  string
+	Socket      string
+}
+
+// ProductionPaths honors only OS-standard roots. There is no Proofmark
+// environment override or backend-selection switch.
+func ProductionPaths() (Paths, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return Paths{}, errors.New("proofmark platform: home unavailable")
+	}
+	config, err := os.UserConfigDir()
+	if err != nil {
+		return Paths{}, errors.New("proofmark platform: config unavailable")
+	}
+	roots := Roots{Home: home, Config: config}
+	switch runtime.GOOS {
+	case "linux":
+		roots.State = os.Getenv("XDG_STATE_HOME")
+	case "windows":
+		roots.LocalAppData = os.Getenv("LOCALAPPDATA")
+	}
+	return PathsFor(runtime.GOOS, roots)
+}
+
+// PathsFor is deterministic and lets tests inject roots without mutating the
+// process environment or introducing a production override.
+func PathsFor(goos string, roots Roots) (Paths, error) {
+	var stateRoot, configRoot string
+	switch goos {
+	case "darwin":
+		if !validRoot(roots.Home) {
+			return Paths{}, errors.New("proofmark platform: invalid home")
+		}
+		stateRoot = filepath.Join(roots.Home, "Library", "Application Support", "Proofmark")
+		configRoot = stateRoot
+	case "linux":
+		if !validRoot(roots.Home) {
+			return Paths{}, errors.New("proofmark platform: invalid home")
+		}
+		if roots.State == "" {
+			stateRoot = filepath.Join(roots.Home, ".local", "state", "proofmark")
+		} else if validRoot(roots.State) {
+			stateRoot = filepath.Join(roots.State, "proofmark")
+		} else {
+			return Paths{}, errors.New("proofmark platform: invalid state root")
+		}
+		if roots.Config == "" {
+			configRoot = filepath.Join(roots.Home, ".config", "proofmark")
+		} else if validRoot(roots.Config) {
+			configRoot = filepath.Join(roots.Config, "proofmark")
+		} else {
+			return Paths{}, errors.New("proofmark platform: invalid config root")
+		}
+	case "windows":
+		if !validWindowsRoot(roots.LocalAppData) {
+			return Paths{}, errors.New("proofmark platform: invalid local app data")
+		}
+		stateRoot = filepath.Join(roots.LocalAppData, "Proofmark")
+		configRoot = stateRoot
+	default:
+		return Paths{}, errors.New("proofmark platform: unsupported platform")
+	}
+	runtimeRoot := filepath.Join(stateRoot, "run")
+	return Paths{
+		StateRoot:   stateRoot,
+		ConfigRoot:  configRoot,
+		RuntimeRoot: runtimeRoot,
+		Catalog:     filepath.Join(stateRoot, "catalog.json"),
+		RuntimeDB:   filepath.Join(stateRoot, "runtime.db"),
+		EvidenceDB:  filepath.Join(stateRoot, "evidence.db"),
+		Socket:      filepath.Join(runtimeRoot, "broker.sock"),
+	}, nil
+}
+
+func validRoot(path string) bool {
+	return path != "" && filepath.IsAbs(path) && filepath.Clean(path) == path
+}
+
+func validWindowsRoot(path string) bool {
+	if runtime.GOOS == "windows" {
+		return validRoot(path)
+	}
+	return len(path) >= 3 && path[1] == ':' && (path[2] == '\\' || path[2] == '/')
+}
