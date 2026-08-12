@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+umask 077
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
@@ -64,6 +65,13 @@ run_print() {
 	stream="$raw/$name.stream.jsonl"
 	stderr="$raw/$name.stderr.log"
 	debug="$raw/$name.debug.log"
+	: >"$stream"
+	: >"$stderr"
+	: >"$debug"
+	chmod 0600 "$stream" "$stderr" "$debug"
+	test "$(stat -f '%Lp' "$stream")" = 600
+	test "$(stat -f '%Lp' "$stderr")" = 600
+	test "$(stat -f '%Lp' "$debug")" = 600
 	set +e
 	(
 		cd "$project"
@@ -104,7 +112,10 @@ run_print deny "$deny_session" "$deny_prompt"
 
 ask_tty="$raw/ask.tty.typescript"
 : >"$ask_tty"
-chmod 0600 "$ask_tty"
+: >"$ask_tty.debug"
+chmod 0600 "$ask_tty" "$ask_tty.debug"
+test "$(stat -f '%Lp' "$ask_tty")" = 600
+test "$(stat -f '%Lp' "$ask_tty.debug")" = 600
 "$root/scripts/wp07-live-ask.exp" "$claude" "$settings" "$project" "$binary" "$ask_session" "$ask_tty" "$ask_prompt" >/dev/null
 chmod 0600 "$ask_tty" "$ask_tty.debug"
 
@@ -171,6 +182,7 @@ manifest="$run_root/manifest.txt"
 	printf 'managed_value_scan=raw_and_four_base64_variants_zero\n'
 	printf 'native_keychain=observed\n'
 	printf 'interactive_ask=approved_once\n'
+	printf 'capture_permissions=0600_prelaunch_and_final\n'
 	printf 'synthetic_state_cleanup=confirmed\n'
 	printf 'verdict=WP-07 LIVE MAKER PASS\n'
 } >"$manifest"
