@@ -191,4 +191,50 @@ trap 'rm -f "$temporary"' EXIT HUP INT TERM
 } >"$temporary"
 mv "$temporary" "$handoff"
 trap - EXIT HUP INT TERM
-printf 'WP-13 RELEASE-CANDIDATE MAKER PASS; INDEPENDENT INSTALL STILL REQUIRED\nhandoff: %s\n' "$handoff"
+
+maker_parent=artifacts/gates/WP-13/maker
+mkdir -p "$maker_parent"
+chmod 0700 "$maker_parent"
+maker_root=$(mktemp -d "$maker_parent/run.XXXXXXXX")
+chmod 0700 "$maker_root"
+cp "$handoff" "$maker_root/handoff.md"
+chmod 0600 "$maker_root/handoff.md"
+maker_manifest="$maker_root/manifest.txt"
+handoff_digest=$(shasum -a 256 "$handoff" | awk '{print $1}')
+repeated_signed_release_manifest_digest=$(shasum -a 256 "$repeated_signed_release_root/manifest.txt" | awk '{print $1}')
+repeated_wp12_root=$(ls -td artifacts/gates/WP-12/synthetic/run.* | head -1)
+repeated_wp12_manifest_digest=$(shasum -a 256 "$repeated_wp12_root/manifest.txt" | awk '{print $1}')
+{
+	printf 'kind=proofmark-wp13-release-candidate-maker-v1\n'
+	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
+	printf 'candidate_source_commit=%s\n' "$candidate_commit"
+	printf 'candidate_binary_sha256=%s\n' "$candidate_digest"
+	printf 'team_id=%s\n' "$candidate_team_id"
+	printf 'identity_sha256=%s\n' "$candidate_identity_digest"
+	printf 'tracked_and_untracked_tree=clean\n'
+	printf 'network=disabled\n'
+	printf 'production_source_diff_from_candidate=clean;cmd_internal_go_mod_go_sum\n'
+	printf 'input_signed_release_manifest_sha256=%s\n' "$signed_release_manifest_digest"
+	printf 'repeated_signed_release_manifest_sha256=%s\n' "$repeated_signed_release_manifest_digest"
+	printf 'release_checksums_sha256=%s\n' "$signed_release_checksums_digest"
+	printf 'input_wp12_synthetic_manifest_sha256=%s\n' "$wp12_manifest_digest"
+	printf 'repeated_wp12_synthetic_manifest_sha256=%s\n' "$repeated_wp12_manifest_digest"
+	printf 'wp13_preparation_manifest_sha256=%s\n' "$preparation_manifest_digest"
+	printf 'handoff_sha256=%s\n' "$handoff_digest"
+	printf 'signed_bundle=PASS;archives=5;sboms_spdx23=5;darwin_arm64_exact_candidate\n'
+	printf 'wp12_synthetic=PASS;cycles=20;decisions=60\n'
+	printf 'local_preparation=PASS;commands=25;race;invariants=11;fuzz_targets=6;zero_egress;secret_scan\n'
+	printf 'clean_user_install=UNPERFORMED;separate_maker_and_independent_steps_required\n'
+	printf 'steady_state=UNPERFORMED;verify_change_nightly_hook_drift_required_after_maker\n'
+	printf 'independent_verification=UNPERFORMED;required_for_WP13_exit\n'
+	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
+	printf 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation\n'
+	printf 'penetration_test=UNPERFORMED;public_launch_blocked\n'
+	printf 'notarization=UNPERFORMED\n'
+	printf 'publication=UNPERFORMED\n'
+	printf 'verdict=WP-13 RELEASE-CANDIDATE MAKER PASS; INDEPENDENT INSTALL STILL REQUIRED\n'
+} >"$maker_manifest"
+chmod 0600 "$maker_manifest"
+test -z "$(git status --porcelain --untracked-files=all)"
+printf 'WP-13 RELEASE-CANDIDATE MAKER PASS; INDEPENDENT INSTALL STILL REQUIRED\nhandoff: %s\nartifacts: %s\n' "$handoff" "$maker_root"

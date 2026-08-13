@@ -31,7 +31,7 @@ unexport GOEXPERIMENT
 	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
 	gate-wp10-signed-candidate test-wp12-ledger gate-wp12-rehearsal gate-wp12-synthetic gate-wp12-dogfood verify-nightly \
 	gate-wp13-signed-release gate-release-candidate-local-prep gate-wp13-handoff-rehearsal \
-	gate-wp13-independent-install-rehearsal \
+	gate-wp13-clean-user-install gate-wp13-independent-install-rehearsal \
 	gate-release-candidate
 
 fmt-check:
@@ -259,6 +259,9 @@ gate-wp13-handoff-rehearsal:
 
 gate-wp13-independent-install-rehearsal:
 	scripts/gate-wp13-independent-install-rehearsal.sh
+
+gate-wp13-clean-user-install:
+	scripts/gate-wp13-clean-user-install.sh
 
 gate-release-candidate:
 	scripts/gate-release-candidate.sh

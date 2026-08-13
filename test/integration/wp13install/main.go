@@ -95,24 +95,35 @@ type nativeOwnership struct {
 }
 
 func main() {
-	var candidate, expectedDigest, artifactRoot string
+	var candidate, expectedDigest, artifactRoot, observer string
 	var cycles int
 	flag.StringVar(&candidate, "candidate", "", "absolute candidate binary path")
 	flag.StringVar(&expectedDigest, "expected-sha256", "", "expected candidate SHA-256")
 	flag.StringVar(&artifactRoot, "artifact-root", "", "private absolute observation directory")
+	flag.StringVar(&observer, "observer", "rehearsal", "observation label: rehearsal or maker")
 	flag.IntVar(&cycles, "cycles", 1, "bounded synthetic allow/ask/deny cycles")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		fatal(errors.New("wp13install: positional arguments are not accepted"))
 	}
-	if err := run(candidate, expectedDigest, artifactRoot, cycles); err != nil {
+	if err := run(candidate, expectedDigest, artifactRoot, observer, cycles); err != nil {
 		fatal(err)
 	}
 }
 
-func run(candidate, expectedDigest, artifactRoot string, cycles int) (resultErr error) {
+func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (resultErr error) {
 	if cycles < 1 || cycles > 20 {
 		return errors.New("wp13install: cycles must be between 1 and 20")
+	}
+	observationKind := "proofmark-wp13-clean-user-rehearsal-v1"
+	independentVerifier := "UNPERFORMED;maker_rehearsal_only"
+	switch observer {
+	case "rehearsal":
+	case "maker":
+		observationKind = "proofmark-wp13-clean-user-maker-v1"
+		independentVerifier = "UNPERFORMED;maker_only"
+	default:
+		return errors.New("wp13install: observer must be rehearsal or maker")
 	}
 	candidate, artifactRoot, validationErr := validateInputs(candidate, expectedDigest, artifactRoot)
 	if validationErr != nil {
@@ -236,7 +247,7 @@ func run(candidate, expectedDigest, artifactRoot string, cycles int) (resultErr 
 
 	result := observation{
 		SchemaVersion:          1,
-		Kind:                   "proofmark-wp13-clean-user-rehearsal-v1",
+		Kind:                   observationKind,
 		CandidateSHA256:        expectedDigest,
 		CandidateVersion:       strings.TrimSpace(string(versionStart)),
 		CandidateUnchanged:     true,
@@ -252,7 +263,7 @@ func run(candidate, expectedDigest, artifactRoot string, cycles int) (resultErr 
 		KeychainCleanup:        "PASS;managed_value_signing_seed_anchor_absent",
 		StateCleanup:           "PASS;ownership_marked_state_absent",
 		LiveClaude:             "UNPERFORMED",
-		IndependentVerifier:    "UNPERFORMED;maker_rehearsal_only",
+		IndependentVerifier:    independentVerifier,
 		QualifyingDogfoodHours: 0,
 		SyntheticCycles:        cycles,
 		AllowDecisions:         cycles,
