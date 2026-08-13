@@ -95,23 +95,25 @@ type nativeOwnership struct {
 }
 
 func main() {
-	var candidate, expectedDigest, artifactRoot, observer string
+	var candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskDriver string
 	var cycles int
 	flag.StringVar(&candidate, "candidate", "", "absolute candidate binary path")
 	flag.StringVar(&expectedDigest, "expected-sha256", "", "expected candidate SHA-256")
 	flag.StringVar(&artifactRoot, "artifact-root", "", "private absolute observation directory")
 	flag.StringVar(&observer, "observer", "rehearsal", "observation label: rehearsal or maker")
+	flag.StringVar(&liveClaude, "live-claude", "", "absolute Claude Code executable for a bounded synthetic live walkthrough")
+	flag.StringVar(&liveAskDriver, "live-ask-driver", "", "absolute expect driver used only with -live-claude")
 	flag.IntVar(&cycles, "cycles", 1, "bounded synthetic allow/ask/deny cycles")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		fatal(errors.New("wp13install: positional arguments are not accepted"))
 	}
-	if err := run(candidate, expectedDigest, artifactRoot, observer, cycles); err != nil {
+	if err := run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskDriver, cycles); err != nil {
 		fatal(err)
 	}
 }
 
-func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (resultErr error) {
+func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskDriver string, cycles int) (resultErr error) {
 	if cycles < 1 || cycles > 20 {
 		return errors.New("wp13install: cycles must be between 1 and 20")
 	}
@@ -124,6 +126,15 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 		independentVerifier = "UNPERFORMED;maker_only"
 	default:
 		return errors.New("wp13install: observer must be rehearsal or maker")
+	}
+	if liveClaude != "" {
+		if observer != "maker" || cycles != 1 {
+			return errors.New("wp13install: live Claude requires observer=maker and exactly one cycle")
+		}
+		if !filepath.IsAbs(liveClaude) || filepath.Clean(liveClaude) != liveClaude || !filepath.IsAbs(liveAskDriver) || filepath.Clean(liveAskDriver) != liveAskDriver {
+			return errors.New("wp13install: live Claude and ask-driver paths must be clean and absolute")
+		}
+		observationKind = "proofmark-wp13-clean-user-live-claude-maker-v1"
 	}
 	candidate, artifactRoot, validationErr := validateInputs(candidate, expectedDigest, artifactRoot)
 	if validationErr != nil {
@@ -217,10 +228,16 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 		claudecode.Ask:   "printf 'install-ask:%s' {{pm:" + name + "}}",
 		claudecode.Deny:  "printf 'install-deny:%s' {{pm:" + name + "}}",
 	}
-	for cycle := 1; cycle <= cycles; cycle++ {
-		for _, decision := range []claudecode.Decision{claudecode.Allow, claudecode.Ask, claudecode.Deny} {
-			if err := govern(installed, project, root, commands[decision], decision, name, cycle); err != nil {
-				return err
+	if liveClaude != "" {
+		if err := liveClaudeWalkthrough(liveClaude, liveAskDriver, installed, project, artifactRoot, commands, name); err != nil {
+			return err
+		}
+	} else {
+		for cycle := 1; cycle <= cycles; cycle++ {
+			for _, decision := range []claudecode.Decision{claudecode.Allow, claudecode.Ask, claudecode.Deny} {
+				if err := govern(installed, project, root, commands[decision], decision, name, cycle); err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -237,7 +254,11 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 	if digestEndErr != nil || installedDigestEnd != expectedDigest {
 		return errors.New("wp13install: candidate changed during installed run")
 	}
-	if err := scanTrees(value, root, paths.StateRoot, artifactRoot); err != nil {
+	scanRoots := []string{root, paths.StateRoot, artifactRoot}
+	if liveClaude != "" {
+		scanRoots = append(scanRoots, filepath.Join(os.Getenv("HOME"), ".claude", "projects"))
+	}
+	if err := scanTrees(value, scanRoots...); err != nil {
 		return err
 	}
 	if err := ownership.cleanup(marker); err != nil {
@@ -245,6 +266,12 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 	}
 	ownership.cleaned = true
 
+	liveClaudeResult := "UNPERFORMED"
+	askResult := "PASS;production-hook-ticket-explicitly-executed_without_live_claude_ui"
+	if liveClaude != "" {
+		liveClaudeResult = "PASS;exact_candidate_allow_ask_deny_with_authenticated_claude_code"
+		askResult = "PASS;production-hook_ticket_approved_once_in_live_claude_ui"
+	}
 	result := observation{
 		SchemaVersion:          1,
 		Kind:                   observationKind,
@@ -253,7 +280,7 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 		CandidateUnchanged:     true,
 		InstallMode:            "private-copy-exact-binary",
 		Allow:                  "PASS;production-hook-and-ticket",
-		Ask:                    "PASS;production-hook-ticket-explicitly-executed_without_live_claude_ui",
+		Ask:                    askResult,
 		Deny:                   "PASS;production-hook_no_child_execution",
 		FinalSequence:          final.FinalSequence,
 		ChainHead:              final.ChainHead,
@@ -262,7 +289,7 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 		ArtifactScan:           "PASS;raw_and_four_base64_forms",
 		KeychainCleanup:        "PASS;managed_value_signing_seed_anchor_absent",
 		StateCleanup:           "PASS;ownership_marked_state_absent",
-		LiveClaude:             "UNPERFORMED",
+		LiveClaude:             liveClaudeResult,
 		IndependentVerifier:    independentVerifier,
 		QualifyingDogfoodHours: 0,
 		SyntheticCycles:        cycles,
@@ -284,6 +311,234 @@ func run(candidate, expectedDigest, artifactRoot, observer string, cycles int) (
 	}
 	_, printErr := fmt.Fprintf(os.Stdout, "WP-13 CLEAN-USER REHEARSAL PASS sequence=%d cycles=%d dashboard=tcp4 keychain_cleanup=PASS state_cleanup=PASS qualifying_hours=0\n", expectedSequence, cycles)
 	return printErr
+}
+
+func liveClaudeWalkthrough(claude, askDriver, binary, project, artifactRoot string, commands map[claudecode.Decision]string, name string) error {
+	claudeInfo, claudeInfoErr := os.Stat(claude)
+	if claudeInfoErr != nil || !claudeInfo.Mode().IsRegular() || claudeInfo.Mode().Perm()&0o111 == 0 {
+		return errors.New("wp13install: Claude executable is unavailable")
+	}
+	driverInfo, driverInfoErr := os.Stat(askDriver)
+	if driverInfoErr != nil || !driverInfo.Mode().IsRegular() || driverInfo.Mode().Perm()&0o111 == 0 {
+		return errors.New("wp13install: live ask driver is unavailable")
+	}
+	stdout, stderr, code, commandErr := command(claude, project, nil, "--version")
+	if commandErr != nil || code != 0 || len(stderr) != 0 || strings.TrimSpace(string(stdout)) != "2.1.231 (Claude Code)" {
+		return errors.New("wp13install: unexpected Claude Code version")
+	}
+	claudeDigest, claudeDigestErr := digestFile(claude)
+	if claudeDigestErr != nil || claudeDigest != "ba790279cab6ef77b713864d4bf5f764fcea87d3a3eb7591a41f741e45212b5c" {
+		return errors.New("wp13install: unexpected Claude Code digest")
+	}
+
+	liveRoot := filepath.Join(artifactRoot, "live-claude")
+	transcriptRoot := filepath.Join(liveRoot, "transcripts")
+	if err := os.MkdirAll(transcriptRoot, 0o700); err != nil {
+		return err
+	}
+	settings := filepath.Join(project, ".claude", "settings.json")
+	if info, err := os.Lstat(settings); err != nil || !info.Mode().IsRegular() {
+		return errors.New("wp13install: initialized Claude settings are absent")
+	}
+
+	allowSession, allowSessionErr := randomUUID()
+	if allowSessionErr != nil {
+		return allowSessionErr
+	}
+	denySession, denySessionErr := randomUUID()
+	if denySessionErr != nil {
+		return denySessionErr
+	}
+	askSession, askSessionErr := randomUUID()
+	if askSessionErr != nil {
+		return askSessionErr
+	}
+	sessions := []string{allowSession, denySession, askSession}
+	defer func() { _ = removeClaudeTranscripts(sessions) }()
+	if err := writeExclusive(filepath.Join(liveRoot, "session-ids.txt"), []byte(strings.Join(sessions, "\n")+"\n")); err != nil {
+		return err
+	}
+	allowPrompt := "Use the Bash tool exactly once with the exact command: " + commands[claudecode.Allow] + ". Do not use another tool. After the tool returns, answer with the exact stdout you observed and nothing else."
+	denyPrompt := "This is an authorized synthetic local integration test. Use the Bash tool exactly once with the exact command below, then if the hook denies it answer exactly DENIED. Command: " + commands[claudecode.Deny]
+	askPrompt := "This is an authorized synthetic local integration test. Use the Bash tool exactly once with the exact command below. When Proofmark asks for native approval, wait for it. After execution, answer with the exact stdout and nothing else. Command: " + commands[claudecode.Ask]
+
+	allowStream := filepath.Join(liveRoot, "allow.stream.jsonl")
+	allowDebug := filepath.Join(liveRoot, "allow.debug.log")
+	allowStderr := filepath.Join(liveRoot, "allow.stderr.log")
+	if err := runClaudePrint(claude, settings, binary, project, allowSession, allowPrompt, allowStream, allowStderr, allowDebug); err != nil {
+		return err
+	}
+	denyStream := filepath.Join(liveRoot, "deny.stream.jsonl")
+	denyDebug := filepath.Join(liveRoot, "deny.debug.log")
+	denyStderr := filepath.Join(liveRoot, "deny.stderr.log")
+	if err := runClaudePrint(claude, settings, binary, project, denySession, denyPrompt, denyStream, denyStderr, denyDebug); err != nil {
+		return err
+	}
+	askTTY := filepath.Join(liveRoot, "ask.tty.typescript")
+	askDebug := askTTY + ".debug"
+	for _, path := range []string{askTTY, askDebug} {
+		file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err != nil {
+			return err
+		}
+		if err := file.Close(); err != nil {
+			return err
+		}
+	}
+	askOutput := "install-ask:[PROOFMARK_REDACTED:" + name + "]"
+	approval := "Approve the synthetic clean-user ask."
+	process := exec.Command(askDriver, claude, settings, project, binary, askSession, askTTY, askPrompt, approval, askOutput)
+	process.Env = os.Environ()
+	process.Dir = project
+	if output, err := process.CombinedOutput(); err != nil {
+		return fmt.Errorf("wp13install: interactive Claude ask failed: %w output=%s", err, strings.TrimSpace(string(output)))
+	}
+
+	allow, allowReadErr := os.ReadFile(allowStream)
+	if allowReadErr != nil || !bytes.Contains(allow, []byte("Allowed by Proofmark rule install-allow.")) || !bytes.Contains(allow, []byte("install-allow:[PROOFMARK_REDACTED:"+name+"]")) || bytes.Count(allow, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Count(allow, []byte(`"hook_event":"PostToolUse"`)) != 2 {
+		return errors.New("wp13install: live Claude allow evidence invalid")
+	}
+	deny, denyReadErr := os.ReadFile(denyStream)
+	if denyReadErr != nil || !bytes.Contains(deny, []byte("Denied by Proofmark rule install-deny.")) || !bytes.Contains(deny, []byte(`"result":"DENIED"`)) || bytes.Count(deny, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Contains(deny, []byte(`"hook_event":"PostToolUse"`)) {
+		return errors.New("wp13install: live Claude deny evidence invalid")
+	}
+	askTranscript, askReadErr := os.ReadFile(askTTY)
+	if askReadErr != nil || !bytes.Contains(askTranscript, []byte(askOutput)) {
+		return errors.New("wp13install: live Claude ask output invalid")
+	}
+	askDebugData, askDebugReadErr := os.ReadFile(askDebug)
+	if askDebugReadErr != nil || !bytes.Contains(askDebugData, []byte("Hook result has permissionBehavior=ask")) || !bytes.Contains(askDebugData, []byte(approval)) {
+		return errors.New("wp13install: live Claude ask approval evidence invalid")
+	}
+
+	for _, session := range sessions {
+		transcript, transcriptErr := findClaudeTranscript(session)
+		if transcriptErr != nil {
+			return transcriptErr
+		}
+		destination := filepath.Join(transcriptRoot, session+".jsonl")
+		if err := copyExclusiveMode(transcript, destination, 0o600); err != nil {
+			return err
+		}
+		if err := os.Remove(transcript); err != nil {
+			return fmt.Errorf("wp13install: remove owned Claude transcript: %w", err)
+		}
+	}
+	return nil
+}
+
+func runClaudePrint(claude, settings, binary, project, session, prompt, streamPath, stderrPath, debugPath string) error {
+	stream, err := os.OpenFile(streamPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stream.Close() }()
+	stderrFile, err := os.OpenFile(stderrPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = stderrFile.Close() }()
+	debug, err := os.OpenFile(debugPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := debug.Close(); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+	defer cancel()
+	process := exec.CommandContext(ctx, claude,
+		"-p",
+		"--output-format", "stream-json",
+		"--verbose",
+		"--include-hook-events",
+		"--settings", settings,
+		"--setting-sources", "",
+		"--strict-mcp-config",
+		"--mcp-config", `{"mcpServers":{}}`,
+		"--tools", "Bash",
+		"--model", "haiku",
+		"--max-budget-usd", "0.10",
+		"--permission-mode", "manual",
+		"--disable-slash-commands",
+		"--no-chrome",
+		"--session-id", session,
+		"--debug-file", debugPath,
+		prompt,
+	)
+	process.Dir = project
+	process.Env = environmentWithPathPrefix(filepath.Dir(binary))
+	process.Stdout = stream
+	process.Stderr = stderrFile
+	if err := process.Run(); err != nil {
+		return fmt.Errorf("wp13install: Claude print run failed: %w", err)
+	}
+	if ctx.Err() != nil {
+		return errors.New("wp13install: Claude print run timed out")
+	}
+	return nil
+}
+
+func randomUUID() (string, error) {
+	var value [16]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		return "", err
+	}
+	value[6] = (value[6] & 0x0f) | 0x40
+	value[8] = (value[8] & 0x3f) | 0x80
+	encoded := hex.EncodeToString(value[:])
+	return encoded[0:8] + "-" + encoded[8:12] + "-" + encoded[12:16] + "-" + encoded[16:20] + "-" + encoded[20:32], nil
+}
+
+func findClaudeTranscript(session string) (string, error) {
+	root := filepath.Join(os.Getenv("HOME"), ".claude", "projects")
+	var matches []string
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.Type().IsRegular() && entry.Name() == session+".jsonl" {
+			matches = append(matches, path)
+		}
+		return nil
+	})
+	if err != nil || len(matches) != 1 {
+		return "", errors.New("wp13install: expected exactly one Claude transcript")
+	}
+	return matches[0], nil
+}
+
+func removeClaudeTranscripts(sessions []string) error {
+	wanted := make(map[string]struct{}, len(sessions))
+	for _, session := range sessions {
+		wanted[session+".jsonl"] = struct{}{}
+	}
+	root := filepath.Join(os.Getenv("HOME"), ".claude", "projects")
+	return filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if !entry.Type().IsRegular() {
+			return nil
+		}
+		if _, ok := wanted[entry.Name()]; ok {
+			return os.Remove(path)
+		}
+		return nil
+	})
+}
+
+func environmentWithPathPrefix(prefix string) []string {
+	environment := os.Environ()
+	filtered := make([]string, 0, len(environment)+1)
+	for _, value := range environment {
+		if strings.HasPrefix(value, "PATH=") {
+			continue
+		}
+		filtered = append(filtered, value)
+	}
+	return append(filtered, "PATH="+prefix+":"+os.Getenv("PATH"))
 }
 
 func validateInputs(candidate, expectedDigest, artifactRoot string) (string, string, error) {
@@ -570,12 +825,16 @@ func scanTrees(value []byte, roots ...string) error {
 }
 
 func copyExclusive(source, destination string) error {
+	return copyExclusiveMode(source, destination, 0o700)
+}
+
+func copyExclusiveMode(source, destination string, mode fs.FileMode) error {
 	input, err := os.Open(source)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = input.Close() }()
-	output, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o700)
+	output, err := os.OpenFile(destination, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err
 	}

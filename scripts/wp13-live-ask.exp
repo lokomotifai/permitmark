@@ -1,0 +1,111 @@
+#!/usr/bin/expect -f
+
+if {$argc != 9} {
+    puts stderr "usage: wp13-live-ask.exp CLAUDE SETTINGS PROJECT BINARY SESSION LOG PROMPT APPROVAL EXPECTED_OUTPUT"
+    exit 2
+}
+
+lassign $argv claude settings project binary session log_path prompt approval expected_output
+set timeout 2
+match_max 1048576
+log_user 1
+log_file -noappend $log_path
+cd $project
+set binary_dir [file dirname $binary]
+set env(PATH) "$binary_dir:$env(PATH)"
+set mcp_config "{\"mcpServers\":{}}"
+
+spawn -noecho $claude \
+    --settings $settings \
+    --setting-sources "" \
+    --strict-mcp-config \
+    --mcp-config $mcp_config \
+    --tools Bash \
+    --model haiku \
+    --max-budget-usd 0.10 \
+    --permission-mode manual \
+    --disable-slash-commands \
+    --no-chrome \
+    --session-id $session \
+    --debug-file "$log_path.debug" \
+    $prompt
+
+set trust_seen 0
+set approval_seen 0
+set execution_seen 0
+set exit_sent 0
+set exit_deadline 0
+set deadline [expr {[clock seconds] + 90}]
+
+proc file_contains {path needle} {
+    if {![file exists $path]} {
+        return 0
+    }
+    set handle [open $path r]
+    set content [read $handle]
+    close $handle
+    return [expr {[string first $needle $content] >= 0}]
+}
+
+expect {
+    -exact "Accessing" {
+        if {$trust_seen != 0} {
+            puts stderr "duplicate workspace trust prompt"
+            exit 1
+        }
+        set trust_seen 1
+        send -- "\r"
+        exp_continue
+    }
+    -exact $approval {
+        if {$approval_seen != 0} {
+            puts stderr "duplicate Proofmark approval prompt"
+            exit 1
+        }
+        set approval_seen 1
+        expect -exact "Do you want to proceed?"
+        send -- "\r"
+        exp_continue
+    }
+    -exact $expected_output {
+        set execution_seen 1
+        exp_continue
+    }
+    eof {
+        if {$approval_seen != 1 || $execution_seen != 1} {
+            puts stderr "interactive ask evidence incomplete"
+            exit 1
+        }
+        catch wait result
+        exit 0
+    }
+    timeout {
+        set debug_path "$log_path.debug"
+        if {$approval_seen == 0 && [file_contains $debug_path "Hook result has permissionBehavior=ask"]} {
+            set approval_seen 1
+            after 500
+            send -- "\r"
+        }
+        if {$approval_seen == 1 && $execution_seen == 0 && [file_contains $debug_path $expected_output]} {
+            set execution_seen 1
+        }
+        if {$execution_seen == 1 && $exit_sent == 0} {
+            set exit_sent 1
+            set exit_deadline [expr {[clock seconds] + 10}]
+            after 1000
+            send -- "\003"
+            after 250
+            send -- "/exit\r"
+        }
+        if {$exit_sent == 1 && [clock seconds] >= $exit_deadline} {
+            close
+            catch wait result
+            exit 0
+        }
+        if {[clock seconds] >= $deadline} {
+            puts stderr "interactive ask timed out"
+            exit 1
+        }
+        exp_continue
+    }
+}
