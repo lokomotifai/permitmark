@@ -26,6 +26,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - A composed WP-13 handoff rehearsal that binds the synthetic WP-12 and full
   local preparation manifests to one preview binary while keeping every
   official release and external-action gate fail-closed.
+- An exact-binary clean-user installation rehearsal covering production-hook
+  allow/ask/deny, verification, loopback dashboard startup, artifact scans, and
+  narrowly owned native Keychain/state/process cleanup.
 
 ### Security
 
