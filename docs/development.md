@@ -92,6 +92,7 @@ With tools already available and the network disabled:
     make verify-release-artifacts
     make gate-wp10-local-core
     make verify-nightly
+    make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
@@ -105,6 +106,11 @@ redaction stream, rebuilds the local snapshot needed by the native archive
 observation, repeats the macOS native gate, and finishes with zero-egress and
 raw/four-Base64 artifact scans. It remains network-disabled and performs no
 publication.
+
+`make gate-wp12-rehearsal` is the synthetic pre-approval WP-12 exercise. It
+records zero qualifying dogfood hours, refuses stable Team IDs, and never uses a
+real project, real managed value, or live Claude session. It does not replace
+the stable-signed 336-hour `make gate-wp12-dogfood` requirement.
 
 `make gate-release-candidate-local-prep` is the unpublished WP-13 preparation
 gate. It requires the already authorized local vulnerability database and a

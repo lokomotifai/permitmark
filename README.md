@@ -216,6 +216,7 @@ With the required tools already installed:
     make test-hook-contract-offline NETWORK=disabled
     make gate-wp02
     make verify-nightly
+    make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     artifacts/wp00/proofmark --help
     artifacts/wp00/proofmark --version
@@ -237,6 +238,8 @@ publication, or third-party data transfer is authorized by this source tree.
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
 Apple Developer enrollment has been submitted but no valid local signing
 identity is currently observed, so the real dogfood clock has not started.
+The synthetic WP-12 rehearsal has passed with zero qualifying hours; it is not
+real-work dogfood evidence.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md).

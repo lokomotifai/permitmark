@@ -20,6 +20,9 @@ Changelog categories and Semantic Versioning compatibility rules.
   fail-closed private-ledger, exact signed-candidate, and release-candidate
   preparation gates. These preparation gates do not waive real dogfood or
   external authorization requirements.
+- A synthetic, network-disabled pre-approval WP-12 rehearsal gate that records
+  zero qualifying dogfood hours and cannot be mistaken for a signed dogfood
+  verdict.
 
 ### Security
 
