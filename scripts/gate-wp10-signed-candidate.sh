@@ -23,7 +23,7 @@ test "$PROOFMARK_SIGNING_IDENTITY_SHA1" = BEF889F43627EB304DB1ACCD2508CDDB3BE3D7
 test "$PROOFMARK_SIGNING_TEAM_ID" = FF83T227P2
 test "$PROOFMARK_SIGNING_CERT_SHA256" = 97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a
 
-login_keychain=$(security login-keychain -d user | tr -d '"')
+login_keychain=$(security default-keychain -d user | tr -d '"[:space:]')
 test -n "$login_keychain"
 identity_count=$(security find-identity -v -p codesigning "$login_keychain" | awk -v expected="$PROOFMARK_SIGNING_IDENTITY_SHA1" '$2 == expected && index($0, "Developer ID Application:") { count++ } END { print count + 0 }')
 test "$identity_count" -eq 1
