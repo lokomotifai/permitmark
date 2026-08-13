@@ -15,8 +15,9 @@ value, or live Claude session. Its manifest always records
 `qualifying_hours=0` and is not WP-12 dogfood evidence. Once the stable signing
 identity is approved, repeat signed WP-10 and independent WP-11 and follow the
 private protocol below from a new UTC start time. The exact local signed WP-10
-gate has now passed; signed independent WP-11 is still pending, so no qualifying
-clock has started.
+gate and signed independent WP-11 have now passed. No qualifying clock has
+started because the human has not yet selected the real project, policy and
+existing Keychain entry names, or explicit UTC start time.
 
 ## Qualifying private protocol
 

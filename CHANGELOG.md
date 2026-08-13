@@ -32,6 +32,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - An exact-identity local Developer ID candidate gate that verifies the embedded
   leaf digest, Team ID, Apple chain, hardened runtime, clean VCS metadata, and the
   exact signed binary's native Keychain/IPC/hook/evidence/dashboard lifecycle.
+- Independent signed-candidate conformance binding that exact Developer ID
+  binary to all eleven invariants, release/native/zero-egress gates, a clean-user
+  native install, complete artifact scans, and post-run Keychain/state cleanup.
 
 ### Security
 

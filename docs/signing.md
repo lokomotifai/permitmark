@@ -29,5 +29,10 @@ The first exact clean-commit observation passed at commit
 `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`
 and the private gate manifest SHA-256 is
 `6e311bb12ab8295039059841a94f34b263eea22f3f7d83e038091d82e4a19995`.
-The observation is maker evidence for signed WP-10 only. It is not the required
-signed-candidate independent WP-11 verdict and starts zero WP-12 hours.
+The signed-candidate independent WP-11 supplement subsequently passed with zero
+unresolved findings. Its mode-0600 verdict is retained privately at
+`/private/tmp/proofmark-wp11-independent.KtUYneVl/verdict/wp11-signed-independent-verdict.txt`;
+SHA-256 is
+`24be790a4f0e089b6b16cc7441ef4f06e8cd65483a91f99d61cda4f298fab21f`.
+This still starts zero WP-12 hours: the human must separately select the real
+project, policy and existing Keychain entry names, and UTC start time.

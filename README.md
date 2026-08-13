@@ -170,7 +170,7 @@ unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard and exact hardened-runtime candidate observed; signed independent WP-11 and update continuity pending | Preview |
+| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard, exact hardened-runtime candidate, and signed independent WP-11 observed; update continuity pending | Preview |
 | macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Preview |
 | Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
 | Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
@@ -245,9 +245,10 @@ private signed-candidate gate; that approval does not extend to release signing
 or any external action.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
-The exact local Developer ID candidate passed signed WP-10 verification. Signed
-independent WP-11 remains pending, so the real dogfood clock has not started.
-The synthetic WP-12 rehearsal has passed with zero qualifying hours; it is not
+The exact local Developer ID candidate passed signed WP-10 and independent
+signed-WP11 verification. The real dogfood clock has not started because its
+real project, policy/Keychain names, and UTC start still require explicit human
+selection. The synthetic WP-12 rehearsal has zero qualifying hours and is not
 real-work dogfood evidence.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
