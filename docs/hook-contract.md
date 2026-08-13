@@ -17,6 +17,19 @@ binary SHA-256 `43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247
 No earlier or later build is implied. The governed WP-07 adapter uses the
 version-pinned codec and freezes its observed wire input.
 
+A later bounded exact-candidate walkthrough observed the same production hook
+path on authenticated Claude Code `2.1.231`, binary SHA-256
+`ba790279cab6ef77b713864d4bf5f764fcea87d3a3eb7591a41f741e45212b5c`,
+on 2026-08-13T19:59:25Z. The installed binary changed from `2.1.228` while the
+gate was being prepared; the old pin failed closed, the network-disabled hook
+contract gate was repeated, and only the newly pinned build was used. The exact
+Developer ID Proofmark candidate then completed live allow, one UI-approved
+ask, deny-without-child, sequence-3 verification, dashboard, five-form scan,
+and cleanup. Manifest SHA-256 is
+`d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
+This supplementary maker observation does not rewrite D-059 or claim general
+forward compatibility; later Claude drift must be reviewed and repinned.
+
 The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at
 `scripts/live-hook-probe.sh`. `make test-hook-probe-offline` proves that the

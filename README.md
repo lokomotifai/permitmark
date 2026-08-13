@@ -13,7 +13,10 @@ installation gates; the other four targets remain unsigned cross-built
 previews. These results are not a supported release. The product owner
 permanently waived real-work dogfooding and accepted the residual risk; revised
 WP-12 is exact-signed synthetic qualification and must never be described as
-real-use evidence.
+real-use evidence. A bounded synthetic clean-user walkthrough also passed the
+exact candidate through authenticated Claude Code `2.1.231`; it used no real
+project or managed value and is a maker observation rather than an independent
+compatibility verdict.
 
 ## Security promise and boundary
 

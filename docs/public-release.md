@@ -9,14 +9,20 @@ entry has inspected evidence.
 
 ## Phase 1 — Decide the public claim
 
-1. Explicitly authorize one bounded synthetic clean-user walkthrough through
-   the authenticated Claude account using the exact frozen candidate. This is
-   the remaining technical DoD observation; it uses no real project or managed
-   value.
+1. Completed 2026-08-13T19:59:25Z: one bounded synthetic clean-user walkthrough
+   used the exact frozen candidate with authenticated Claude Code `2.1.231`.
+   Allow, one UI-approved ask, deny-without-child, sequence 3, verification,
+   IPv4-loopback dashboard, five-form leak scan, and scoped cleanup passed. No
+   real project or managed value was used; this is a maker observation, not an
+   independent verdict. Manifest SHA-256:
+   `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
 2. Choose the first public support scope. The current evidence supports one
    exact Developer ID macOS arm64 candidate; it does not support notarization,
    update continuity, Darwin amd64, Linux, or Windows native behavior.
-3. Confirm ownership of the intended GitHub namespace.
+3. Confirm ownership and name availability for `lokomotifai/proofmark`. The
+   product owner selected this namespace and authorized creating it as a private
+   repository when this ordered step is reached; no repository, remote, or push
+   exists from that approval alone.
 4. Complete an appropriate trademark review and freeze the public name.
 
 Do not create a repository, remote, release, registry entry, or public name
@@ -67,8 +73,9 @@ does not authorize an upload to Apple.
 
 ## Phase 5 — Publish in dependency order
 
-1. Explicitly authorize public GitHub repository creation, remote configuration,
-   default branch, protections, and the first push.
+1. Convert or recreate the inspected private GitHub repository as public only
+   after explicit public-write approval; separately authorize remote
+   configuration, default branch, protections, and the first push.
 2. Inspect the pushed commit and enable only the approved CI workflows.
 3. Create the GitHub release from the exact approved archive set with checksums,
    SPDX SBOMs, provenance, limitations, and residual-risk wording.

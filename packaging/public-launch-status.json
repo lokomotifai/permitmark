@@ -12,10 +12,13 @@
   "checkpoints": [
     {
       "id": "exact_candidate_live_claude_walkthrough",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e",
+        "observed_at": "2026-08-13T19:59:25Z"
+      },
       "requires_user": true,
-      "next_action": "Authorize one bounded synthetic clean-user walkthrough through the authenticated Claude account using the exact candidate."
+      "next_action": "Repeat only after an approved candidate change or reviewed Claude Code compatibility drift."
     },
     {
       "id": "public_support_scope",
@@ -29,14 +32,14 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Confirm ownership and availability of the intended GitHub namespace."
+      "next_action": "Inspect ownership and repository-name availability for lokomotifai/proofmark before creation."
     },
     {
       "id": "public_repository",
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Explicitly authorize repository creation, remote configuration, protection settings, and first push."
+      "next_action": "After support scope is selected, create lokomotifai/proofmark as private; inspect visibility and protections before any push."
     },
     {
       "id": "trademark_clearance",

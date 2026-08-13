@@ -47,6 +47,11 @@ Changelog categories and Semantic Versioning compatibility rules.
   runbook, and frozen vendor-neutral penetration-test scope. They prepare but do
   not authorize any repository, legal, signing, vendor, publication, or package
   operation.
+- A pinned exact-candidate live-Claude clean-user gate covering synthetic
+  allow, one UI-approved ask, deny-without-child, signed sequence verification,
+  loopback dashboard observation, raw/four-Base64 scanning, and scoped cleanup.
+  The observed Claude Code build is exact `2.1.231`; this is not a general
+  forward-compatibility claim.
 
 ### Security
 

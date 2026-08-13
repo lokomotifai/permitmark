@@ -96,6 +96,7 @@ With tools already available and the network disabled:
     make gate-wp13-signed-release
     make gate-release-candidate
     make gate-wp13-clean-user-install
+    make gate-wp13-live-claude
     make check-public-launch-readiness  # expected BLOCKED until external evidence exists
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
@@ -160,6 +161,17 @@ exact signed macOS arm64 clean-user installation. Verdict SHA-256 is
 This is a private technical candidate only: notarization, publication,
 registries, penetration testing, disclosure operation, legal approval, Windows
 signing, and non-arm64 native runs remain unperformed.
+
+With explicit authenticated-network approval, `make gate-wp13-live-claude`
+pins both the exact Developer ID Proofmark candidate and one reviewed Claude
+Code binary. It uses a disposable synthetic project/value, observes production
+allow/ask/deny through live Claude, verifies signed evidence and the loopback
+dashboard, scans raw and four Base64 forms, and removes only its owned
+Keychain/state/process/transcript resources. The 2026-08-13 maker run passed on
+Claude Code `2.1.231`; manifest SHA-256 is
+`d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
+It is not an independent verifier verdict and must be reapproved after candidate
+or Claude-version drift.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,
