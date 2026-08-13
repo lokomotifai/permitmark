@@ -59,7 +59,16 @@ entry has inspected evidence.
 
    Digest: `29c2f5ee30cd6005207c596fa44c0773c2e7006aa6b3a5f78eb3551e9230da80`.
 
-   Private bootstrap completed 2026-08-13T20:41:55Z. GitHub reported
+   Private bootstrap completed 2026-08-13T20:41:55Z. On
+   2026-08-13T21:58:45Z, after the local PermitMark rename passed its source,
+   policy, evidence, broker, redaction, Keychain, and CLI gates, GitHub reported
+   the same empty private repository successfully renamed to
+   `lokomotifai/permitmark`. It remains size zero, zero branches, and
+   viewer permission `ADMIN`; the local checkout still has zero remotes and no
+   push occurred. The rename observation fact-line digest is
+   `961cfe6ddb79939eff7f36209d632e060a3a0766b42fe67121f7aa35f1a27532`.
+
+   The original bootstrap observation reported
    `lokomotifai/proofmark` as private, empty, size zero, zero branches, and
    viewer permission `ADMIN`. The local checkout still had zero remotes and no
    push occurred. A read-only ruleset lookup returned HTTP 403 with GitHub's

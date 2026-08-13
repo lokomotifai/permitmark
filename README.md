@@ -252,8 +252,9 @@ manifest. Real-work dogfood is permanently waived and unperformed.
 ## Repository and release status
 
 The canonical namespace is intended to be `github.com/lokomotifai/permitmark`.
-The organization currently has an empty private `lokomotifai/proofmark`
-bootstrap; its rename is pending. This local repository has no remote. No
+The organization has an empty private `lokomotifai/permitmark` bootstrap,
+renamed from `lokomotifai/proofmark` on 2026-08-13T21:58:45Z. This local
+repository has no remote. No
 push, CI dispatch, package upload, notarization, disclosure-address publication,
 or third-party data transfer is authorized by this source tree. One exact local
 Developer ID Application identity was separately approved and used for the

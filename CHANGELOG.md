@@ -13,6 +13,9 @@ Changelog categories and Semantic Versioning compatibility rules.
   redaction markers, packages, and draft distribution metadata now use the new
   name. The pre-rename signed binary and WP-10–WP-13 verdicts remain historical
   evidence and do not qualify a PermitMark binary.
+- Renamed the existing empty private GitHub bootstrap from
+  `lokomotifai/proofmark` to `lokomotifai/permitmark`; it remains branchless,
+  remote-free locally, and unpushed.
 
 ### Added
 
