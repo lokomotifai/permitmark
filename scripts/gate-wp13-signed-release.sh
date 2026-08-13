@@ -225,7 +225,15 @@ export PROOFMARK_EXPECT_SIGNED_ARM64=1
 export PROOFMARK_SIGNED_CANDIDATE="$WP13_RELEASE_CANDIDATE"
 run scripts/verify-artifact.sh "$release_relative"
 unset PROOFMARK_EXPECT_SIGNED_ARM64 PROOFMARK_SIGNED_CANDIDATE
-run scripts/verify-no-secret-artifacts.sh "$run_root_relative" artifacts/gates/WP-10 artifacts/gates/WP-12
+proofmark_scan_roots=$run_root_relative
+for proofmark_optional_root in artifacts/gates/WP-10 artifacts/gates/WP-12; do
+	if test -d "$proofmark_optional_root"; then
+		proofmark_scan_roots="$proofmark_scan_roots $proofmark_optional_root"
+	fi
+done
+# Paths are constrained repository-relative artifact roots and contain no spaces.
+# shellcheck disable=SC2086
+run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
 
 checksums_digest=$(shasum -a 256 "$release_root/checksums.txt" | awk '{print $1}')
 provenance_digest=$(shasum -a 256 "$release_root/provenance.intoto.jsonl" | awk '{print $1}')

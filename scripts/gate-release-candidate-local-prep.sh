@@ -81,7 +81,13 @@ run go test ./internal/policy -run '^$' -fuzz=FuzzGlobMatch -fuzztime="$fuzz_tim
 run go test ./internal/evidence -run '^$' -fuzz=FuzzVerifyEnvelope -fuzztime="$fuzz_time"
 run go test ./internal/redact -run '^$' -fuzz=FuzzStreamingRedactor -fuzztime="$fuzz_time"
 run make verify-no-egress
-run scripts/verify-no-secret-artifacts.sh "$run_root" dist artifacts/gates/WP-10 artifacts/cache
+proofmark_scan_roots="$run_root dist artifacts/gates/WP-10"
+if test -d artifacts/cache; then
+	proofmark_scan_roots="$proofmark_scan_roots artifacts/cache"
+fi
+# Paths are constrained repository-relative artifact roots and contain no spaces.
+# shellcheck disable=SC2086
+run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
 
 invariant_summary="$run_root/invariants.txt"
 grep '^INVARIANT PASS INV-' "$log" >"$invariant_summary"

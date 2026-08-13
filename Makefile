@@ -246,7 +246,9 @@ gate-wp12-dogfood:
 	scripts/gate-wp12-dogfood.sh
 
 verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-redaction-50mib build-snapshot gate-platform-native verify-no-egress
-	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS='dist artifacts/gates/WP-10 artifacts/cache'
+	@proofmark_scan_roots='dist artifacts/gates/WP-10'; \
+	if test -d artifacts/cache; then proofmark_scan_roots="$$proofmark_scan_roots artifacts/cache"; fi; \
+	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS="$$proofmark_scan_roots"
 
 gate-release-candidate-local-prep:
 	scripts/gate-release-candidate-local-prep.sh

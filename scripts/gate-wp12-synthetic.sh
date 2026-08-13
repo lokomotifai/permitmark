@@ -149,7 +149,13 @@ if pgrep -f 'proofmark __broker serve' >"$run_root/broker-process.txt"; then
 fi
 chmod 0600 "$run_root/broker-process.txt"
 
-run scripts/verify-no-secret-artifacts.sh "$run_root_relative" artifacts/gates/WP-10 artifacts/gates/WP-12
+proofmark_scan_roots="$run_root_relative artifacts/gates/WP-12"
+if test -d artifacts/gates/WP-10; then
+	proofmark_scan_roots="$proofmark_scan_roots artifacts/gates/WP-10"
+fi
+# Paths are constrained repository-relative artifact roots and contain no spaces.
+# shellcheck disable=SC2086
+run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
 signature_observation_digest=$(shasum -a 256 "$verification/signed-candidate-observation.txt" | awk '{print $1}')
 install_observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')

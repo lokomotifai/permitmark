@@ -135,7 +135,15 @@ if pgrep -f 'proofmark __broker serve' >"$run_root/broker-process.txt"; then
 	exit 2
 fi
 chmod 0600 "$run_root/broker-process.txt"
-run scripts/verify-no-secret-artifacts.sh "$run_root_relative" artifacts/gates/WP-10 artifacts/gates/WP-12 artifacts/gates/WP-13/signed-release artifacts/gates/WP-13/maker
+proofmark_scan_roots="$run_root_relative artifacts/gates/WP-13/signed-release artifacts/gates/WP-13/maker"
+for proofmark_optional_root in artifacts/gates/WP-10 artifacts/gates/WP-12; do
+	if test -d "$proofmark_optional_root"; then
+		proofmark_scan_roots="$proofmark_scan_roots $proofmark_optional_root"
+	fi
+done
+# Paths are constrained repository-relative artifact roots and contain no spaces.
+# shellcheck disable=SC2086
+run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
 
 signed_release_manifest_digest=$(shasum -a 256 "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" | awk '{print $1}')
 maker_manifest_digest=$(shasum -a 256 "$WP13_INSTALL_MAKER_MANIFEST" | awk '{print $1}')
