@@ -180,6 +180,63 @@ Gatemark screening fact-line digest:
 
 Digest: `5e85b951c0c9c59706097f39307f41b1420fc4816ac19c9d7d62f92d053b5b25`.
 
+## Proposed alternate: Wardmark
+
+The product owner proposed `Wardmark` on 2026-08-14 (Europe/Istanbul). A
+fail-closed preliminary screen found a close registered word mark that contains
+the complete candidate and expressly covers software. The candidate must not be
+used for the repository, binary, protocol identifiers, signing, or public
+launch without a contrary written recommendation from qualified trademark
+counsel. No source, GitHub repository, certificate, or release artifact was
+renamed.
+
+- [EUIPO-coordinated TMview](https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=WARDMARK)
+  returned five containing records. Four were expired or no longer in force.
+- [French INPI record FR5172334](https://data.inpi.fr/marques/FR5172334) is the
+  registered word mark `WardMarket`, filed 2025-08-13, registered 2025-11-28,
+  and scheduled to expire 2035-08-13. It covers Classes 9 and 21. Class 9
+  expressly includes recorded software, data-processing equipment, computers,
+  tablets, smartphones, downloadable game software, and computer peripherals.
+- Proposed `Wardmark` is the complete first eight characters of `WardMarket`;
+  the existing mark differs only by the final two letters `et`. That strong
+  visual and verbal containment, combined with overlapping Class 9 software,
+  is a material similarity issue for counsel rather than a safe engineering
+  assumption.
+- [USPTO Trademark Search](https://tmsearch.uspto.gov/search/search-results)
+  returned no live or dead exact word-mark result for `WARDMARK` in the
+  observed session.
+- [WIPO Madrid Monitor](https://www3.wipo.int/madrid/monitor/en/) returned no
+  Madrid-System document for the exact query. These no-result observations do
+  not negate the French right or supply global clearance.
+- A focused public-web search found no exact active `Wardmark` security/software
+  product. It did find surname/domain, design-term, tender-service, and property
+  company uses; none was treated as a close product conflict.
+- The TÜRKPATENT interactive query was attempted, but the current site session
+  did not return a stable search result. No Turkish no-result or availability
+  conclusion is claimed.
+
+This is a risk-screening conclusion, not a legal opinion about registrability,
+infringement, priority, market use, or likelihood of confusion.
+
+Wardmark screening fact-line digest:
+
+    observed_at=2026-08-13T21:15:56Z
+    candidate=WARDMARK
+    screening_status=conflicts-found-candidate-rejected
+    tmview_contains_count=5
+    fr_similar=WardMarket-FR5172334-registered-2025-classes-9,21-expires-2035
+    fr_class9_scope=recorded-software-data-processing-computers-smartphones
+    uspto_wordmark_query=WARDMARK-no-results
+    wipo_madrid_query=WARDMARK-no-documents
+    marketplace_exact_security_software_use=none-found-in-focused-search
+    turkpatent=interactive-query-unavailable-site-modal-redirect
+    legal_clearance=false
+    rename_performed=false
+    github_rename_performed=false
+    external_write=false
+
+Digest: `d1f37bced75bb8745a10211f1995f20a0dbeb4a212b026779fafac9b7f358c2f`.
+
 ## Required decision package
 
 Before public visibility or naming freeze, qualified counsel should receive:
