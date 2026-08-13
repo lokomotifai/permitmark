@@ -27,4 +27,5 @@ be limited to what is reasonably necessary to describe compatibility or origin.
 
 Questions about a future public trademark permission process cannot yet be sent
 to a public address because none has been approved. The naming and publication
-checkpoint is recorded in [PLAN.md](PLAN.md).
+checkpoint is recorded in the
+[launch-readiness ledger](packaging/public-launch-status.json).

@@ -7,10 +7,6 @@ cd "$repository_root"
 failure=0
 
 if rg -n -i \
-	--glob '!PLAN.md' \
-	--glob '!PROOFMARK-PLAN-PROMPT.md' \
-	--glob '!proofmark-acik-kaynak-dokumani.md' \
-	--glob '!proofmark-ticari-katman-dokumani.md' \
 	--glob '!scripts/scan-fixtures.sh' \
 	--glob '!artifacts/**' \
 	--glob '!dist/**' \

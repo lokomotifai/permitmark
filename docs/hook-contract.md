@@ -167,6 +167,6 @@ delivery behavior, timeout/nonzero behavior, transcript scan, normalization
 rules, commands, UTC timestamps, and an independent verdict. Only volatile IDs,
 paths, durations, and timestamps were normalized.
 
-Current upstream documentation links and the original planning findings remain
-in [PLAN.md](../PLAN.md). Rechecking those sources is a network-authorized WP-01
-operation, not part of hermetic WP-00.
+Rechecking current upstream documentation is a separately authorized WP-01
+network operation, not part of hermetic WP-00. The checked-in contract and
+sanitized observations are the distributable source of truth.

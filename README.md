@@ -46,7 +46,9 @@ The intended v1 implementation has these properties:
   listener on `127.0.0.1`.
 
 These remain release criteria. Local milestone evidence does not create a
-published support claim; [PLAN.md](PLAN.md) records the remaining gates.
+published support claim; the checked-in
+[launch-readiness ledger](packaging/public-launch-status.json) records the
+remaining public gates.
 
 ## Threat model
 
@@ -261,7 +263,8 @@ Developer ID Application identity was separately approved and used for the
 private signed-candidate gate; that approval does not extend to release signing
 or any external action.
 
-Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
+Public implementation and authorization state lives in the
+[launch-readiness ledger](packaging/public-launch-status.json).
 The exact historical Proofmark Developer ID candidate passed signed WP-10,
 independent signed-WP11, revised synthetic WP-12, and independent WP-13. The
 rename invalidates those candidate-specific claims for PermitMark. The permanent

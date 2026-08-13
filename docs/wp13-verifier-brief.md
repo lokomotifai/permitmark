@@ -5,8 +5,9 @@
 
 The verifier receives only the exact candidate archive/checksum, this brief,
 the independent signed-WP11 verdict, revised WP-12 synthetic manifest, and the
-commands named in PLAN.md. It must not receive maker reasoning, real managed
-values, project identifiers, or private task content.
+commands named in this brief and the public release runbook. It must not receive
+maker reasoning, real managed values, project identifiers, or private task
+content.
 
 Before execution, create a fresh remote-free detached checkout and private Go
 caches, verify the candidate commit and archive digest, and keep module/checksum

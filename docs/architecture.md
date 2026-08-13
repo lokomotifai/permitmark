@@ -84,8 +84,9 @@ join runtime commands into evidence responses.
 
 ## Evidence encoding
 
-Schema v1 emits canonical JSON fields in the order fixed by PLAN.md, hashes those
-bytes with SHA-256, and signs the raw hash using Ed25519. SQLite appends under
+Schema v1 emits canonical JSON fields in the order implemented by
+`internal/evidence/canonical.go`, hashes those bytes with SHA-256, and signs the
+raw hash using Ed25519. SQLite appends under
 `BEGIN IMMEDIATE` with a gapless sequence and predecessor link. After commit, a
 keychain anchor records chain ID, sequence, and final hash. Verification walks
 from genesis, recomputes encoding/hash/signature/linkage/uniqueness, and compares

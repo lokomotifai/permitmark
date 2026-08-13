@@ -24,5 +24,5 @@ The final agreement must define at least:
   licensed products.
 
 No checkbox, commit trailer, pull request, or signature currently constitutes
-acceptance. Checkpoint B in [PLAN.md](PLAN.md) controls legal approval and public
-activation.
+acceptance. Legal approval and public activation remain blocked in the
+[launch-readiness ledger](packaging/public-launch-status.json).

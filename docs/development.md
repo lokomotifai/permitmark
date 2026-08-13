@@ -2,7 +2,7 @@
 
 ## Toolchain policy
 
-The language floor is Go 1.26.4 per PLAN.md D-060. Verification uses the latest
+The language floor is Go 1.26.4. Verification uses the latest
 installed Go 1.26 patch and rejects automatic toolchain download with
 `GOTOOLCHAIN=local`. WP-00 has no module dependency beyond the standard library.
 WP-02 adds exact `mvdan.cc/sh/v3` 3.13.1 and
@@ -30,9 +30,9 @@ reviewed local database; the gate refuses an HTTP(S) database URL.
 ## Bootstrap boundary
 
 Tool installation or upgrade is not hermetic verification. It may contact a
-package registry or upstream release host and therefore requires Checkpoint N
-authorization in [PLAN.md](../PLAN.md), including exact tool, destination
-domains, credential use, and data classification.
+package registry or upstream release host and therefore requires separate
+operator authorization, including exact tool, destination domains, credential
+use, and data classification.
 
 After that approval, the operator may use the platform's approved package
 manager or an official checksum-verified archive to install:
@@ -42,8 +42,9 @@ manager or an official checksum-verified archive to install:
 
 WP-02's separately approved module bootstrap contacted only `proxy.golang.org`
 and `sum.golang.org`, used no credentials, and sent module names plus ordinary
-Go client metadata but no repository source or fixture content. The exact module
-versions, zip SHA-256 values, and UTC time are recorded in PLAN.md.
+Go client metadata but no repository source or fixture content. Exact module
+versions and checksums are pinned by `go.mod` and `go.sum`; bootstrap evidence is
+retained outside the distributable repository.
 
 This repository intentionally contains no bootstrap script that downloads or
 executes remote content. The operator records command, resolved version,
@@ -65,12 +66,13 @@ were made:
     git version 2.50.1 (Apple Git-155)
 
 The absence of Go and golangci-lint was an observed gate blocker, not implicit
-permission to download them. After explicit Checkpoint N approval, Homebrew
+permission to download them. After explicit operator approval, Homebrew
 installed Go 1.26.5 and golangci-lint 2.12.2 from public bottles with analytics
-and automatic update disabled. The command, bottle checksums, network data class,
-and UTC observation are recorded in PLAN.md. `scripts/gate-wp00.sh` captures the
-active `go version`, selected `go env` values, Git, Make, linter version, and
-binary build metadata in its local manifest.
+and automatic update disabled. The command, bottle checksums, network data
+class, and UTC observation are retained in the private operator record.
+`scripts/gate-wp00.sh` captures the active `go version`, selected `go env`
+values, Git, Make, linter version, and binary build metadata in its local
+manifest.
 
 ## Commands
 
@@ -207,8 +209,8 @@ WP-03 adds `github.com/lexfrei/keychain` 1.1.1 and its declared graph:
 `github.com/ebitengine/purego` 0.10.1, `github.com/godbus/dbus/v5` 5.2.2,
 and the combined module-graph-selected `golang.org/x/sys` 0.47.0. Their reviewed terms
 are recorded under `LICENSES/` and attributed in `NOTICE`. Keychain 1.1.1
-declares Go 1.26.4; no published stable tag in the authorized audit preserves
-the former Go 1.25 floor, so PLAN.md D-060 supersedes it.
+declares Go 1.26.4; no reviewed published stable tag preserves the former Go
+1.25 floor, so the repository language floor is Go 1.26.4.
 
 WP-04 adds the reviewed BSD 3-Clause texts for `modernc.org/sqlite` and
 `modernc.org/libc`, plus the exact transitive module/license inventory in

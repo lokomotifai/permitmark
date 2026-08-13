@@ -97,7 +97,7 @@ preparation_manifest_digest=$(shasum -a 256 "$preparation_manifest" | awk '{prin
 	printf -- '- Penetration test, notarization, publication, registries, trademark, disclosure operation, CLA approval, and Windows signing: unperformed.\n'
 	printf -- '- macOS arm64 is the only native-observed preview; the other four targets remain cross-built only.\n\n'
 	printf '## First maintenance commands\n\n```sh\nmake verify-change\nmake verify-nightly\nmake test-hook-contract-offline\n```\n\n'
-	printf 'Cold resume: read `PLAN.md` from the beginning, keep official gates fail-closed, and replace this rehearsal only with exact stable-signed and independently observed evidence.\n'
+	printf 'Cold resume: read `docs/public-release.md` and `packaging/public-launch-status.json`, keep official gates fail-closed, and replace this rehearsal only with exact stable-signed and independently observed evidence.\n'
 } >"$handoff"
 chmod 0600 "$handoff"
 

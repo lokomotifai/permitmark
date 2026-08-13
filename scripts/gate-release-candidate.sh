@@ -193,9 +193,9 @@ trap 'rm -f "$temporary"' EXIT HUP INT TERM
 	printf -- '- Repository publication and public release: unperformed unless a later evidence-backed entry says otherwise.\n'
 	printf -- '- Homebrew and winget submission: unperformed unless a later evidence-backed entry says otherwise.\n'
 	printf -- '- Penetration test: unperformed unless an authorized independent report and retest digest are attached. Public launch remains blocked while it is unperformed.\n'
-	printf -- '- Trademark, disclosure address, CLA legal approval, notarization, and Windows signing: retain their explicit PLAN.md checkpoint states; no success is inferred.\n\n'
+	printf -- '- Trademark, disclosure address, CLA legal approval, notarization, and Windows signing: retain their explicit launch-readiness ledger states; no success is inferred.\n\n'
 	printf '## First maintenance commands\n\n```sh\nmake verify-change\nmake verify-nightly\nmake test-hook-contract-offline\n```\n\n'
-	printf 'Cold resume: read `PLAN.md` from the beginning, re-run the last recorded passing gate with network disabled, and do not cross an external authorization checkpoint without fresh explicit approval.\n'
+	printf 'Cold resume: read `docs/public-release.md` and `packaging/public-launch-status.json`, re-run the last recorded passing gate with network disabled, and do not cross an external authorization checkpoint without fresh explicit approval.\n'
 } >"$temporary"
 mv "$temporary" "$handoff"
 trap - EXIT HUP INT TERM

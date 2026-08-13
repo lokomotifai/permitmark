@@ -14,7 +14,8 @@ already established private channel with an authorized maintainer. This file
 does not invent or imply a public contact route.
 
 Publication remains blocked until a disclosure address or private reporting
-mechanism is explicitly approved, tested end to end, and recorded in PLAN.md.
+mechanism is explicitly approved, tested end to end, and recorded in the
+[launch-readiness ledger](packaging/public-launch-status.json).
 After that checkpoint, this section must name the observed route and supported
 versions before public contributions or releases are enabled.
 

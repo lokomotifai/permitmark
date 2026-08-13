@@ -89,7 +89,8 @@ clipboard, remote service, unredacted stream, or original placeholder command.
 ## Residual risk and proof status
 
 The exact pre-rename Proofmark Developer ID macOS arm64 technical candidate
-passed WP-13 and its independent verification recorded in [PLAN.md](../PLAN.md).
+passed WP-13 and its historical verification is recorded in the
+[launch-readiness ledger](../packaging/public-launch-status.json).
 The rename changes the binary and identity domains, so PermitMark has not yet
 passed signed-candidate or independent release conformance. It is not a public
 or notarized release. The selected target remains macOS arm64 private technical

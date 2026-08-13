@@ -10,6 +10,13 @@
 .idea/
 .vscode/
 
+# Owner-only planning corpus. These files may exist locally but must never be
+# staged, committed, packaged, or pushed.
+/PLAN.md
+/proofmark-acik-kaynak-dokumani.md
+/PROOFMARK-PLAN-PROMPT.md
+/proofmark-ticari-katman-dokumani.md
+
 # PermitMark user state never belongs in a project.
 .permitmark/*.db
 .permitmark/*.db-wal
