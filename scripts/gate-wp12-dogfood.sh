@@ -20,7 +20,7 @@ signature="$temporary/codesign.txt"
 : >"$signature"
 chmod 0600 "$signature"
 codesign --verify --strict --verbose=2 "$DOGFOOD_CANDIDATE_BINARY" 2>"$signature"
-codesign --display --verbose=4 --extract-certificates "$temporary/signing-certificate-" "$DOGFOOD_CANDIDATE_BINARY" 2>>"$signature"
+codesign --display --verbose=4 --extract-certificates="$temporary/signing-certificate-" "$DOGFOOD_CANDIDATE_BINARY" 2>>"$signature"
 grep -Eq '^Authority=(Apple Development:|Developer ID Application:|Apple Distribution:|Mac Developer Application:)' "$signature"
 team_id=$(sed -n 's/^TeamIdentifier=//p' "$signature")
 test "$(printf '%s\n' "$team_id" | wc -l | tr -d ' ')" -eq 1
