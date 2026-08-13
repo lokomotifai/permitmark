@@ -21,7 +21,7 @@ artifact_parent=artifacts/gates/WP-13/independent-install-rehearsal
 mkdir -p "$artifact_parent"
 chmod 0700 artifacts/gates/WP-13 "$artifact_parent"
 run_root=$(mktemp -d "$artifact_parent/run.XXXXXXXX")
-install_artifacts="$run_root/install"
+install_artifacts="$repository_root/$run_root/install"
 mkdir -p "$install_artifacts"
 chmod 0700 "$run_root" "$install_artifacts"
 log="$run_root/gate.log"
