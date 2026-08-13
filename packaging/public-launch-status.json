@@ -29,10 +29,13 @@
     },
     {
       "id": "repository_namespace",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "29c2f5ee30cd6005207c596fa44c0773c2e7006aa6b3a5f78eb3551e9230da80",
+        "observed_at": "2026-08-13T20:06:47Z"
+      },
       "requires_user": true,
-      "next_action": "Inspect ownership and repository-name availability for lokomotifai/proofmark before creation."
+      "next_action": "Recheck only if organization membership, intended namespace, or repository availability changes before creation."
     },
     {
       "id": "public_repository",

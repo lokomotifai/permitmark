@@ -19,10 +19,26 @@ entry has inspected evidence.
 2. Choose the first public support scope. The current evidence supports one
    exact Developer ID macOS arm64 candidate; it does not support notarization,
    update continuity, Darwin amd64, Linux, or Windows native behavior.
-3. Confirm ownership and name availability for `lokomotifai/proofmark`. The
-   product owner selected this namespace and authorized creating it as a private
-   repository when this ordered step is reached; no repository, remote, or push
-   exists from that approval alone.
+3. Observed 2026-08-13T20:06:47Z: the active GitHub account was `fatihguner`,
+   its `lokomotifai` membership was active with organization role `admin`, and a
+   read-only repository lookup returned HTTP 404 for `lokomotifai/proofmark`.
+   The product owner selected this namespace and authorized creating it as a
+   private repository when the preceding support-scope decision is recorded;
+   no repository, remote, or push exists from that approval alone.
+
+   The namespace evidence digest is SHA-256 over these exact newline-terminated
+   fact lines, in order:
+
+       observed_at=2026-08-13T20:06:47Z
+       active_account=fatihguner
+       organization=lokomotifai
+       membership_state=active
+       membership_role=admin
+       repository=lokomotifai/proofmark
+       repository_lookup=http-404-not-found
+       write_performed=false
+
+   Digest: `29c2f5ee30cd6005207c596fa44c0773c2e7006aa6b3a5f78eb3551e9230da80`.
 4. Complete an appropriate trademark review and freeze the public name.
 
 Do not create a repository, remote, release, registry entry, or public name
