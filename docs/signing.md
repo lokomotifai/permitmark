@@ -23,3 +23,11 @@ Team ID and leaf digest, and runs the exact binary through the synthetic native
 Keychain/IPC/hook/verify/dashboard/cleanup harness. The ordinary five-target
 snapshot remains an unsigned/ad-hoc local preview; final signed archives and
 notarization remain separate release operations.
+
+The first exact clean-commit observation passed at commit
+`988e07d2a2ab25831becaaa86721942a65d706de`. The signed binary SHA-256 is
+`febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`
+and the private gate manifest SHA-256 is
+`6e311bb12ab8295039059841a94f34b263eea22f3f7d83e038091d82e4a19995`.
+The observation is maker evidence for signed WP-10 only. It is not the required
+signed-candidate independent WP-11 verdict and starts zero WP-12 hours.

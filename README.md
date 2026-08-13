@@ -81,9 +81,11 @@ short public help.
 
 This walkthrough builds the current source tree and uses only a generated
 synthetic value. On macOS, run the same built binary throughout the walkthrough:
-unsigned rebuilds may have a different Keychain identity. Linux needs an
-available, unlocked Secret Service collection. Windows remains preview-only and
-Claude governance is limited to Git Bash.
+source rebuilds are ad-hoc and may have a different Keychain identity. The exact
+local Developer ID candidate flow is documented in
+[docs/signing.md](docs/signing.md). Linux needs an available, unlocked Secret
+Service collection. Windows remains preview-only and Claude governance is
+limited to Git Bash.
 
 From the repository root:
 
@@ -168,7 +170,7 @@ unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | cgo-free build and archive | Keychain/IPC/hook/dashboard observed only with ad-hoc identity | Preview; stable update signature unobserved |
+| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard and exact hardened-runtime candidate observed; signed independent WP-11 and update continuity pending | Preview |
 | macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Preview |
 | Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
 | Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
@@ -216,6 +218,8 @@ With the required tools already installed:
     make test-hook-contract-offline NETWORK=disabled
     make gate-wp02
     make verify-nightly
+    # Exact approved values and prerequisites: docs/signing.md
+    make gate-wp10-signed-candidate
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
@@ -234,12 +238,15 @@ candidate has qualifying independent WP-11/WP-12 evidence.
 
 The canonical namespace is intended to be `github.com/lokomotifai/proofmark`,
 but ownership has not been confirmed. This local repository has no remote. No
-push, CI dispatch, package upload, signing action, disclosure-address
-publication, or third-party data transfer is authorized by this source tree.
+push, CI dispatch, package upload, notarization, disclosure-address publication,
+or third-party data transfer is authorized by this source tree. One exact local
+Developer ID Application identity was separately approved and used for the
+private signed-candidate gate; that approval does not extend to release signing
+or any external action.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
-Apple Developer enrollment has been submitted but no valid local signing
-identity is currently observed, so the real dogfood clock has not started.
+The exact local Developer ID candidate passed signed WP-10 verification. Signed
+independent WP-11 remains pending, so the real dogfood clock has not started.
 The synthetic WP-12 rehearsal has passed with zero qualifying hours; it is not
 real-work dogfood evidence.
 Operational state and recovery rules live in

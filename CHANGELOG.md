@@ -29,6 +29,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - An exact-binary clean-user installation rehearsal covering production-hook
   allow/ask/deny, verification, loopback dashboard startup, artifact scans, and
   narrowly owned native Keychain/state/process cleanup.
+- An exact-identity local Developer ID candidate gate that verifies the embedded
+  leaf digest, Team ID, Apple chain, hardened runtime, clean VCS metadata, and the
+  exact signed binary's native Keychain/IPC/hook/evidence/dashboard lifecycle.
 
 ### Security
 
@@ -39,7 +42,8 @@ Changelog categories and Semantic Versioning compatibility rules.
 - The authorized local official Go vulnerability database was reviewed by the
   pinned govulncheck gate with no known reachable vulnerability. A future
   database refresh, package installation, Windows/Linux/Darwin-amd64 native
-  behavior, and stable macOS signing remain explicitly unobserved or pending;
-  preview artifacts do not imply platform support.
+  behavior, signed independent WP-11, notarization, and update continuity remain
+  explicitly unobserved or pending; one local signed candidate does not imply
+  platform support.
 
 No release has been published.

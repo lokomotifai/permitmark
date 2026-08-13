@@ -2,7 +2,7 @@
 
 ## Pre-approval rehearsal
 
-While Apple enrollment is pending, `make gate-wp12-rehearsal` exercises the
+Before stable signing approval, `make gate-wp12-rehearsal` exercised the
 offline hook contract, synthetic allow/ask/deny decisions, broker restart
 recovery, simulated Keychain lock/retry behavior, and the native macOS
 Keychain/IPC/verify/cleanup path. It builds one unpublished ad-hoc candidate,
@@ -14,7 +14,9 @@ candidate with an Apple Team ID. It never uses a real project, real managed
 value, or live Claude session. Its manifest always records
 `qualifying_hours=0` and is not WP-12 dogfood evidence. Once the stable signing
 identity is approved, repeat signed WP-10 and independent WP-11 and follow the
-private protocol below from a new UTC start time.
+private protocol below from a new UTC start time. The exact local signed WP-10
+gate has now passed; signed independent WP-11 is still pending, so no qualifying
+clock has started.
 
 ## Qualifying private protocol
 
