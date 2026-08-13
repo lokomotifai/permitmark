@@ -251,8 +251,9 @@ Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
 The exact local Developer ID candidate passed signed WP-10 and independent
 signed-WP11 verification. The product owner permanently waived the original
 336-hour real-work criterion and accepted the absence of long-duration
-real-project/update/sleep/reboot evidence. Revised WP-12 uses twenty exact-signed
-synthetic cycles and must remain labeled synthetic; real-work hours are zero.
+real-project/update/sleep/reboot evidence. Revised WP-12 passed twenty exact-
+signed synthetic cycles and sixty anchored decisions and must remain labeled
+synthetic; real-work hours are zero.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md).

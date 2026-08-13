@@ -114,8 +114,9 @@ publication.
 binds the exact signed candidate and independent signed-WP11 verdict, then runs
 twenty native synthetic allow/ask/deny cycles for sixty anchored decisions.
 Real-work dogfood was permanently waived by the product owner, remains
-unperformed, and contributes zero hours. See `docs/dogfood.md` for exact inputs,
-counts, and residual-risk language.
+unperformed, and contributes zero hours. The official run passed on
+2026-08-13T15:54:43Z; see `docs/dogfood.md` for exact inputs, counts, artifact
+digest, and residual-risk language.
 
 `make gate-wp12-rehearsal` is the older ad-hoc exercise. It refuses stable Team
 IDs and now reports a legacy-rehearsal verdict; it cannot satisfy revised WP-12.
@@ -132,7 +133,9 @@ synthetic allow/ask/deny, verification, an IPv4-loopback dashboard, raw/four-
 Base64 scans, and narrowly owned Keychain/state/process cleanup. The ask ticket
 is executed by the harness, not approved through live Claude UI, and the maker
 runs the test itself; therefore the output is neither a native-user-approval nor
-an independent-verifier verdict and records zero qualifying hours.
+an independent-verifier verdict and records zero qualifying hours. These legacy
+rehearsals are not inputs to the official release-candidate gate, which consumes
+the revised WP-12 synthetic manifest.
 
 `make gate-release-candidate-local-prep` is the unpublished WP-13 preparation
 gate. It requires the already authorized local vulnerability database and a

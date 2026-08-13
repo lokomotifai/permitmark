@@ -72,6 +72,15 @@ The manifest verdict is deliberately explicit:
 WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED
 ```
 
+The official run passed on 2026-08-13T15:54:43Z at gate-source commit
+`e22eea42cee3ed32a71a3d84baaf03f6e5f2fe6b`. Its mode-0600 manifest SHA-256 is
+`868f3aa796be370e2ee879d8e63366ccf0f147bf0cf91e3462cb88a39ea59731`;
+the observed chain head is
+`66f1a12f2c5cce1639f9d87f0e1e7f407eddad6053ad0c0f4c4819207b22820d`.
+The run recorded 20 allow, 20 ask, 20 deny, sequence 60, anchor match, unchanged
+candidate bytes, zero artifact matches, and complete Keychain/state/broker
+cleanup.
+
 ## Legacy exercises
 
 `make gate-wp12-rehearsal` remains a historical ad-hoc test and now reports
