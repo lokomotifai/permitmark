@@ -23,6 +23,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - A synthetic, network-disabled pre-approval WP-12 rehearsal gate that records
   zero qualifying dogfood hours and cannot be mistaken for a signed dogfood
   verdict.
+- A composed WP-13 handoff rehearsal that binds the synthetic WP-12 and full
+  local preparation manifests to one preview binary while keeping every
+  official release and external-action gate fail-closed.
 
 ### Security
 
