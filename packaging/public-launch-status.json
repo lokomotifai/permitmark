@@ -25,6 +25,19 @@
       "observed_at": "2026-08-13T20:41:55Z"
     }
   },
+  "preliminary_trademark_screening": {
+    "status": "conflicts-found-not-clearance",
+    "legal_clearance": false,
+    "public_name_frozen": false,
+    "uspto_live_exact_serial": "99477001",
+    "ukipo_registered_exact": "UK00003603405",
+    "ukipo_registered_similar": "UK00003974740",
+    "report": "docs/trademark-screening.md",
+    "evidence": {
+      "digest": "274432d08556edce434a7cee484c073c62aa115b8c87299d8b1fa3f1e519e8b8",
+      "observed_at": "2026-08-13T20:50:44Z"
+    }
+  },
   "checkpoints": [
     {
       "id": "exact_candidate_live_claude_walkthrough",
@@ -68,7 +81,7 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Approve the final public name after appropriate trademark review."
+      "next_action": "Obtain qualified counsel review of USPTO 99477001, UKIPO UK00003603405/UK00003974740, related market uses, territories, classes, and retain-or-rename options before freezing a public name."
     },
     {
       "id": "disclosure_route",

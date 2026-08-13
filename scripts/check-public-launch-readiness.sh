@@ -29,6 +29,15 @@ jq -e '
   .private_repository_bootstrap.local_head_at_observation == "97b149e2e68179e7e275ce87c78fca63f8da2494" and
   .private_repository_bootstrap.evidence.digest == "215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782" and
   .private_repository_bootstrap.evidence.observed_at == "2026-08-13T20:41:55Z" and
+  .preliminary_trademark_screening.status == "conflicts-found-not-clearance" and
+  .preliminary_trademark_screening.legal_clearance == false and
+  .preliminary_trademark_screening.public_name_frozen == false and
+  .preliminary_trademark_screening.uspto_live_exact_serial == "99477001" and
+  .preliminary_trademark_screening.ukipo_registered_exact == "UK00003603405" and
+  .preliminary_trademark_screening.ukipo_registered_similar == "UK00003974740" and
+  .preliminary_trademark_screening.report == "docs/trademark-screening.md" and
+  .preliminary_trademark_screening.evidence.digest == "274432d08556edce434a7cee484c073c62aa115b8c87299d8b1fa3f1e519e8b8" and
+  .preliminary_trademark_screening.evidence.observed_at == "2026-08-13T20:50:44Z" and
   (.checkpoints | type == "array" and length == 13) and
   ([.checkpoints[].id] | unique | length == 13) and
   ([.checkpoints[].id] | sort) == ([

@@ -22,6 +22,9 @@ The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the
 candidate is not notarized. macOS amd64, Linux amd64/arm64, and Windows amd64
 remain unsupported cross-built previews and are outside that selected scope.
+`Proofmark` also remains a working name: preliminary screening found live and
+registered software/security-adjacent marks, so qualified trademark review and
+a retain-or-rename decision are required before public visibility.
 
 ## Security promise and boundary
 

@@ -82,7 +82,16 @@ entry has inspected evidence.
        local_head=97b149e2e68179e7e275ce87c78fca63f8da2494
 
    Digest: `215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782`.
-4. Complete an appropriate trademark review and freeze the public name.
+4. Preliminary screening completed 2026-08-13T20:50:44Z and found material
+   conflicts; it did **not** clear or freeze the name. Exact USPTO application
+   `99477001` is live in Classes 9/35/42 and covers digital-certificate software
+   plus product/document authentication and brand protection. Registered UK
+   `PROOFMARKED` `UK00003974740` covers authentication/security software and
+   services in Classes 9/42; exact UK `PROOFMARK` `UK00003603405` is registered
+   in Class 41. Multiple active adjacent market uses also exist. Follow
+   `docs/trademark-screening.md` and obtain qualified counsel's written
+   retain/narrow/coexist/license/rename recommendation before any public-name
+   decision.
 
 Do not create a remote, release, registry entry, or public name claim before
 these decisions are recorded. The selected macOS-arm64-only private preview

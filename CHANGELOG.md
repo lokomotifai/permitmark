@@ -58,6 +58,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - An empty private GitHub bootstrap at `lokomotifai/proofmark`, with no local
   remote or push. GitHub's private-repository ruleset entitlement remains an
   explicit blocker before the first protected push.
+- A preliminary, non-legal trademark screening report that records material
+  exact and similar software/security conflicts and keeps the public name
+  unfrozen pending qualified counsel review.
 
 ### Security
 
