@@ -38,6 +38,11 @@ Changelog categories and Semantic Versioning compatibility rules.
   sixty anchored allow/ask/deny decisions. The product owner permanently waived
   and did not perform the original 336-hour real-work criterion; release
   handoffs must retain the accepted long-duration usability/update residual risk.
+- Independent WP-13 technical release-candidate conformance in a fresh,
+  remote-free clone, including reproducible five-target bundles, exact signed
+  macOS arm64 installation, steady-state gates, complete cleanup, and a
+  2.54-GB raw/four-Base64 zero-leak scan. Public release operations remain
+  separately blocked and unperformed.
 
 ### Security
 
@@ -47,9 +52,9 @@ Changelog categories and Semantic Versioning compatibility rules.
   Host/Origin/path inputs, and embeds all assets without remote endpoints.
 - The authorized local official Go vulnerability database was reviewed by the
   pinned govulncheck gate with no known reachable vulnerability. A future
-  database refresh, package installation, Windows/Linux/Darwin-amd64 native
-  behavior, signed independent WP-11, notarization, and update continuity remain
-  explicitly unobserved or pending; one local signed candidate does not imply
-  platform support.
+  database refresh, public package installation, Windows/Linux/Darwin-amd64
+  native behavior, notarization, penetration testing, and update continuity
+  remain explicitly unobserved or pending; one independently verified local
+  signed candidate does not imply platform support.
 
 No release has been published.

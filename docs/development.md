@@ -93,6 +93,9 @@ With tools already available and the network disabled:
     make gate-wp10-local-core
     make verify-nightly
     make gate-wp12-synthetic
+    make gate-wp13-signed-release
+    make gate-release-candidate
+    make gate-wp13-clean-user-install
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
@@ -146,6 +149,16 @@ explicitly not a release candidate. `make gate-release-candidate` additionally
 requires exact stable-signed WP-10/WP-11 evidence, the revised WP-12 synthetic
 manifest, and the signed release manifest. It records the permanent real-
 dogfood waiver and accepted residual risk in the handoff.
+
+The technical WP-13 gate passed independently on 2026-08-13 at gate-source
+commit `eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6`. The verifier used a new
+remote-free no-hardlinks clone, began with historical WP-10 and WP-12 artifact
+roots absent, repeated the full official gate, and independently observed the
+exact signed macOS arm64 clean-user installation. Verdict SHA-256 is
+`68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93`.
+This is a private technical candidate only: notarization, publication,
+registries, penetration testing, disclosure operation, legal approval, Windows
+signing, and non-arm64 native runs remain unperformed.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,

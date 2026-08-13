@@ -37,3 +37,35 @@ SHA-256 is
 The product owner subsequently removed the real-work clock under D-062. Revised
 WP-12 binds this exact candidate to twenty native synthetic cycles; real-work
 dogfood remains permanently waived and unperformed with zero qualifying hours.
+
+## WP-13 technical-candidate replay
+
+The independent WP-13 verdict passed at gate-source commit
+`eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6`. A cold replay requires five
+private absolute input paths; select files only when their SHA-256 values match:
+
+- exact candidate: `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
+- signed WP-10 manifest: `6e311bb12ab8295039059841a94f34b263eea22f3f7d83e038091d82e4a19995`;
+- independent signed-WP11 verdict: `24be790a4f0e089b6b16cc7441ef4f06e8cd65483a91f99d61cda4f298fab21f`;
+- revised WP-12 manifest: `868f3aa796be370e2ee879d8e63366ccf0f147bf0cf91e3462cb88a39ea59731`;
+- signed-release manifest: `0cf66e3bfa679e5ae128418bf1b06741a595dafd6ae12c96c13cf4d1eec36893`.
+
+With the reviewed offline module cache and vulnerability database available,
+the replay command shape is:
+
+```sh
+GOMODCACHE=/absolute/reviewed/module-cache \
+GOVULNDB=file:///absolute/reviewed/vulnerability/database \
+WP12_SYNTHETIC_MANIFEST=/absolute/wp12/manifest.txt \
+WP12_CANDIDATE_BINARY=/absolute/proofmark \
+WP12_WP10_MANIFEST=/absolute/wp10/manifest.txt \
+WP12_WP11_VERDICT=/absolute/wp11/verdict.txt \
+WP13_SIGNED_RELEASE_MANIFEST=/absolute/wp13/signed-release/manifest.txt \
+make gate-release-candidate
+```
+
+The gate is network-disabled and must start from a clean remote-free tree. It
+does not notarize, publish, submit a package, contact a penetration-test vendor,
+or turn the unsigned cross-built targets into supported platforms. The
+independent verdict SHA-256 is
+`68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93`.

@@ -3,9 +3,11 @@
 This document describes the v1 state contract. The native keychain, local
 identity, platform state, evidence database, public CLI, and broker recovery are
 implemented and gated locally. The read-only loopback dashboard is integrated.
-Local snapshot release artifacts are reproducible and publish-disabled; they
-remain preview artifacts until the platform and signing observations listed
-below are complete.
+Local snapshot release artifacts are reproducible and publish-disabled. An
+exact Developer ID macOS arm64 candidate passed independent WP-13 technical
+conformance and clean-user installation; it is not notarized or publicly
+supported. The other four targets remain unsigned cross-built previews until
+their platform and signing observations listed below are complete.
 
 ## Persistent locations
 

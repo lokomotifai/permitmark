@@ -5,15 +5,15 @@ Its v1 design keeps a named value in the operating-system keychain, substitutes
 it only inside a governed child process, redacts matched return data, and writes
 a signed locally verifiable evidence link for each policy decision.
 
-Proofmark is under active local development. There is no public release,
-published repository, package, signed binary, compatibility claim, or supported
-installation yet. The local development CLI implements initialization, hidden
-stdin storage, governed direct execution, verification, and the Claude Code
-hook path. These capabilities have local milestone evidence; they are not a
-supported release or a substitute for the remaining independent and
-cross-platform gates. The product owner permanently waived real-work dogfooding
-and accepted the residual risk; revised WP-12 is exact-signed synthetic
-qualification and must never be described as real-use evidence.
+Proofmark has an independently verified local technical candidate, but there is
+no public release, published repository, package, notarized binary,
+compatibility claim, or supported installation yet. The exact Developer ID
+macOS arm64 candidate passed the local WP-13 release-conformance and clean-user
+installation gates; the other four targets remain unsigned cross-built
+previews. These results are not a supported release. The product owner
+permanently waived real-work dogfooding and accepted the residual risk; revised
+WP-12 is exact-signed synthetic qualification and must never be described as
+real-use evidence.
 
 ## Security promise and boundary
 
@@ -223,6 +223,9 @@ With the required tools already installed:
     # Exact approved values and prerequisites: docs/signing.md
     make gate-wp10-signed-candidate
     make gate-wp12-synthetic
+    make gate-wp13-signed-release
+    make gate-release-candidate
+    make gate-wp13-clean-user-install
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
     make gate-wp13-independent-install-rehearsal
@@ -249,11 +252,12 @@ or any external action.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
 The exact local Developer ID candidate passed signed WP-10 and independent
-signed-WP11 verification. The product owner permanently waived the original
-336-hour real-work criterion and accepted the absence of long-duration
-real-project/update/sleep/reboot evidence. Revised WP-12 passed twenty exact-
-signed synthetic cycles and sixty anchored decisions and must remain labeled
-synthetic; real-work hours are zero.
+signed-WP11 verification, revised WP-12 synthetic qualification, and independent
+WP-13 technical release-candidate verification. The product owner permanently
+waived the original 336-hour real-work criterion and accepted the absence of
+long-duration real-project/update/sleep/reboot evidence. Revised WP-12 passed
+twenty exact-signed synthetic cycles and sixty anchored decisions and must
+remain labeled synthetic; real-work hours are zero.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md).
