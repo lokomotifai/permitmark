@@ -161,6 +161,12 @@ wp12_manifest_digest=$(shasum -a 256 "$WP12_SYNTHETIC_MANIFEST" | awk '{print $1
 wp11_verdict_digest=$(shasum -a 256 "$WP12_WP11_VERDICT" | awk '{print $1}')
 signed_release_manifest_digest=$(shasum -a 256 "$WP13_SIGNED_RELEASE_MANIFEST" | awk '{print $1}')
 
+make verify-change
+make verify-nightly
+make test-hook-contract-offline
+steady_native_root=$(ls -td artifacts/gates/WP-10/native/run.* | head -1)
+steady_native_manifest_digest=$(shasum -a 256 "$steady_native_root/manifest.txt" | awk '{print $1}')
+
 handoff=artifacts/gates/WP-13/handoff.md
 temporary=$(mktemp artifacts/gates/WP-13/.handoff.XXXXXXXX)
 chmod 0600 "$temporary"
@@ -178,6 +184,8 @@ trap 'rm -f "$temporary"' EXIT HUP INT TERM
 	printf -- '- Signed release bundle checksums SHA-256: `%s`\n' "$signed_release_checksums_digest"
 	printf -- '- Signature scope: exact Developer ID macOS arm64 candidate only; the other four targets remain unsigned previews.\n'
 	printf -- '- WP-13 maker preparation manifest SHA-256: `%s`\n\n' "$preparation_manifest_digest"
+	printf -- '- Steady-state checks: `make verify-change`, `make verify-nightly`, and `make test-hook-contract-offline` all observed PASS.\n'
+	printf -- '- Steady-state native manifest SHA-256: `%s`\n\n' "$steady_native_manifest_digest"
 	printf '## Platform observations\n\n'
 	printf -- '- macOS arm64: native observed on the exact candidate.\n'
 	printf -- '- macOS amd64, Linux amd64/arm64, Windows amd64: retain the labels recorded by the current verified platform manifests; no unrecorded native claim is implied.\n\n'
@@ -226,7 +234,8 @@ repeated_wp12_manifest_digest=$(shasum -a 256 "$repeated_wp12_root/manifest.txt"
 	printf 'wp12_synthetic=PASS;cycles=20;decisions=60\n'
 	printf 'local_preparation=PASS;commands=25;race;invariants=11;fuzz_targets=6;zero_egress;secret_scan\n'
 	printf 'clean_user_install=UNPERFORMED;separate_maker_and_independent_steps_required\n'
-	printf 'steady_state=UNPERFORMED;verify_change_nightly_hook_drift_required_after_maker\n'
+	printf 'steady_state=PASS;verify_change;verify_nightly;hook_contract_offline\n'
+	printf 'steady_state_native_manifest_sha256=%s\n' "$steady_native_manifest_digest"
 	printf 'independent_verification=UNPERFORMED;required_for_WP13_exit\n'
 	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
 	printf 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation\n'
