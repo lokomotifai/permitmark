@@ -68,6 +68,63 @@ This list is deliberately not exhaustive and makes no ownership or legal-right
 judgment. It establishes only that market use is crowded enough that a casual
 availability assumption would be unsafe.
 
+## Proposed alternate: Sealmark
+
+The product owner proposed `Sealmark` on 2026-08-14 (Europe/Istanbul). A
+fail-closed preliminary screen found conflicts close enough that the candidate
+must not be used for the repository, binary, protocol identifiers, signing, or
+public launch without a contrary written recommendation from qualified
+trademark counsel. No source, GitHub repository, certificate, or release
+artifact was renamed.
+
+- [EUIPO-coordinated TMview](https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=SEALMARK)
+  returned 12 containing records. Exact EU application `019381093`, filed
+  2026-06-15 by OMICSPATHWAY SOCIEDAD LIMITADA, is pending in Classes 9 and 42.
+- [USPTO TSDR serial 99903644](https://tsdr.uspto.gov/#caseNumber=99903644&caseSearchType=US_APPLICATION&caseType=DEFAULT&searchType=statusSearch)
+  confirms the same owner's exact `SEALMARK` application, filed 2026-06-24, is
+  `LIVE/APPLICATION/Awaiting Examination` in active Classes 9 and 42. Its
+  present wording concerns medical-device software and SaaS; that scope is less
+  close than Proofmark's product, but it is a recent exact software mark.
+- [WIPO Madrid Monitor](https://www3.wipo.int/madrid/monitor/en/) returned no
+  Madrid-System document for the exact query. This does not negate EU, US,
+  national, or unregistered market rights.
+- [Sealmark condition-proof reports](https://getsealmark.com/) is an active app
+  that describes timestamped evidence, SHA-256 fingerprints, tamper proofing,
+  and independent verification. Those trust/evidence claims directly overlap
+  the proposed product positioning.
+- [Sealmark for Obsidian](https://www.obsidianstats.com/plugins/sealmark) is an
+  active software use for private proof of existence: it hashes content
+  locally, anchors it through OpenTimestamps, and supports offline independent
+  verification. This is also directly adjacent to signed evidence.
+- The TÜRKPATENT interactive query was attempted, but the current site session
+  redirected to its fraud-warning article instead of returning a stable result.
+  No Turkish no-result or availability conclusion is claimed.
+
+The exact EU/US software applications and the two directly adjacent market
+uses make `Sealmark` at least as unsuitable for a casual rename as `Proofmark`.
+This is a risk-screening conclusion, not a legal opinion about registrability,
+infringement, priority, or likelihood of confusion.
+
+Sealmark screening fact-line digest:
+
+    observed_at=2026-08-13T21:04:06Z
+    candidate=SEALMARK
+    screening_status=conflicts-found-candidate-rejected
+    tmview_contains_count=12
+    eu_application=019381093-filed-2026-06-15-classes-9,42-pending
+    us_application=99903644-filed-2026-06-24-live-awaiting-examination-classes-9,42
+    us_scope=medical-device-software-and-saas
+    wipo_madrid_query=SEALMARK-no-documents
+    marketplace_use_1=getsealmark.com-tamper-proof-SHA256-independently-verifiable-evidence
+    marketplace_use_2=obsidian-sealmark-private-proof-of-existence-local-hash-opentimestamps-offline-verify
+    turkpatent=interactive-query-unavailable-site-redirect
+    legal_clearance=false
+    rename_performed=false
+    github_rename_performed=false
+    external_write=false
+
+Digest: `10f9a39ce7cd7995dec968831973b1bcdfe31431aac8aeb9ce3899b8a5a6523d`.
+
 ## Required decision package
 
 Before public visibility or naming freeze, qualified counsel should receive:
