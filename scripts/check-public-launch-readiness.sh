@@ -17,6 +17,18 @@ jq -e '
   .technical_candidate.candidate_sha256 == "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60" and
   .technical_candidate.independent_verdict_sha256 == "68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93" and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
+  .private_repository_bootstrap.status == "observed" and
+  .private_repository_bootstrap.repository == "lokomotifai/proofmark" and
+  .private_repository_bootstrap.url == "https://github.com/lokomotifai/proofmark" and
+  .private_repository_bootstrap.visibility == "private" and
+  .private_repository_bootstrap.empty == true and
+  .private_repository_bootstrap.branch_count == 0 and
+  .private_repository_bootstrap.local_remote_configured == false and
+  .private_repository_bootstrap.push_performed == false and
+  .private_repository_bootstrap.ruleset_status == "unavailable-http-403-upgrade-pro-or-public-required" and
+  .private_repository_bootstrap.local_head_at_observation == "97b149e2e68179e7e275ce87c78fca63f8da2494" and
+  .private_repository_bootstrap.evidence.digest == "215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782" and
+  .private_repository_bootstrap.evidence.observed_at == "2026-08-13T20:41:55Z" and
   (.checkpoints | type == "array" and length == 13) and
   ([.checkpoints[].id] | unique | length == 13) and
   ([.checkpoints[].id] | sort) == ([

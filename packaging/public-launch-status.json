@@ -9,6 +9,22 @@
     "independent_verdict_sha256": "68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93",
     "observed_at": "2026-08-13T17:23:25Z"
   },
+  "private_repository_bootstrap": {
+    "status": "observed",
+    "repository": "lokomotifai/proofmark",
+    "url": "https://github.com/lokomotifai/proofmark",
+    "visibility": "private",
+    "empty": true,
+    "branch_count": 0,
+    "local_remote_configured": false,
+    "push_performed": false,
+    "ruleset_status": "unavailable-http-403-upgrade-pro-or-public-required",
+    "local_head_at_observation": "97b149e2e68179e7e275ce87c78fca63f8da2494",
+    "evidence": {
+      "digest": "215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782",
+      "observed_at": "2026-08-13T20:41:55Z"
+    }
+  },
   "checkpoints": [
     {
       "id": "exact_candidate_live_claude_walkthrough",
@@ -45,7 +61,7 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "After support scope is selected, create lokomotifai/proofmark as private; inspect visibility and protections before any push."
+      "next_action": "Resolve private branch-protection entitlement or later public visibility, then separately authorize remote configuration, protected first push, and any public conversion."
     },
     {
       "id": "trademark_clearance",

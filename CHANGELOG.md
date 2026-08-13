@@ -55,6 +55,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - An explicitly selected initial distribution scope: macOS arm64 private
   technical preview only. Other build targets remain unsupported cross-built
   previews; no stable/public support or notarization claim is introduced.
+- An empty private GitHub bootstrap at `lokomotifai/proofmark`, with no local
+  remote or push. GitHub's private-repository ruleset entitlement remains an
+  explicit blocker before the first protected push.
 
 ### Security
 

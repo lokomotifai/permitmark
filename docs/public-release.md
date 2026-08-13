@@ -37,12 +37,11 @@ entry has inspected evidence.
        user_approved=true
 
    Digest: `d9ad296d0a078dc3235899c03c8dbdf4a6c00f13cd9623a0ca33f5fe1c90ac30`.
-3. Observed 2026-08-13T20:06:47Z: the active GitHub account was `fatihguner`,
+3. Namespace inspection observed 2026-08-13T20:06:47Z: the active GitHub account was `fatihguner`,
    its `lokomotifai` membership was active with organization role `admin`, and a
    read-only repository lookup returned HTTP 404 for `lokomotifai/proofmark`.
    The product owner selected this namespace and authorized creating it as a
-   private repository when the preceding support-scope decision is recorded;
-   no repository, remote, or push exists from that approval alone.
+   private repository after the support-scope decision.
 
    The namespace evidence digest is SHA-256 over these exact newline-terminated
    fact lines, in order:
@@ -57,6 +56,32 @@ entry has inspected evidence.
        write_performed=false
 
    Digest: `29c2f5ee30cd6005207c596fa44c0773c2e7006aa6b3a5f78eb3551e9230da80`.
+
+   Private bootstrap completed 2026-08-13T20:41:55Z. GitHub reported
+   `lokomotifai/proofmark` as private, empty, size zero, zero branches, and
+   viewer permission `ADMIN`. The local checkout still had zero remotes and no
+   push occurred. A read-only ruleset lookup returned HTTP 403 with GitHub's
+   requirement to upgrade to Pro or make the repository public. The repository
+   therefore remains empty; do not make a first push without separately
+   resolving protection entitlement and authorizing the remote/push.
+
+   The private-bootstrap evidence digest is SHA-256 over these exact
+   newline-terminated fact lines, in order:
+
+       observed_at=2026-08-13T20:41:55Z
+       repository=lokomotifai/proofmark
+       url=https://github.com/lokomotifai/proofmark
+       visibility=private
+       is_empty=true
+       size=0
+       branch_count=0
+       viewer_permission=ADMIN
+       local_remote_count=0
+       push_performed=false
+       rulesets=unavailable-http-403-upgrade-pro-or-public-required
+       local_head=97b149e2e68179e7e275ce87c78fca63f8da2494
+
+   Digest: `215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782`.
 4. Complete an appropriate trademark review and freeze the public name.
 
 Do not create a remote, release, registry entry, or public name claim before
@@ -107,9 +132,11 @@ does not authorize an upload to Apple.
 
 ## Phase 5 — Publish in dependency order
 
-1. Convert or recreate the inspected private GitHub repository as public only
-   after explicit public-write approval; separately authorize remote
-   configuration, default branch, protections, and the first push.
+1. Resolve the current private-repository protection entitlement before any
+   push: GitHub currently requires an organization-plan upgrade or later public
+   visibility for repository rulesets. Any public conversion still requires
+   explicit public-write approval. Separately authorize remote configuration,
+   default branch, protections, and the first push.
 2. Inspect the pushed commit and enable only the approved CI workflows.
 3. Create the GitHub release from the exact approved archive set with checksums,
    SPDX SBOMs, provenance, limitations, and residual-risk wording.
