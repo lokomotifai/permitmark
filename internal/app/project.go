@@ -150,9 +150,6 @@ func mergedSettings(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if bytes.Contains(data, []byte(legacyBlockStart)) || bytes.Contains(data, []byte(legacyBlockEnd)) {
-		return nil, errors.New("legacy Proofmark markers require explicit removal")
-	}
 	if len(data) != 0 {
 		if rejectDuplicateJSONKeys(data) != nil {
 			return nil, errors.New("duplicate settings key")
@@ -231,6 +228,9 @@ func mergedClaudeMD(path string, names []string) ([]byte, error) {
 	data, err := readOptionalFile(path)
 	if err != nil {
 		return nil, err
+	}
+	if bytes.Contains(data, []byte(legacyBlockStart)) || bytes.Contains(data, []byte(legacyBlockEnd)) {
+		return nil, errors.New("legacy Proofmark markers require explicit removal")
 	}
 	if bytes.Count(data, []byte(claudeBlockStart)) > 1 || bytes.Count(data, []byte(claudeBlockEnd)) > 1 {
 		return nil, errors.New("multiple PermitMark markers")
