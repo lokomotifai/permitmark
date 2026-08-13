@@ -95,6 +95,7 @@ With tools already available and the network disabled:
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
+    make gate-wp13-independent-install-rehearsal
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
@@ -118,6 +119,14 @@ full local WP-13 preparation gate, requires both manifests to bind the same
 commit and ad-hoc preview binary, and emits a handoff preview that lists every
 official and external requirement as blocked or unperformed. The official
 release-candidate gate remains unchanged and fail-closed.
+
+`make gate-wp13-independent-install-rehearsal` copies the exact ad-hoc preview
+binary into a private clean-user tree and exercises production hooks for
+synthetic allow/ask/deny, verification, an IPv4-loopback dashboard, raw/four-
+Base64 scans, and narrowly owned Keychain/state/process cleanup. The ask ticket
+is executed by the harness, not approved through live Claude UI, and the maker
+runs the test itself; therefore the output is neither a native-user-approval nor
+an independent-verifier verdict and records zero qualifying hours.
 
 `make gate-release-candidate-local-prep` is the unpublished WP-13 preparation
 gate. It requires the already authorized local vulnerability database and a

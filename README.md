@@ -219,6 +219,7 @@ With the required tools already installed:
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
+    make gate-wp13-independent-install-rehearsal
     artifacts/wp00/proofmark --help
     artifacts/wp00/proofmark --version
 
