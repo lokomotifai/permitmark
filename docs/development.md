@@ -92,6 +92,7 @@ With tools already available and the network disabled:
     make verify-release-artifacts
     make gate-wp10-local-core
     make verify-nightly
+    make gate-release-candidate-local-prep
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
@@ -104,6 +105,16 @@ redaction stream, rebuilds the local snapshot needed by the native archive
 observation, repeats the macOS native gate, and finishes with zero-egress and
 raw/four-Base64 artifact scans. It remains network-disabled and performs no
 publication.
+
+`make gate-release-candidate-local-prep` is the unpublished WP-13 preparation
+gate. It requires the already authorized local vulnerability database and a
+clean remote-free tree, repeats the full WP-10 tool/artifact gate, race and all
+eleven invariants, dashboard and offline hook contracts, six bounded fuzz smoke
+targets, zero-egress, and the raw/four-Base64 artifact scan. Its verdict is
+explicitly not a release candidate. `make gate-release-candidate` additionally
+requires exact stable-signed WP-10/WP-11 evidence plus qualifying independent
+WP-12 evidence and therefore fails closed while Apple enrollment or dogfood is
+pending.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,

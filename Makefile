@@ -29,7 +29,8 @@ unexport GOEXPERIMENT
 	test-cli-golden test-init-idempotent test-init-conflict-and-rollback \
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
 	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
-	test-wp12-ledger gate-wp12-dogfood verify-nightly
+	test-wp12-ledger gate-wp12-dogfood verify-nightly \
+	gate-release-candidate-local-prep gate-release-candidate
 
 fmt-check:
 	@files="$$(find . -path ./artifacts -prune -o -path ./.git -prune -o -type f -name '*.go' -print | sort | xargs $(GOFMT) -l)"; \
@@ -235,6 +236,12 @@ gate-wp12-dogfood:
 
 verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-redaction-50mib build-snapshot gate-platform-native verify-no-egress
 	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS='dist artifacts/gates/WP-10 artifacts/cache'
+
+gate-release-candidate-local-prep:
+	scripts/gate-release-candidate-local-prep.sh
+
+gate-release-candidate:
+	scripts/gate-release-candidate.sh
 
 clean:
 	$(GO) clean -cache -testcache
