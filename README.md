@@ -218,6 +218,7 @@ With the required tools already installed:
     make verify-nightly
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
+    make gate-wp13-handoff-rehearsal
     artifacts/wp00/proofmark --help
     artifacts/wp00/proofmark --version
 

@@ -94,6 +94,7 @@ With tools already available and the network disabled:
     make verify-nightly
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
+    make gate-wp13-handoff-rehearsal
 
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
@@ -111,6 +112,12 @@ publication.
 records zero qualifying dogfood hours, refuses stable Team IDs, and never uses a
 real project, real managed value, or live Claude session. It does not replace
 the stable-signed 336-hour `make gate-wp12-dogfood` requirement.
+
+`make gate-wp13-handoff-rehearsal` composes that zero-hour rehearsal with the
+full local WP-13 preparation gate, requires both manifests to bind the same
+commit and ad-hoc preview binary, and emits a handoff preview that lists every
+official and external requirement as blocked or unperformed. The official
+release-candidate gate remains unchanged and fail-closed.
 
 `make gate-release-candidate-local-prep` is the unpublished WP-13 preparation
 gate. It requires the already authorized local vulnerability database and a
