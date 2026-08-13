@@ -125,6 +125,61 @@ Sealmark screening fact-line digest:
 
 Digest: `10f9a39ce7cd7995dec968831973b1bcdfe31431aac8aeb9ce3899b8a5a6523d`.
 
+## Proposed alternate: Gatemark
+
+The product owner proposed `Gatemark` on 2026-08-14 (Europe/Istanbul). A
+fail-closed preliminary screen found an exact active market use in the same
+security field. The candidate must not be used for the repository, binary,
+protocol identifiers, signing, or public launch without a contrary written
+recommendation from qualified trademark counsel. No source, GitHub repository,
+certificate, or release artifact was renamed.
+
+- [EUIPO-coordinated TMview](https://www.tmdn.org/tmview/#/tmview/results?page=1&pageSize=30&criteria=C&basicSearch=GATEMARK)
+  returned no row for a contains search on `GATEMARK`.
+- [USPTO Trademark Search](https://tmsearch.uspto.gov/search/search-results)
+  returned no live or dead word-mark result for `GATEMARK` in the observed
+  session.
+- [WIPO Madrid Monitor](https://www3.wipo.int/madrid/monitor/en/) returned no
+  Madrid-System document for the exact query. These three no-result
+  observations are not global clearance and do not address unregistered market
+  rights.
+- [Gatemark International Limited](https://gatemarkgroup.com/) actively uses
+  the exact name for cybersecurity, data protection, enterprise security,
+  cloud infrastructure, content governance, and related technology services.
+  Its own materials discuss zero-trust verification, sensitive-data access,
+  policy enforcement, data-loss prevention, and security-first architecture.
+  This is a direct sector and positioning overlap with the proposed product.
+- [Gatemark Digital](https://gatemarkdigital.com/) is another active exact-name
+  market use in digital services, though it is materially less close than the
+  cybersecurity use.
+- The TÜRKPATENT interactive query was attempted, but the current site session
+  did not return a stable search result. No Turkish no-result or availability
+  conclusion is claimed.
+
+The active exact-name cybersecurity business is independently sufficient to
+make `Gatemark` unsafe for a casual global software rename, despite the observed
+no-result searches in three registries. This is a risk-screening conclusion,
+not a legal opinion about registrability, infringement, priority, common-law
+rights, or likelihood of confusion.
+
+Gatemark screening fact-line digest:
+
+    observed_at=2026-08-13T21:10:41Z
+    candidate=GATEMARK
+    screening_status=conflicts-found-candidate-rejected
+    tmview_query=contains-GATEMARK-no-rows
+    wipo_madrid_query=GATEMARK-no-documents
+    uspto_wordmark_query=GATEMARK-no-results
+    marketplace_use=gatemarkgroup.com-active-cybersecurity-data-protection-cloud-enterprise-security
+    marketplace_overlap=security-zero-trust-sensitive-data-policy-access-governance
+    turkpatent=interactive-query-unavailable-site-modal-redirect
+    legal_clearance=false
+    rename_performed=false
+    github_rename_performed=false
+    external_write=false
+
+Digest: `5e85b951c0c9c59706097f39307f41b1420fc4816ac19c9d7d62f92d053b5b25`.
+
 ## Required decision package
 
 Before public visibility or naming freeze, qualified counsel should receive:
