@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$repository_root"
+
+ledger=packaging/public-launch-status.json
+test -f "$ledger"
+command -v jq >/dev/null 2>&1
+
+jq -e '
+  .schema_version == 1 and
+  (.public_launch_status == "blocked" or .public_launch_status == "ready") and
+  .technical_candidate.status == "observed" and
+  .technical_candidate.gate_source_commit == "eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6" and
+  .technical_candidate.candidate_source_commit == "988e07d2a2ab25831becaaa86721942a65d706de" and
+  .technical_candidate.candidate_sha256 == "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60" and
+  .technical_candidate.independent_verdict_sha256 == "68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93" and
+  (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
+  (.checkpoints | type == "array" and length == 13) and
+  ([.checkpoints[].id] | unique | length == 13) and
+  ([.checkpoints[].id] | sort) == ([
+    "apple_notarization",
+    "cla_legal_approval",
+    "disclosure_route",
+    "exact_candidate_live_claude_walkthrough",
+    "github_release",
+    "homebrew_submission",
+    "penetration_test",
+    "public_repository",
+    "public_support_scope",
+    "repository_namespace",
+    "trademark_clearance",
+    "windows_signing_decision",
+    "winget_submission"
+  ] | sort) and
+  all(.checkpoints[];
+    (.status == "observed" or .status == "unperformed") and
+    (.requires_user == true) and
+    (.next_action | type == "string" and length > 0) and
+    (if .status == "observed"
+     then (.evidence | type == "object" and (.digest | test("^[0-9a-f]{64}$")) and (.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")))
+     else .evidence == null
+     end)
+  )
+' "$ledger" >/dev/null
+
+blocker_count=$(jq '[.checkpoints[] | select(.status != "observed")] | length' "$ledger")
+declared_status=$(jq -r '.public_launch_status' "$ledger")
+
+if test "$blocker_count" -eq 0; then
+  test "$declared_status" = ready
+  printf '%s\n' 'public_launch_readiness=READY blockers=0'
+  exit 0
+fi
+
+test "$declared_status" = blocked
+printf 'public_launch_readiness=BLOCKED blockers=%s\n' "$blocker_count"
+jq -r '.checkpoints[] | select(.status != "observed") | "blocker=" + .id + ";status=" + .status + ";next=" + .next_action' "$ledger"
+exit 2

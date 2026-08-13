@@ -43,6 +43,10 @@ Changelog categories and Semantic Versioning compatibility rules.
   macOS arm64 installation, steady-state gates, complete cleanup, and a
   2.54-GB raw/four-Base64 zero-leak scan. Public release operations remain
   separately blocked and unperformed.
+- A fail-closed public-launch ledger and readiness checker, ordered release
+  runbook, and frozen vendor-neutral penetration-test scope. They prepare but do
+  not authorize any repository, legal, signing, vendor, publication, or package
+  operation.
 
 ### Security
 

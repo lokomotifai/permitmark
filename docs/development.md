@@ -96,6 +96,7 @@ With tools already available and the network disabled:
     make gate-wp13-signed-release
     make gate-release-candidate
     make gate-wp13-clean-user-install
+    make check-public-launch-readiness  # expected BLOCKED until external evidence exists
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal

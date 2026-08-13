@@ -8,12 +8,13 @@ streaming matched redaction, signed SQLite evidence, local IPC, and an embedded
 read-only loopback dashboard. The open-source v1 has no remote service, central
 policy, alternate secret backend, other-agent adapter, or commercial package.
 
-The repository currently materializes the composition root, Claude adapter,
-core/policy engine, native keychain and local identity, platform state
-primitives, the signed evidence package, and bounded streaming redaction. Later
-packages appear only in their owning milestone with real behavior and tests.
-The redaction package is an adapter-neutral in-memory component; it does not
-import process, filesystem, network, keychain, evidence, or Claude Code code.
+The repository materializes the complete technical v1 composition: CLI and
+Claude adapter, core/policy engine, native keychain and local identity, platform
+state, broker and authenticated IPC, direct execution, signed evidence, bounded
+streaming redaction, initialization/recovery, and the read-only loopback
+dashboard. Each package has executable milestone and integrated release gates.
+The redaction package remains an adapter-neutral in-memory component; it does
+not import process, filesystem, network, keychain, evidence, or Claude Code code.
 
 ## Dependency direction
 

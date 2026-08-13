@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "public_launch_status": "blocked",
+  "technical_candidate": {
+    "status": "observed",
+    "gate_source_commit": "eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6",
+    "candidate_source_commit": "988e07d2a2ab25831becaaa86721942a65d706de",
+    "candidate_sha256": "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60",
+    "independent_verdict_sha256": "68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93",
+    "observed_at": "2026-08-13T17:23:25Z"
+  },
+  "checkpoints": [
+    {
+      "id": "exact_candidate_live_claude_walkthrough",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Authorize one bounded synthetic clean-user walkthrough through the authenticated Claude account using the exact candidate."
+    },
+    {
+      "id": "public_support_scope",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Choose the first public platform/support scope without upgrading preview-only native claims."
+    },
+    {
+      "id": "repository_namespace",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Confirm ownership and availability of the intended GitHub namespace."
+    },
+    {
+      "id": "public_repository",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Explicitly authorize repository creation, remote configuration, protection settings, and first push."
+    },
+    {
+      "id": "trademark_clearance",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Approve the final public name after appropriate trademark review."
+    },
+    {
+      "id": "disclosure_route",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Provide and test an approved private vulnerability-reporting route."
+    },
+    {
+      "id": "cla_legal_approval",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Obtain legal approval for the exact CLA and its acceptance mechanism."
+    },
+    {
+      "id": "penetration_test",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Approve vendor, scope, artifact, data terms, spend, schedule, report handling, and retest."
+    },
+    {
+      "id": "apple_notarization",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Explicitly authorize notarization of the exact release artifact and inspect the stapled result."
+    },
+    {
+      "id": "windows_signing_decision",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Choose whether Windows is withheld, preview-only, or signed after a native Windows qualification."
+    },
+    {
+      "id": "github_release",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Authorize publishing the exact checksums, SBOMs, provenance, notes, and approved artifacts."
+    },
+    {
+      "id": "homebrew_submission",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Authorize real coordinates and submission only after an inspected public release exists."
+    },
+    {
+      "id": "winget_submission",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Authorize real coordinates and submission only after Windows scope and signing are decided."
+    }
+  ]
+}

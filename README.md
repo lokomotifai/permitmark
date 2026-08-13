@@ -226,6 +226,7 @@ With the required tools already installed:
     make gate-wp13-signed-release
     make gate-release-candidate
     make gate-wp13-clean-user-install
+    make check-public-launch-readiness  # expected BLOCKED until external evidence exists
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
     make gate-wp13-independent-install-rehearsal
@@ -260,7 +261,12 @@ twenty exact-signed synthetic cycles and sixty anchored decisions and must
 remain labeled synthetic; real-work hours are zero.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
-[docs/hook-contract.md](docs/hook-contract.md).
+[docs/hook-contract.md](docs/hook-contract.md). The ordered external work and
+vendor-neutral security-review scope are in
+[docs/public-release.md](docs/public-release.md) and
+[docs/pentest-scope.md](docs/pentest-scope.md). `make
+check-public-launch-readiness` is intentionally fail-closed while those external
+checkpoints remain unperformed.
 
 ## Language, license, and contributions
 

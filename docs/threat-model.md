@@ -88,11 +88,13 @@ clipboard, remote service, unredacted stream, or original placeholder command.
 
 ## Residual risk and proof status
 
-The current WP-00 binary has no enforcement behavior and must not handle real
-credentials. Each protected behavior becomes credible only after the matching
-milestone and independent invariant verdict in [PLAN.md](../PLAN.md). Native
-platform behavior, signing identity, upstream hook compatibility, penetration
-testing remains unobserved. Uninterrupted real-work dogfooding was permanently
-waived by the product owner and remains unperformed; revised WP-12 uses the
-explicitly synthetic qualification described in `docs/dogfood.md` and carries
-the resulting long-duration residual risk into every release handoff.
+The exact Developer ID macOS arm64 technical candidate passed WP-13 and its
+independent invariant, release-conformance, clean-user installation, artifact,
+and cleanup verification recorded in [PLAN.md](../PLAN.md). It is not a public
+or notarized release. Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
+unsigned cross-built previews without native WP-13 observations; third-party
+penetration testing also remains unperformed. Uninterrupted real-work
+dogfooding was permanently waived by the product owner and remains unperformed;
+revised WP-12 uses the explicitly synthetic qualification described in
+`docs/dogfood.md` and carries the resulting long-duration residual risk into
+every release handoff.

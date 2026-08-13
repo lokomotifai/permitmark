@@ -1,0 +1,88 @@
+# Public release runbook
+
+Proofmark has an independently verified local technical candidate. It has not
+been publicly launched. This runbook orders the remaining external work without
+granting authority to perform any of it. The machine-readable state is
+`packaging/public-launch-status.json`; run `make check-public-launch-readiness`
+to list every unresolved checkpoint. A blocked exit is expected until every
+entry has inspected evidence.
+
+## Phase 1 — Decide the public claim
+
+1. Explicitly authorize one bounded synthetic clean-user walkthrough through
+   the authenticated Claude account using the exact frozen candidate. This is
+   the remaining technical DoD observation; it uses no real project or managed
+   value.
+2. Choose the first public support scope. The current evidence supports one
+   exact Developer ID macOS arm64 candidate; it does not support notarization,
+   update continuity, Darwin amd64, Linux, or Windows native behavior.
+3. Confirm ownership of the intended GitHub namespace.
+4. Complete an appropriate trademark review and freeze the public name.
+
+Do not create a repository, remote, release, registry entry, or public name
+claim before these decisions are recorded. A narrow macOS-arm64-only release is
+permitted only if every other target remains visibly preview/unavailable and the
+user explicitly selects that scope.
+
+## Phase 2 — Make public participation safe
+
+1. Obtain legal approval for the exact CLA and its acceptance mechanism.
+2. Provide a private vulnerability-reporting route and test it end to end.
+3. Update `CLA.md`, `SECURITY.md`, `TRADEMARKS.md`, and the structured ledger
+   only from inspected approvals and observations.
+
+The repository may remain private or absent while this phase is prepared. Do
+not invent a legal identity, mailbox, SLA, supported-version line, or acceptance
+mechanism.
+
+## Phase 3 — Independent security review
+
+1. Review `docs/pentest-scope.md` and select a vendor.
+2. Approve the exact artifact, scope, data-sharing terms, cost, schedule, report
+   handling, disclosure classification, and retest expectation.
+3. Transfer only the approved sanitized package.
+4. Resolve every critical/high finding and obtain a retest verdict.
+
+Internal tests and Codex sub-agent reviews never count as the third-party
+penetration test.
+
+## Phase 4 — Distribution identity
+
+Local preflight on 2026-08-13 found Xcode `notarytool` 1.1.2, `stapler`,
+`pkgbuild`, and `productbuild` installed. The frozen binary still has SHA-256
+`febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
+strict `codesign` verification reports a valid Designated Requirement,
+Developer ID Application chain, hardened runtime, and Team ID `FF83T227P2`.
+This is tool/signature readiness only. It does not select a submission
+container, create credentials, contact Apple, notarize, or staple anything.
+
+1. Authorize Apple notarization for the exact approved macOS artifact.
+2. Submit, wait for success, staple where applicable, and independently verify
+   the stapled artifact without changing its release identity unexpectedly.
+3. Decide Windows scope and signing only after a native Windows Git Bash,
+   Credential Manager, named-pipe/ACL, dashboard, install, and cleanup run.
+
+The current timestamp-free local Developer ID signature is not notarization and
+does not authorize an upload to Apple.
+
+## Phase 5 — Publish in dependency order
+
+1. Explicitly authorize public GitHub repository creation, remote configuration,
+   default branch, protections, and the first push.
+2. Inspect the pushed commit and enable only the approved CI workflows.
+3. Create the GitHub release from the exact approved archive set with checksums,
+   SPDX SBOMs, provenance, limitations, and residual-risk wording.
+4. Install the published artifact through the documented path and re-observe
+   digest, signature/notarization, allow/ask/deny, verify, dashboard, and cleanup.
+5. Replace the deliberately invalid Homebrew/winget draft coordinates only
+   after the release URL and digests exist; authorize and observe each registry
+   submission separately.
+
+## Evidence rule
+
+For each checkpoint, record an immutable digest and UTC observation in
+`packaging/public-launch-status.json` before changing its status to `observed`.
+The readiness checker refuses duplicate/missing checkpoint IDs, malformed
+evidence, inconsistent ready/blocked state, or drift from the independently
+verified technical candidate. `ready` means the ledger is internally complete;
+it does not replace inspection of the external systems.

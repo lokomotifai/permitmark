@@ -32,7 +32,7 @@ unexport GOEXPERIMENT
 	gate-wp10-signed-candidate test-wp12-ledger gate-wp12-rehearsal gate-wp12-synthetic gate-wp12-dogfood verify-nightly \
 	gate-wp13-signed-release gate-release-candidate-local-prep gate-wp13-handoff-rehearsal \
 	gate-wp13-clean-user-install gate-wp13-independent-install-rehearsal \
-	gate-release-candidate
+	gate-release-candidate check-public-launch-readiness test-public-launch-ledger
 
 fmt-check:
 	@files="$$(find . -path ./artifacts -prune -o -path ./.git -prune -o -type f -name '*.go' -print | sort | xargs $(GOFMT) -l)"; \
@@ -75,7 +75,7 @@ generate-fixture:
 scan-fixtures:
 	scripts/scan-fixtures.sh
 
-verify-change: fmt-check vet lint test test-arch scan-fixtures build
+verify-change: fmt-check vet lint test test-arch scan-fixtures test-public-launch-ledger build
 
 gate-wp00:
 	scripts/gate-wp00.sh
@@ -267,6 +267,12 @@ gate-wp13-clean-user-install:
 
 gate-release-candidate:
 	scripts/gate-release-candidate.sh
+
+check-public-launch-readiness:
+	scripts/check-public-launch-readiness.sh
+
+test-public-launch-ledger:
+	scripts/test-public-launch-ledger.sh
 
 clean:
 	$(GO) clean -cache -testcache
