@@ -190,13 +190,28 @@ func TestLockedFailsClosed(t *testing.T) {
 	backend.setErr = newError(CodeLocked, "set", "")
 	catalog := newCatalog("catalog", &memoryCatalogFiles{})
 	manager := newManager(backend, catalog, time.Now)
-	err := manager.Set(context.Background(), "EXAMPLE_API_KEY", syntheticValue("locked"))
+	value := syntheticValue("locked")
+	defer Zero(value)
+	err := manager.Set(context.Background(), "EXAMPLE_API_KEY", value)
 	if !errors.Is(err, ErrLocked) {
 		t.Fatalf("Set = %v", err)
 	}
 	entries, listErr := catalog.List()
 	if listErr != nil || len(entries) != 0 {
 		t.Fatalf("catalog changed after failed native write: %#v, %v", entries, listErr)
+	}
+	backend.setErr = nil
+	if err := manager.Set(context.Background(), "EXAMPLE_API_KEY", value); err != nil {
+		t.Fatalf("Set after unlock = %v", err)
+	}
+	entries, listErr = catalog.List()
+	if listErr != nil || len(entries) != 1 || entries[0].Name != "EXAMPLE_API_KEY" {
+		t.Fatalf("catalog after recovery = %#v, %v", entries, listErr)
+	}
+	stored, getErr := manager.Get(context.Background(), "EXAMPLE_API_KEY")
+	defer Zero(stored)
+	if getErr != nil || !bytes.Equal(stored, value) {
+		t.Fatalf("Get after unlock = length %d, %v", len(stored), getErr)
 	}
 }
 

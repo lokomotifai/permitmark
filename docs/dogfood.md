@@ -1,5 +1,23 @@
 # Private dogfood protocol
 
+## Pre-approval rehearsal
+
+While Apple enrollment is pending, `make gate-wp12-rehearsal` exercises the
+offline hook contract, synthetic allow/ask/deny decisions, broker restart
+recovery, simulated Keychain lock/retry behavior, and the native macOS
+Keychain/IPC/verify/cleanup path. It builds one unpublished ad-hoc candidate,
+checks that its digest remains unchanged during the run, and scans generated
+artifacts for synthetic managed-value representations.
+
+The rehearsal refuses a dirty tree, a remote, non-Darwin/arm64 execution, or a
+candidate with an Apple Team ID. It never uses a real project, real managed
+value, or live Claude session. Its manifest always records
+`qualifying_hours=0` and is not WP-12 dogfood evidence. Once the stable signing
+identity is approved, repeat signed WP-10 and independent WP-11 and follow the
+private protocol below from a new UTC start time.
+
+## Qualifying private protocol
+
 WP-12 starts only after a stable Apple signing identity is explicitly approved,
 the signed candidate repeats WP-10 and independent WP-11, and the human selects
 the real Lokomotif project, policy names, existing native-keychain entries, and

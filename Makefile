@@ -29,7 +29,7 @@ unexport GOEXPERIMENT
 	test-cli-golden test-init-idempotent test-init-conflict-and-rollback \
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
 	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
-	test-wp12-ledger gate-wp12-dogfood verify-nightly \
+	test-wp12-ledger gate-wp12-rehearsal gate-wp12-dogfood verify-nightly \
 	gate-release-candidate-local-prep gate-release-candidate
 
 fmt-check:
@@ -230,6 +230,9 @@ gate-wp11-independent:
 
 test-wp12-ledger:
 	$(GO) test ./test/dogfoodledger ./test/dogfoodevidence ./test/dogfoodscan -count=1
+
+gate-wp12-rehearsal:
+	scripts/gate-wp12-rehearsal.sh
 
 gate-wp12-dogfood:
 	scripts/gate-wp12-dogfood.sh
