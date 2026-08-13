@@ -98,7 +98,7 @@ test "$(jq -er '.anchor_match' "$observation")" = true
 test "$(jq -er '.keychain_cleanup' "$observation")" = 'PASS;managed_value_signing_seed_anchor_absent'
 test "$(jq -er '.state_cleanup' "$observation")" = 'PASS;ownership_marked_state_absent'
 
-run scripts/verify-no-secret-artifacts.sh "$run_root" dist artifacts/gates/WP-10
+run scripts/verify-no-secret-artifacts.sh "$run_root_relative" dist artifacts/gates/WP-10
 wp10_manifest_digest=$(shasum -a 256 "$wp10_manifest" | awk '{print $1}')
 signature_observation_digest=$(shasum -a 256 "$verification/signed-candidate-observation.txt" | awk '{print $1}')
 install_observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
