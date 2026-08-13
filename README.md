@@ -33,8 +33,8 @@ The intended v1 implementation has these properties:
 - Evidence contains metadata such as secret name, rule, decision, timestamp,
   and predecessor hash. It never contains a managed value.
 - Proofmark performs no telemetry, update check, crash upload, remote secret
-  lookup, or other outbound network operation. The future dashboard is a
-  read-only listener on `127.0.0.1`.
+  lookup, or other outbound network operation. The dashboard is a read-only
+  listener on `127.0.0.1`.
 
 These remain release criteria. Local milestone evidence does not create a
 published support claim; [PLAN.md](PLAN.md) records the remaining gates.
@@ -215,12 +215,17 @@ With the required tools already installed:
     make gate-wp00
     make test-hook-contract-offline NETWORK=disabled
     make gate-wp02
+    make verify-nightly
+    make gate-release-candidate-local-prep
     artifacts/wp00/proofmark --help
     artifacts/wp00/proofmark --version
 
 `make gate-wp00` records tool versions, command exit statuses, license inputs,
 the cgo-free binary digest, and a final result under
 `artifacts/gates/WP-00/`. Build and gate artifacts are local and ignored by Git.
+The WP-13 local-preparation target is deliberately not a release-candidate
+verdict; the full target remains fail-closed until the same stable-signed
+candidate has qualifying independent WP-11/WP-12 evidence.
 
 ## Repository and release status
 
@@ -230,6 +235,8 @@ push, CI dispatch, package upload, signing action, disclosure-address
 publication, or third-party data transfer is authorized by this source tree.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
+Apple Developer enrollment has been submitted but no valid local signing
+identity is currently observed, so the real dogfood clock has not started.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md).

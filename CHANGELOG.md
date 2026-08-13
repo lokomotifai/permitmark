@@ -16,6 +16,10 @@ Changelog categories and Semantic Versioning compatibility rules.
   metadata drafts that use reserved example coordinates.
 - Hermetic, adversarial, race, fuzz, native macOS arm64, artifact, license, and
   source-to-SBOM verification gates.
+- Independent conformance coverage for all eleven release invariants plus
+  fail-closed private-ledger, exact signed-candidate, and release-candidate
+  preparation gates. These preparation gates do not waive real dogfood or
+  external authorization requirements.
 
 ### Security
 
@@ -23,8 +27,10 @@ Changelog categories and Semantic Versioning compatibility rules.
   is redacted as a bounded stream before display or evidence recording.
 - The dashboard binds IPv4 loopback only, is read-only, rejects hostile
   Host/Origin/path inputs, and embeds all assets without remote endpoints.
-- Windows, Linux, Darwin amd64, stable macOS signing, vulnerability-database
-  review, and package installation remain explicitly unobserved or pending;
+- The authorized local official Go vulnerability database was reviewed by the
+  pinned govulncheck gate with no known reachable vulnerability. A future
+  database refresh, package installation, Windows/Linux/Darwin-amd64 native
+  behavior, and stable macOS signing remain explicitly unobserved or pending;
   preview artifacts do not imply platform support.
 
 No release has been published.
