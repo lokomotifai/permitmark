@@ -22,10 +22,13 @@
     },
     {
       "id": "public_support_scope",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "d9ad296d0a078dc3235899c03c8dbdf4a6c00f13cd9623a0ca33f5fe1c90ac30",
+        "observed_at": "2026-08-13T20:38:51Z"
+      },
       "requires_user": true,
-      "next_action": "Choose the first public platform/support scope without upgrading preview-only native claims."
+      "next_action": "Widen only after target-specific native qualification and a new explicit product-owner decision."
     },
     {
       "id": "repository_namespace",

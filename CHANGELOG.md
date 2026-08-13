@@ -52,6 +52,9 @@ Changelog categories and Semantic Versioning compatibility rules.
   loopback dashboard observation, raw/four-Base64 scanning, and scoped cleanup.
   The observed Claude Code build is exact `2.1.231`; this is not a general
   forward-compatibility claim.
+- An explicitly selected initial distribution scope: macOS arm64 private
+  technical preview only. Other build targets remain unsupported cross-built
+  previews; no stable/public support or notarization claim is introduced.
 
 ### Security
 

@@ -6,8 +6,10 @@ implemented and gated locally. The read-only loopback dashboard is integrated.
 Local snapshot release artifacts are reproducible and publish-disabled. An
 exact Developer ID macOS arm64 candidate passed independent WP-13 technical
 conformance and clean-user installation; it is not notarized or publicly
-supported. The other four targets remain unsigned cross-built previews until
-their platform and signing observations listed below are complete.
+supported. The selected initial distribution scope is macOS arm64 private
+technical preview only. The other four targets remain unsupported unsigned
+cross-built previews outside that scope until their platform and signing
+observations listed below are complete.
 
 ## Persistent locations
 

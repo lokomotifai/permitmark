@@ -18,6 +18,11 @@ exact candidate through authenticated Claude Code `2.1.231`; it used no real
 project or managed value and is a maker observation rather than an independent
 compatibility verdict.
 
+The product owner selected the initial distribution scope as **macOS arm64
+private technical preview only**. This is not stable or public support, and the
+candidate is not notarized. macOS amd64, Linux amd64/arm64, and Windows amd64
+remain unsupported cross-built previews and are outside that selected scope.
+
 ## Security promise and boundary
 
 The intended unit of protection is one governed secret access:
@@ -169,17 +174,18 @@ only for policy matching and placeholder validation.
 
 ## Platform contract
 
-The target matrix is macOS amd64/arm64, Linux amd64/arm64, and Windows amd64.
-No target is currently labeled supported; all local snapshot artifacts remain
-unpublished previews until their native requirements are observed:
+The build target matrix is macOS amd64/arm64, Linux amd64/arm64, and Windows
+amd64. No target is currently labeled stable or publicly supported. Only macOS
+arm64 is selected for a private technical preview; all local snapshot artifacts
+remain unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard, exact hardened-runtime candidate, and signed independent WP-11 observed; update continuity pending | Preview |
-| macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Preview |
-| Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
-| Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Preview |
-| Windows amd64 | cgo-free cross-build and archive | Git Bash/named pipe/Credential Manager unperformed | Preview |
+| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard, exact hardened-runtime candidate, and signed independent WP-11 observed; update continuity pending | Selected private technical preview |
+| macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Unsupported cross-built preview |
+| Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
+| Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
+| Windows amd64 | cgo-free cross-build and archive | Git Bash/named pipe/Credential Manager unperformed | Unsupported cross-built preview |
 
 macOS requires a stable code-signing identity; a CLI fallback through
 `/usr/bin/security` is prohibited. Linux requires an available, unlocked

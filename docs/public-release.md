@@ -16,9 +16,27 @@ entry has inspected evidence.
    real project or managed value was used; this is a maker observation, not an
    independent verdict. Manifest SHA-256:
    `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
-2. Choose the first public support scope. The current evidence supports one
-   exact Developer ID macOS arm64 candidate; it does not support notarization,
-   update continuity, Darwin amd64, Linux, or Windows native behavior.
+2. Completed 2026-08-13T20:38:51Z: the product owner selected only macOS arm64
+   as the initial **private technical preview** scope. This is not stable/public
+   support and does not imply notarization or update continuity. Darwin amd64,
+   Linux amd64/arm64, and Windows amd64 remain unsupported cross-built previews
+   and are outside the selected distribution scope.
+
+   The support-scope evidence digest is SHA-256 over these exact
+   newline-terminated fact lines, in order:
+
+       observed_at=2026-08-13T20:38:51Z
+       scope=macos-arm64-private-technical-preview
+       darwin_arm64=private-technical-preview
+       darwin_amd64=unsupported-cross-built-preview
+       linux_amd64=unsupported-cross-built-preview
+       linux_arm64=unsupported-cross-built-preview
+       windows_amd64=unsupported-cross-built-preview
+       notarized=false
+       stable_support=false
+       user_approved=true
+
+   Digest: `d9ad296d0a078dc3235899c03c8dbdf4a6c00f13cd9623a0ca33f5fe1c90ac30`.
 3. Observed 2026-08-13T20:06:47Z: the active GitHub account was `fatihguner`,
    its `lokomotifai` membership was active with organization role `admin`, and a
    read-only repository lookup returned HTTP 404 for `lokomotifai/proofmark`.
@@ -41,10 +59,10 @@ entry has inspected evidence.
    Digest: `29c2f5ee30cd6005207c596fa44c0773c2e7006aa6b3a5f78eb3551e9230da80`.
 4. Complete an appropriate trademark review and freeze the public name.
 
-Do not create a repository, remote, release, registry entry, or public name
-claim before these decisions are recorded. A narrow macOS-arm64-only release is
-permitted only if every other target remains visibly preview/unavailable and the
-user explicitly selects that scope.
+Do not create a remote, release, registry entry, or public name claim before
+these decisions are recorded. The selected macOS-arm64-only private preview
+keeps every other target visibly unsupported and outside distribution; it does
+not authorize a public release.
 
 ## Phase 2 — Make public participation safe
 

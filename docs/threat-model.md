@@ -91,9 +91,11 @@ clipboard, remote service, unredacted stream, or original placeholder command.
 The exact Developer ID macOS arm64 technical candidate passed WP-13 and its
 independent invariant, release-conformance, clean-user installation, artifact,
 and cleanup verification recorded in [PLAN.md](../PLAN.md). It is not a public
-or notarized release. Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
-unsigned cross-built previews without native WP-13 observations; third-party
-penetration testing also remains unperformed. Uninterrupted real-work
+or notarized release. The selected scope is macOS arm64 private technical
+preview only. Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
+unsupported unsigned cross-built previews outside that scope and lack native
+WP-13 observations; third-party penetration testing also remains unperformed.
+Uninterrupted real-work
 dogfooding was permanently waived by the product owner and remains unperformed;
 revised WP-12 uses the explicitly synthetic qualification described in
 `docs/dogfood.md` and carries the resulting long-duration residual risk into
