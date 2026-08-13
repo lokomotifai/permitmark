@@ -1,6 +1,6 @@
 # Snapshot checksum reference
 
-Proofmark snapshots are unpublished local artifacts. Verify an archive against
+PermitMark snapshots are unpublished local artifacts. Verify an archive against
 the adjacent `checksums.txt` before unpacking it:
 
     shasum -a 256 -c checksums.txt

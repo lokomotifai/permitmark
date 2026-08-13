@@ -11,7 +11,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const (
@@ -19,21 +19,21 @@ const (
 	maximumValueBytes       = 65536
 	streamBufferBytes       = 32 * 1024
 	maximumEntropyRun       = 512
-	maximumReplacementBytes = len("[PROOFMARK_REDACTED:]") + 64
+	maximumReplacementBytes = len("[PERMITMARK_REDACTED:]") + 64
 )
 
 var (
 	// ErrClosed means a stream has already reached EOF and flushed successfully.
-	ErrClosed = errors.New("proofmark: redactor closed")
+	ErrClosed = errors.New("permitmark: redactor closed")
 	// ErrAborted means another stream or the caller aborted coordinated redaction.
-	ErrAborted = errors.New("proofmark: redaction aborted")
+	ErrAborted = errors.New("permitmark: redaction aborted")
 	// ErrOutput means the destination failed or violated the io.Writer contract.
 	// The destination's error is deliberately not wrapped because it is untrusted.
-	ErrOutput = errors.New("proofmark: redaction output unavailable")
+	ErrOutput = errors.New("permitmark: redaction output unavailable")
 	// ErrSource means a source read failed before EOF. The source error is not wrapped.
-	ErrSource = errors.New("proofmark: redaction input unavailable")
+	ErrSource = errors.New("permitmark: redaction input unavailable")
 	// ErrInvalidValue means a value did not satisfy the already-resolved secret contract.
-	ErrInvalidValue = errors.New("proofmark: invalid redaction value")
+	ErrInvalidValue = errors.New("permitmark: invalid redaction value")
 )
 
 // NamedValue transfers ownership of Value to a constructor in this package. The
@@ -401,7 +401,7 @@ func (stage *entropyStage) flushCandidate() error {
 	candidate := stage.candidate[:stage.length]
 	var output []byte
 	if shouldRedactEntropy(candidate) {
-		output = []byte("[PROOFMARK_REDACTED:HIGH_ENTROPY]")
+		output = []byte("[PERMITMARK_REDACTED:HIGH_ENTROPY]")
 	} else {
 		output = candidate
 	}
@@ -566,7 +566,7 @@ func (scanner *streamScanner) emitFront() error {
 			return err
 		}
 		replacement := scanner.replacement[:0]
-		replacement = append(replacement, []byte("[PROOFMARK_REDACTED:")...)
+		replacement = append(replacement, []byte("[PERMITMARK_REDACTED:")...)
 		replacement = append(replacement, []byte(name)...)
 		replacement = append(replacement, ']')
 		if err := scanner.stage.WriteReplacement(replacement); err != nil {

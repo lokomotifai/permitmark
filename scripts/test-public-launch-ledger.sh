@@ -4,7 +4,7 @@ set -eu
 repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repository_root"
 
-output=$(mktemp /private/tmp/proofmark-public-launch-ledger.XXXXXXXX)
+output=$(mktemp /private/tmp/permitmark-public-launch-ledger.XXXXXXXX)
 trap 'rm -f "$output"' EXIT HUP INT TERM
 
 set +e

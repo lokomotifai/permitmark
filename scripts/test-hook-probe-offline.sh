@@ -2,10 +2,10 @@
 set -eu
 
 repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-temporary_root=$(mktemp -d /tmp/proofmark-hook-probe-offline.XXXXXX)
+temporary_root=$(mktemp -d /tmp/permitmark-hook-probe-offline.XXXXXX)
 cleanup() {
 	case "$temporary_root" in
-		/tmp/proofmark-hook-probe-offline.*) rm -rf "$temporary_root" ;;
+		/tmp/permitmark-hook-probe-offline.*) rm -rf "$temporary_root" ;;
 	esac
 }
 trap cleanup EXIT HUP INT TERM
@@ -27,7 +27,7 @@ response=$(
 )
 printf '%s' "$response" | grep -q '"permissionDecision":"allow"'
 printf '%s' "$response" | grep -q '"updatedInput"'
-printf '%s' "$response" | grep -q 'PROOFMARK_PROBE_SAFE_OUTPUT'
+printf '%s' "$response" | grep -q 'PERMITMARK_PROBE_SAFE_OUTPUT'
 
 test "$(find "$prepared_root/captures" -type f | wc -l | tr -d ' ')" -eq 2
 find "$prepared_root/captures" -type f -exec stat -f '%Lp' {} \; | grep -vqv '^600$' && exit 1

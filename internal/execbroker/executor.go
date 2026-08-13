@@ -9,15 +9,15 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/redact"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/redact"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 var (
-	ErrExecutionUnsafe  = errors.New("proofmark broker: governed execution failed safely")
-	ErrSupervisorLost   = errors.New("proofmark broker: supervisor unavailable")
-	ErrValueUnavailable = errors.Join(ErrExecutionUnsafe, errors.New("proofmark broker: managed value unavailable"))
+	ErrExecutionUnsafe  = errors.New("permitmark broker: governed execution failed safely")
+	ErrSupervisorLost   = errors.New("permitmark broker: supervisor unavailable")
+	ErrValueUnavailable = errors.Join(ErrExecutionUnsafe, errors.New("permitmark broker: managed value unavailable"))
 )
 
 type ValueResolver interface {
@@ -33,7 +33,7 @@ type ExecutionResult struct {
 }
 
 // ExecuteClaimed runs one already-claimed ticket. Managed values remain in
-// memory owned by this Proofmark process and are never returned over IPC.
+// memory owned by this PermitMark process and are never returned over IPC.
 func ExecuteClaimed(ctx context.Context, ticket Ticket, resolver ValueResolver, heartbeat Heartbeat, stdout, stderr io.Writer) (ExecutionResult, error) {
 	if resolver == nil || heartbeat == nil || stdout == nil || stderr == nil || validateExecutionTicket(ticket) != nil {
 		return ExecutionResult{}, ErrExecutionUnsafe
@@ -151,7 +151,7 @@ func validateExecutionTicket(ticket Ticket) error {
 		if _, err := core.ParseSecretName(name); err != nil || index > 0 && ticket.SecretNames[index-1] == name {
 			return ErrExecutionUnsafe
 		}
-		slot := "PROOFMARK_SECRET_" + decimalString(index)
+		slot := "PERMITMARK_SECRET_" + decimalString(index)
 		if len(ticket.DirectArguments) == 0 && !strings.Contains(ticket.RewrittenCommand, "${"+slot+"}") {
 			return ErrExecutionUnsafe
 		}
@@ -195,12 +195,12 @@ func replaceDirectArguments(arguments, names []string, values [][]byte) ([]strin
 func governedEnvironment(names []string, values [][]byte) []string {
 	environment := make([]string, 0, len(os.Environ())+len(values))
 	for _, entry := range os.Environ() {
-		if !strings.HasPrefix(entry, "PROOFMARK_SECRET_") {
+		if !strings.HasPrefix(entry, "PERMITMARK_SECRET_") {
 			environment = append(environment, entry)
 		}
 	}
 	for index := range values {
-		environment = append(environment, "PROOFMARK_SECRET_"+decimalString(index)+"="+string(values[index]))
+		environment = append(environment, "PERMITMARK_SECRET_"+decimalString(index)+"="+string(values[index]))
 	}
 	return environment
 }

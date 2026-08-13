@@ -3,7 +3,7 @@ package policy
 import (
 	"unicode/utf8"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 type globToken struct {

@@ -22,7 +22,7 @@ and a USD 0.10 per-call cap under Checkpoint A.
 
 The 50 MiB persisted output had mode `0644` inside Claude's local project data.
 That path exists before PostToolUse can replace model-visible output, reinforcing
-the requirement that Proofmark's governed executor emit only already-redacted
+the requirement that PermitMark's governed executor emit only already-redacted
 bytes.
 
 Settings observations used a single synthetic environment value. The results

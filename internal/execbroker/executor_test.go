@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 type executionValues map[string][]byte
@@ -30,7 +30,7 @@ func (values executionValues) Get(_ context.Context, name string) ([]byte, error
 func TestExecuteClaimedRedactsSeparateStreamsAndPreservesExit(t *testing.T) {
 	value := fixtures.SyntheticValue("wp07-executor")
 	encoded := base64.StdEncoding.EncodeToString(value)
-	ticket := executionTicket(`printf '%s' "${PROOFMARK_SECRET_0}"; printf '%s' "` + encoded + `" >&2; exit 17`)
+	ticket := executionTicket(`printf '%s' "${PERMITMARK_SECRET_0}"; printf '%s' "` + encoded + `" >&2; exit 17`)
 	var stdout bytes.Buffer
 	var stderr bytes.Buffer
 	result, err := ExecuteClaimed(context.Background(), ticket, executionValues{"ALPHA_SECRET": value}, func(context.Context) error { return nil }, &stdout, &stderr)
@@ -40,7 +40,7 @@ func TestExecuteClaimedRedactsSeparateStreamsAndPreservesExit(t *testing.T) {
 	if result.ExitCode != 17 {
 		t.Fatalf("exit=%d", result.ExitCode)
 	}
-	if stdout.String() != "[PROOFMARK_REDACTED:ALPHA_SECRET]" || stderr.String() != "[PROOFMARK_REDACTED:ALPHA_SECRET]" {
+	if stdout.String() != "[PERMITMARK_REDACTED:ALPHA_SECRET]" || stderr.String() != "[PERMITMARK_REDACTED:ALPHA_SECRET]" {
 		t.Fatalf("stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
 	if bytes.Contains(stdout.Bytes(), value) || bytes.Contains(stderr.Bytes(), value) {
@@ -49,7 +49,7 @@ func TestExecuteClaimedRedactsSeparateStreamsAndPreservesExit(t *testing.T) {
 }
 
 func TestExecuteClaimedResolvesAllBeforeChildStart(t *testing.T) {
-	ticket := executionTicket(`printf '%s%s%s' child-started "${PROOFMARK_SECRET_0}" "${PROOFMARK_SECRET_1}"`)
+	ticket := executionTicket(`printf '%s%s%s' child-started "${PERMITMARK_SECRET_0}" "${PERMITMARK_SECRET_1}"`)
 	ticket.SecretNames = []string{"ALPHA_SECRET", "BETA_SECRET"}
 	var output bytes.Buffer
 	_, err := ExecuteClaimed(context.Background(), ticket, executionValues{"ALPHA_SECRET": fixtures.SyntheticValue("wp07-one")}, func(context.Context) error { return nil }, &output, io.Discard)
@@ -63,7 +63,7 @@ func TestExecuteClaimedResolvesAllBeforeChildStart(t *testing.T) {
 
 func TestExecuteClaimedSupervisorLossKillsProcessGroup(t *testing.T) {
 	value := fixtures.SyntheticValue("wp07-supervisor")
-	ticket := executionTicket(`printf child-started; sleep 5; printf '%s' "${PROOFMARK_SECRET_0}"`)
+	ticket := executionTicket(`printf child-started; sleep 5; printf '%s' "${PERMITMARK_SECRET_0}"`)
 	var probes atomic.Int64
 	started := time.Now()
 	var output bytes.Buffer
@@ -85,7 +85,7 @@ func TestExecuteClaimedSupervisorLossKillsProcessGroup(t *testing.T) {
 }
 
 func TestExecuteClaimedDirectArgumentsAreLiteralAndRedacted(t *testing.T) {
-	t.Setenv("PROOFMARK_WP08_DIRECT_HELPER", "1")
+	t.Setenv("PERMITMARK_WP08_DIRECT_HELPER", "1")
 	value := fixtures.SyntheticValue("wp08-direct")
 	marker := filepath.Join(t.TempDir(), "shell-must-not-create")
 	arguments := []string{os.Args[0], "-test.run=TestDirectArgumentHelper", "--", "literal;$(touch " + marker + ")", "{{pm:ALPHA_SECRET}}"}
@@ -101,7 +101,7 @@ func TestExecuteClaimedDirectArgumentsAreLiteralAndRedacted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.ExitCode != 0 || stdout.String() != "literal;$(touch "+marker+")|[PROOFMARK_REDACTED:ALPHA_SECRET]" {
+	if result.ExitCode != 0 || stdout.String() != "literal;$(touch "+marker+")|[PERMITMARK_REDACTED:ALPHA_SECRET]" {
 		t.Fatalf("exit=%d stdout=%q", result.ExitCode, stdout.String())
 	}
 	if _, err := os.Stat(marker); !errors.Is(err, os.ErrNotExist) {
@@ -110,7 +110,7 @@ func TestExecuteClaimedDirectArgumentsAreLiteralAndRedacted(t *testing.T) {
 }
 
 func TestDirectArgumentHelper(t *testing.T) {
-	if os.Getenv("PROOFMARK_WP08_DIRECT_HELPER") != "1" {
+	if os.Getenv("PERMITMARK_WP08_DIRECT_HELPER") != "1" {
 		return
 	}
 	separator := -1
@@ -134,7 +134,7 @@ func TestPostToolRescanUsesNamesWithoutIPCValues(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if stdout != "[PROOFMARK_REDACTED:ALPHA_SECRET]" || stderr != "[PROOFMARK_REDACTED:ALPHA_SECRET]" {
+	if stdout != "[PERMITMARK_REDACTED:ALPHA_SECRET]" || stderr != "[PERMITMARK_REDACTED:ALPHA_SECRET]" {
 		t.Fatalf("stdout=%q stderr=%q", stdout, stderr)
 	}
 }

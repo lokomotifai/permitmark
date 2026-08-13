@@ -40,9 +40,9 @@ type Failure struct {
 
 func (failure *Failure) Error() string {
 	if failure.Sequence == 0 {
-		return "proofmark: evidence " + string(failure.Class)
+		return "permitmark: evidence " + string(failure.Class)
 	}
-	return "proofmark: evidence verification failed at sequence " + uintString(failure.Sequence) + ": " + string(failure.Class)
+	return "permitmark: evidence verification failed at sequence " + uintString(failure.Sequence) + ": " + string(failure.Class)
 }
 
 func newFailure(class FailureClass, sequence uint64) error {

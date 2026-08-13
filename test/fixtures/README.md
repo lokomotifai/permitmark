@@ -1,8 +1,8 @@
 # Synthetic fixture contract
 
-Proofmark tests generate values at runtime with
+PermitMark tests generate values at runtime with
 `scripts/generate-synthetic-fixture.sh`. A generated value begins with the
-literal marker `PROOFMARK_SYNTHETIC_ONLY_V1_` followed by a SHA-256 digest of a
+literal marker `PERMITMARK_SYNTHETIC_ONLY_V1_` followed by a SHA-256 digest of a
 public test seed. No generated value is a credential, and no generated value is
 committed to the repository.
 

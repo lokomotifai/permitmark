@@ -11,8 +11,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 // TestINV002NoSecretAtRestOrLogs exercises the real runtime database and child

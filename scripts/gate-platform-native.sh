@@ -21,7 +21,7 @@ manifest="$run_root/manifest.txt"
 : >"$log"
 chmod 0600 "$log"
 
-binary="$run_root/proofmark-wp10-native-harness"
+binary="$run_root/permitmark-wp10-native-harness"
 CGO_ENABLED=0 go build -trimpath -o "$binary" ./test/integration/wp09native >>"$log" 2>&1
 chmod 0700 "$binary"
 binary_digest=$(shasum -a 256 "$binary" | awk '{print $1}')
@@ -29,12 +29,12 @@ binary_digest=$(shasum -a 256 "$binary" | awk '{print $1}')
 grep -q '^WP-09 native dashboard PASS ' "$log"
 
 snapshot_version=$(jq -er '.version' dist/snapshot.json)
-release_binary="dist/proofmark_${snapshot_version}_${native_os}_${native_arch}/proofmark"
+release_binary="dist/permitmark_${snapshot_version}_${native_os}_${native_arch}/permitmark"
 test -f "$release_binary"
 release_binary_digest=$(shasum -a 256 "$release_binary" | awk '{print $1}')
 "$release_binary" --version >"$run_root/archive-version.txt"
 chmod 0600 "$run_root/archive-version.txt"
-grep -F "proofmark $snapshot_version ($(git rev-parse HEAD)," "$run_root/archive-version.txt" >/dev/null
+grep -F "permitmark $snapshot_version ($(git rev-parse HEAD)," "$run_root/archive-version.txt" >/dev/null
 grep -F "$native_os/$native_arch)" "$run_root/archive-version.txt" >/dev/null
 
 signature="$run_root/codesign.txt"
@@ -50,7 +50,7 @@ fi
 rm -f "$binary"
 
 {
-	printf 'kind=proofmark-wp10-native-v1\n'
+	printf 'kind=permitmark-wp10-native-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'platform=%s/%s\n' "$native_os" "$native_arch"

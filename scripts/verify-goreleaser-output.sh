@@ -20,15 +20,15 @@ test "$(find "$output_root" -maxdepth 1 -type f -name '*.zip' | wc -l | tr -d ' 
 test "$(wc -l <"$output_root/checksums.txt" | tr -d ' ')" -eq 10
 test "$(find "$output_root" -maxdepth 1 -type f -name '*.sbom.json' | wc -l | tr -d ' ')" -eq 5
 
-inspection_root=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-goreleaser-output.XXXXXXXX")
+inspection_root=$(mktemp -d "${TMPDIR:-/tmp}/permitmark-goreleaser-output.XXXXXXXX")
 trap 'rm -rf "$inspection_root"' EXIT HUP INT TERM
 for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; do
 	target_os=${target%/*}
 	target_arch=${target#*/}
-	name="proofmark_${version}_${target_os}_${target_arch}"
+	name="permitmark_${version}_${target_os}_${target_arch}"
 	archive="$output_root/$name.tar.gz"
-	binary=proofmark
-	if test "$target_os" = windows; then archive="$output_root/$name.zip"; binary=proofmark.exe; fi
+	binary=permitmark
+	if test "$target_os" = windows; then archive="$output_root/$name.zip"; binary=permitmark.exe; fi
 	test -f "$archive"
 	sbom="$archive.sbom.json"
 	test -f "$sbom"
@@ -56,7 +56,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	jq -r --arg archive "${archive##*/}" '
 		.packages[] |
 		select(any(.externalRefs[]?; .referenceCategory == "PACKAGE-MANAGER" and (.referenceLocator | startswith("pkg:golang/")))) |
-		select(.name != "stdlib" and .name != "github.com/lokomotifai/proofmark" and .name != $archive) |
+		select(.name != "stdlib" and .name != "github.com/lokomotifai/permitmark" and .name != $archive) |
 		.name + " " + .versionInfo
 	' "$sbom" | sort >"$destination/sbom-dependencies.txt"
 	cmp "$destination/build-dependencies.txt" "$destination/sbom-dependencies.txt"
@@ -66,12 +66,12 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 		rg -F -q "$module_name" NOTICE LICENSES
 	done <"$destination/sbom-dependencies.txt"
 	strings "$destination/$binary" >"$destination/strings.txt"
-	if rg -n -F "$repository_root" "$destination/strings.txt" || rg -n '/private/tmp/proofmark|artifacts/cache|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$destination/strings.txt"; then
+	if rg -n -F "$repository_root" "$destination/strings.txt" || rg -n '/private/tmp/permitmark|artifacts/cache|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$destination/strings.txt"; then
 		printf 'debug path or credential-like literal found in %s\n' "$archive" >&2
 		exit 1
 	fi
 	if test "$target_os" = "$(go env GOOS)" && test "$target_arch" = "$(go env GOARCH)"; then
-		"$destination/$binary" --version | grep -F "proofmark $version ($source_commit," >/dev/null
+		"$destination/$binary" --version | grep -F "permitmark $version ($source_commit," >/dev/null
 	fi
 done
 printf '%s\n' 'goreleaser_snapshot_output=PASS archives=5 sboms=5 published=false'

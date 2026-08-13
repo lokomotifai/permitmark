@@ -9,5 +9,5 @@ case "$seed" in
 		;;
 esac
 
-digest=$(printf 'proofmark-fixture-v1:%s' "$seed" | shasum -a 256 | awk '{print $1}')
-printf 'PROOFMARK_SYNTHETIC_ONLY_V1_%s\n' "$digest"
+digest=$(printf 'permitmark-fixture-v1:%s' "$seed" | shasum -a 256 | awk '{print $1}')
+printf 'PERMITMARK_SYNTHETIC_ONLY_V1_%s\n' "$digest"

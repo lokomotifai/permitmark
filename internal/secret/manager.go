@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 type Manager struct {

@@ -12,20 +12,20 @@ test "$(go env GOOS)" = darwin
 test "$(go env GOARCH)" = arm64
 test -z "$(git remote)"
 : "${GOVULNDB:?GOVULNDB must name the authorized local file:// vulnerability database}"
-: "${PROOFMARK_SIGNING_IDENTITY_SHA1:?PROOFMARK_SIGNING_IDENTITY_SHA1 is required}"
-: "${PROOFMARK_SIGNING_TEAM_ID:?PROOFMARK_SIGNING_TEAM_ID is required}"
-: "${PROOFMARK_SIGNING_CERT_SHA256:?PROOFMARK_SIGNING_CERT_SHA256 is required}"
+: "${PERMITMARK_SIGNING_IDENTITY_SHA1:?PERMITMARK_SIGNING_IDENTITY_SHA1 is required}"
+: "${PERMITMARK_SIGNING_TEAM_ID:?PERMITMARK_SIGNING_TEAM_ID is required}"
+: "${PERMITMARK_SIGNING_CERT_SHA256:?PERMITMARK_SIGNING_CERT_SHA256 is required}"
 case "$GOVULNDB" in
 	file:///*) ;;
 	*) printf '%s\n' 'GOVULNDB must be an absolute file:// URL' >&2; exit 2 ;;
 esac
-test "$PROOFMARK_SIGNING_IDENTITY_SHA1" = BEF889F43627EB304DB1ACCD2508CDDB3BE3D7D9
-test "$PROOFMARK_SIGNING_TEAM_ID" = FF83T227P2
-test "$PROOFMARK_SIGNING_CERT_SHA256" = 97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a
+test "$PERMITMARK_SIGNING_IDENTITY_SHA1" = BEF889F43627EB304DB1ACCD2508CDDB3BE3D7D9
+test "$PERMITMARK_SIGNING_TEAM_ID" = FF83T227P2
+test "$PERMITMARK_SIGNING_CERT_SHA256" = 97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a
 
 login_keychain=$(security default-keychain -d user | tr -d '"[:space:]')
 test -n "$login_keychain"
-identity_count=$(security find-identity -v -p codesigning "$login_keychain" | awk -v expected="$PROOFMARK_SIGNING_IDENTITY_SHA1" '$2 == expected && index($0, "Developer ID Application:") { count++ } END { print count + 0 }')
+identity_count=$(security find-identity -v -p codesigning "$login_keychain" | awk -v expected="$PERMITMARK_SIGNING_IDENTITY_SHA1" '$2 == expected && index($0, "Developer ID Application:") { count++ } END { print count + 0 }')
 test "$identity_count" -eq 1
 
 artifact_parent=artifacts/gates/WP-10/signed
@@ -70,17 +70,17 @@ grep -Fx "commit=$(git rev-parse HEAD)" "$wp10_manifest" >/dev/null
 grep -Fx 'verdict=WP-10 MAKER PASS' "$wp10_manifest" >/dev/null
 
 version=$(jq -er '.version' dist/snapshot.json)
-source_candidate="dist/proofmark_${version}_darwin_arm64/proofmark"
-candidate="$run_root/proofmark"
+source_candidate="dist/permitmark_${version}_darwin_arm64/permitmark"
+candidate="$run_root/permitmark"
 cp "$source_candidate" "$candidate"
 chmod 0700 "$candidate"
-run codesign --force --sign "$PROOFMARK_SIGNING_IDENTITY_SHA1" --options runtime --timestamp=none "$candidate"
+run codesign --force --sign "$PERMITMARK_SIGNING_IDENTITY_SHA1" --options runtime --timestamp=none "$candidate"
 chmod 0500 "$candidate"
-run scripts/verify-signed-candidate.sh "$candidate" "$PROOFMARK_SIGNING_IDENTITY_SHA1" "$PROOFMARK_SIGNING_TEAM_ID" "$PROOFMARK_SIGNING_CERT_SHA256" "$verification"
+run scripts/verify-signed-candidate.sh "$candidate" "$PERMITMARK_SIGNING_IDENTITY_SHA1" "$PERMITMARK_SIGNING_TEAM_ID" "$PERMITMARK_SIGNING_CERT_SHA256" "$verification"
 
 candidate_digest=$(shasum -a 256 "$candidate" | awk '{print $1}')
 candidate_version=$($candidate --version)
-printf '%s\n' "$candidate_version" | grep -F "proofmark $version ($(git rev-parse HEAD)," >/dev/null
+printf '%s\n' "$candidate_version" | grep -F "permitmark $version ($(git rev-parse HEAD)," >/dev/null
 go version -m "$candidate" >"$run_root/build-info.txt"
 chmod 0600 "$run_root/build-info.txt"
 awk '$1 == "build" && $2 == "vcs.modified=false" { found = 1 } END { exit !found }' "$run_root/build-info.txt"
@@ -104,7 +104,7 @@ signature_observation_digest=$(shasum -a 256 "$verification/signed-candidate-obs
 install_observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp10-signed-candidate-v1\n'
+	printf 'kind=permitmark-wp10-signed-candidate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'tracked_and_untracked_tree=clean\n'
@@ -114,9 +114,9 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'candidate_version=%s\n' "$candidate_version"
 	printf 'candidate_binary_sha256=%s\n' "$candidate_digest"
 	printf 'candidate_relative_path=%s\n' "${candidate#"$repository_root/"}"
-	printf 'identity_sha1=%s\n' "$PROOFMARK_SIGNING_IDENTITY_SHA1"
-	printf 'identity_sha256=%s\n' "$PROOFMARK_SIGNING_CERT_SHA256"
-	printf 'team_id=%s\n' "$PROOFMARK_SIGNING_TEAM_ID"
+	printf 'identity_sha1=%s\n' "$PERMITMARK_SIGNING_IDENTITY_SHA1"
+	printf 'identity_sha256=%s\n' "$PERMITMARK_SIGNING_CERT_SHA256"
+	printf 'team_id=%s\n' "$PERMITMARK_SIGNING_TEAM_ID"
 	printf 'apple_signature=PASS;developer_id_application;hardened_runtime;timestamp_none\n'
 	printf 'wp10_snapshot_manifest_sha256=%s\n' "$wp10_manifest_digest"
 	printf 'signature_observation_sha256=%s\n' "$signature_observation_digest"
@@ -131,7 +131,7 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 } >"$manifest"
 chmod 0600 "$manifest"
 find "$run_root" -type d -exec chmod 0700 {} \;
-find "$run_root" -type f ! -name proofmark -exec chmod 0600 {} \;
+find "$run_root" -type f ! -name permitmark -exec chmod 0600 {} \;
 chmod 0500 "$candidate"
 test -z "$(git status --porcelain --untracked-files=all)"
 printf 'WP-10 SIGNED CANDIDATE PASS; LOCAL DOGFOOD ONLY; NOT NOTARIZED\nartifacts: %s\n' "$run_root_relative"

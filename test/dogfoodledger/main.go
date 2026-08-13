@@ -68,7 +68,7 @@ type final struct {
 	AnchorMatch              bool   `json:"anchor_match"`
 	FinalSequence            uint64 `json:"final_sequence"`
 	ChainHead                string `json:"chain_head"`
-	ProofmarkArtifactScan    bool   `json:"proofmark_artifact_scan_zero"`
+	PermitMarkArtifactScan   bool   `json:"permitmark_artifact_scan_zero"`
 	SecretScanLogSHA256      string `json:"secret_scan_log_sha256"`
 	WP11CandidateVerdictPass bool   `json:"wp11_candidate_verdict_pass"`
 }
@@ -146,7 +146,7 @@ func main() {
 }
 
 func validate(value ledger, binaryPath, scanLogPath, wp11VerdictPath, finalVerifyPath, evidenceObservationPath, observedTeamID, observedIdentitySHA256 string) error {
-	if value.SchemaVersion != schemaVersion || value.Kind != "proofmark-sanitized-dogfood-ledger-v1" {
+	if value.SchemaVersion != schemaVersion || value.Kind != "permitmark-sanitized-dogfood-ledger-v1" {
 		return errors.New("dogfoodledger: schema or kind mismatch")
 	}
 	if !validHex(value.Candidate.Commit, 40) || !validHex(value.Candidate.BinarySHA256, 64) || !validHex(value.Candidate.IdentitySHA256, 64) || !validTeamID(value.Candidate.TeamID) {
@@ -185,7 +185,7 @@ func validate(value ledger, binaryPath, scanLogPath, wp11VerdictPath, finalVerif
 	if allow+ask+deny < 50 || allow == 0 || ask == 0 || deny == 0 || restarts == 0 || recoveries == 0 || hookChecks == 0 {
 		return errors.New("dogfoodledger: usage/recovery minimum not met")
 	}
-	if !value.Final.VerifyPass || !value.Final.AnchorMatch || !value.Final.ProofmarkArtifactScan || !value.Final.WP11CandidateVerdictPass || value.Final.FinalSequence < uint64(allow+ask+deny) || !validHex(value.Final.ChainHead, 64) || !validHex(value.Final.SecretScanLogSHA256, 64) {
+	if !value.Final.VerifyPass || !value.Final.AnchorMatch || !value.Final.PermitMarkArtifactScan || !value.Final.WP11CandidateVerdictPass || value.Final.FinalSequence < uint64(allow+ask+deny) || !validHex(value.Final.ChainHead, 64) || !validHex(value.Final.SecretScanLogSHA256, 64) {
 		return errors.New("dogfoodledger: final verification incomplete")
 	}
 	scanDigest, err := digestFile(scanLogPath)

@@ -27,16 +27,16 @@ type Paths struct {
 	Socket      string
 }
 
-// ProductionPaths honors only OS-standard roots. There is no Proofmark
+// ProductionPaths honors only OS-standard roots. There is no PermitMark
 // environment override or backend-selection switch.
 func ProductionPaths() (Paths, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
-		return Paths{}, errors.New("proofmark platform: home unavailable")
+		return Paths{}, errors.New("permitmark platform: home unavailable")
 	}
 	config, err := os.UserConfigDir()
 	if err != nil {
-		return Paths{}, errors.New("proofmark platform: config unavailable")
+		return Paths{}, errors.New("permitmark platform: config unavailable")
 	}
 	roots := Roots{Home: home, Config: config}
 	switch runtime.GOOS {
@@ -46,7 +46,7 @@ func ProductionPaths() (Paths, error) {
 		roots.LocalAppData = os.Getenv("LOCALAPPDATA")
 		roots.UserIdentity, err = productionUserIdentity()
 		if err != nil {
-			return Paths{}, errors.New("proofmark platform: user identity unavailable")
+			return Paths{}, errors.New("permitmark platform: user identity unavailable")
 		}
 	}
 	return PathsFor(runtime.GOOS, roots)
@@ -59,36 +59,36 @@ func PathsFor(goos string, roots Roots) (Paths, error) {
 	switch goos {
 	case "darwin":
 		if !validRoot(roots.Home) {
-			return Paths{}, errors.New("proofmark platform: invalid home")
+			return Paths{}, errors.New("permitmark platform: invalid home")
 		}
-		stateRoot = filepath.Join(roots.Home, "Library", "Application Support", "Proofmark")
+		stateRoot = filepath.Join(roots.Home, "Library", "Application Support", "PermitMark")
 		configRoot = stateRoot
 	case "linux":
 		if !validRoot(roots.Home) {
-			return Paths{}, errors.New("proofmark platform: invalid home")
+			return Paths{}, errors.New("permitmark platform: invalid home")
 		}
 		if roots.State == "" {
-			stateRoot = filepath.Join(roots.Home, ".local", "state", "proofmark")
+			stateRoot = filepath.Join(roots.Home, ".local", "state", "permitmark")
 		} else if validRoot(roots.State) {
-			stateRoot = filepath.Join(roots.State, "proofmark")
+			stateRoot = filepath.Join(roots.State, "permitmark")
 		} else {
-			return Paths{}, errors.New("proofmark platform: invalid state root")
+			return Paths{}, errors.New("permitmark platform: invalid state root")
 		}
 		if roots.Config == "" {
-			configRoot = filepath.Join(roots.Home, ".config", "proofmark")
+			configRoot = filepath.Join(roots.Home, ".config", "permitmark")
 		} else if validRoot(roots.Config) {
-			configRoot = filepath.Join(roots.Config, "proofmark")
+			configRoot = filepath.Join(roots.Config, "permitmark")
 		} else {
-			return Paths{}, errors.New("proofmark platform: invalid config root")
+			return Paths{}, errors.New("permitmark platform: invalid config root")
 		}
 	case "windows":
 		if !validWindowsRoot(roots.LocalAppData) {
-			return Paths{}, errors.New("proofmark platform: invalid local app data")
+			return Paths{}, errors.New("permitmark platform: invalid local app data")
 		}
-		stateRoot = filepath.Join(roots.LocalAppData, "Proofmark")
+		stateRoot = filepath.Join(roots.LocalAppData, "PermitMark")
 		configRoot = stateRoot
 	default:
-		return Paths{}, errors.New("proofmark platform: unsupported platform")
+		return Paths{}, errors.New("permitmark platform: unsupported platform")
 	}
 	runtimeRoot := filepath.Join(stateRoot, "run")
 	socket := filepath.Join(runtimeRoot, "broker.sock")
@@ -97,8 +97,8 @@ func PathsFor(goos string, roots Roots) (Paths, error) {
 		if identity == "" {
 			identity = roots.LocalAppData
 		}
-		digest := sha256.Sum256([]byte("proofmark-pipe-v1\x00" + identity))
-		socket = `\\.\pipe\proofmark-` + hex.EncodeToString(digest[:16])
+		digest := sha256.Sum256([]byte("permitmark-pipe-v1\x00" + identity))
+		socket = `\\.\pipe\permitmark-` + hex.EncodeToString(digest[:16])
 	}
 	return Paths{
 		StateRoot:   stateRoot,

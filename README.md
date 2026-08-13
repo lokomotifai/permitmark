@@ -1,30 +1,26 @@
-# Proofmark
+# PermitMark
 
-Proofmark is a local governance runtime for approved secret use by Claude Code.
+PermitMark is a local governance runtime for approved secret use by Claude Code.
 Its v1 design keeps a named value in the operating-system keychain, substitutes
 it only inside a governed child process, redacts matched return data, and writes
 a signed locally verifiable evidence link for each policy decision.
 
-Proofmark has an independently verified local technical candidate, but there is
-no public release, published repository, package, notarized binary,
-compatibility claim, or supported installation yet. The exact Developer ID
-macOS arm64 candidate passed the local WP-13 release-conformance and clean-user
-installation gates; the other four targets remain unsigned cross-built
-previews. These results are not a supported release. The product owner
-permanently waived real-work dogfooding and accepted the residual risk; revised
-WP-12 is exact-signed synthetic qualification and must never be described as
-real-use evidence. A bounded synthetic clean-user walkthrough also passed the
-exact candidate through authenticated Claude Code `2.1.231`; it used no real
-project or managed value and is a maker observation rather than an independent
-compatibility verdict.
+PermitMark is the 2026-08-14 rename of the locally developed Proofmark working
+tree. The pre-rename implementation passed independent local technical gates,
+but those exact source and binary verdicts remain historical Proofmark evidence:
+they do not qualify the renamed PermitMark binary. PermitMark currently has no
+public release, published repository, package, notarized binary, compatibility
+claim, supported installation, or signed release candidate. Clean source gates,
+a fresh Developer ID candidate, and all invalidated independent release/security
+gates must pass again before those claims can be restored.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the
 candidate is not notarized. macOS amd64, Linux amd64/arm64, and Windows amd64
 remain unsupported cross-built previews and are outside that selected scope.
-`Proofmark` also remains a working name: preliminary screening found live and
-registered software/security-adjacent marks, so qualified trademark review and
-a retain-or-rename decision are required before public visibility.
+`PermitMark` remains a working name. Preliminary exact-name searches were clean
+in the observed EUIPO, USPTO, and WIPO sessions, but qualified trademark review
+is still required before public visibility.
 
 ## Security promise and boundary
 
@@ -41,11 +37,11 @@ The intended v1 implementation has these properties:
   execution-ticket command. A hook response never contains the value.
 - Policy is local strict YAML with default deny, ordered command globs, explicit
   secret-name allowlists, and `allow`, `ask`, or `deny` decisions.
-- Child output is scanned before Proofmark emits it. Exact raw and specified
+- Child output is scanned before PermitMark emits it. Exact raw and specified
   base64 forms derived from values used in that execution are replaced.
 - Evidence contains metadata such as secret name, rule, decision, timestamp,
   and predecessor hash. It never contains a managed value.
-- Proofmark performs no telemetry, update check, crash upload, remote secret
+- PermitMark performs no telemetry, update check, crash upload, remote secret
   lookup, or other outbound network operation. The dashboard is a read-only
   listener on `127.0.0.1`.
 
@@ -54,12 +50,12 @@ published support claim; [PLAN.md](PLAN.md) records the remaining gates.
 
 ## Threat model
 
-Proofmark is designed to reduce accidental or agent-mediated disclosure during
+PermitMark is designed to reduce accidental or agent-mediated disclosure during
 an explicitly governed command. It protects the boundary between placeholder,
 policy decision, native keychain lookup, child execution, matched return-path
 redaction, and signed evidence.
 
-Proofmark does not defend against:
+PermitMark does not defend against:
 
 - a malicious developer, root or administrator, or a hostile process running as
   the same user;
@@ -68,9 +64,9 @@ Proofmark does not defend against:
 - a child program deliberately misusing a value after policy explicitly permits
   that program to receive it;
 - secrets introduced through source files, prompts, environment variables,
-  clipboard content, shell history, or any path outside Proofmark;
+  clipboard content, shell history, or any path outside PermitMark;
 - every possible transformation, encoding, or generic DLP problem;
-- Claude Code telemetry or analytics configuration outside the Proofmark
+- Claude Code telemetry or analytics configuration outside the PermitMark
   process.
 
 The full normative boundary is in
@@ -78,13 +74,13 @@ The full normative boundary is in
 
 ## v1 interface
 
-    proofmark --help
-    proofmark --version
-    proofmark init [--policy PATH] [--claude-scope project|local|user]
-    proofmark set NAME
-    proofmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
-    proofmark verify [--json]
-    proofmark dashboard [--port PORT] [--open]
+    permitmark --help
+    permitmark --version
+    permitmark init [--policy PATH] [--claude-scope project|local|user]
+    permitmark set NAME
+    permitmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
+    permitmark verify [--json]
+    permitmark dashboard [--port PORT] [--open]
 
 There is deliberately no command that prints or exports a managed value. Hook,
 executor, and broker subcommands are integration surfaces and remain hidden from
@@ -102,20 +98,20 @@ limited to Git Bash.
 
 From the repository root:
 
-    go build -trimpath -o ./proofmark ./cmd/proofmark
-    mkdir -p .proofmark
-    cp .proofmark/policy.example.yaml .proofmark/policy.yaml
-    ./proofmark init
+    go build -trimpath -o ./permitmark ./cmd/permitmark
+    mkdir -p .permitmark
+    cp .permitmark/policy.example.yaml .permitmark/policy.yaml
+    ./permitmark init
     fixture=$(scripts/generate-synthetic-fixture.sh readme-quickstart)
-    printf '%s\n' "$fixture" | ./proofmark set EXAMPLE_API_KEY
-    ./proofmark run -- printf '%s\n' '{{pm:EXAMPLE_API_KEY}}'
-    ./proofmark verify
-    ./proofmark verify --json
-    ./proofmark dashboard
-    ./proofmark init
+    printf '%s\n' "$fixture" | ./permitmark set EXAMPLE_API_KEY
+    ./permitmark run -- printf '%s\n' '{{pm:EXAMPLE_API_KEY}}'
+    ./permitmark verify
+    ./permitmark verify --json
+    ./permitmark dashboard
+    ./permitmark init
 
 The governed `printf` prints
-`[PROOFMARK_REDACTED:EXAMPLE_API_KEY]`, not the generated value. Repeating
+`[PERMITMARK_REDACTED:EXAMPLE_API_KEY]`, not the generated value. Repeating
 `init` is byte-idempotent and preserves unrelated Claude settings and
 `CLAUDE.md` content. `set` never accepts a positional value; when stdin is a
 terminal, input echo is disabled and restored on every return.
@@ -138,7 +134,7 @@ before adding names, keep `default: deny`, and remember that `ask` requires the
 trusted Claude permission UI; a non-interactive direct `run` does not treat
 `ask` as approval.
 
-For recovery, run `./proofmark verify` first and then repeat `./proofmark init`
+For recovery, run `./permitmark verify` first and then repeat `./permitmark init`
 only if verification succeeds or the documented lagging-anchor recovery applies.
 Never edit evidence rows, delete a bad tail, or replace the signing identity for
 an existing chain. Treat `evidence.db`, its WAL/SHM companions, and the native
@@ -147,7 +143,7 @@ Keychain anchor as one backup unit; see [docs/operations.md](docs/operations.md)
 ## Policy example
 
 The repository includes
-[.proofmark/policy.example.yaml](.proofmark/policy.example.yaml), a default-deny
+[.permitmark/policy.example.yaml](.permitmark/policy.example.yaml), a default-deny
 example containing a fake secret name only. Its essential form is:
 
     version: 1
@@ -184,7 +180,7 @@ remain unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | cgo-free build/archive plus one local Developer ID candidate | Keychain/IPC/hook/dashboard, exact hardened-runtime candidate, and signed independent WP-11 observed; update continuity pending | Selected private technical preview |
+| macOS arm64 | renamed source; fresh archive pending | Pre-rename Proofmark Keychain/IPC/hook/dashboard behavior was observed; PermitMark requalification is pending | Selected private technical-preview target, not yet qualified under the new name |
 | macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Unsupported cross-built preview |
 | Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
 | Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
@@ -197,23 +193,23 @@ headless file fallback. Windows governs Git Bash syntax only; native PowerShell
 governance and Windows arm64 are outside v1.
 
 The developer, root, same-user hostile process, compromised OS, and secrets
-introduced outside Proofmark remain outside the threat model on every platform.
+introduced outside PermitMark remain outside the threat model on every platform.
 
 The implemented WP-03 keychain layer uses `github.com/lexfrei/keychain`'s
 silent native default only. It has no file, environment, clipboard, remote, or
 command-line fallback and provides no private-key or managed-value export. The
-service is `ai.lokomotif.proofmark`; managed accounts are `secret/NAME`, while
+service is `ai.lokomotif.permitmark`; managed accounts are `secret/NAME`, while
 signing seeds and secret-free anchors use chain-scoped accounts. The local
 catalog contains sorted names and UTC last-set timestamps only. A catalog write
 failure after a native write is reported for explicit name-only reconciliation;
-Proofmark never enumerates the keychain.
+PermitMark never enumerates the keychain.
 
 On macOS, development binaries without a stable Apple Team ID may lose silent
 access after a rebuild because native Keychain access is tied to code identity.
 The same native test binary can round-trip and delete a synthetic item, but that
 does not establish update-stable production identity. On Linux, a session D-Bus
 and unlocked Secret Service collection are mandatory. On Windows, Credential
-Manager is current-user scoped and Proofmark state ACLs permit only that user
+Manager is current-user scoped and PermitMark state ACLs permit only that user
 and SYSTEM.
 
 ## Build from the local source tree
@@ -242,8 +238,8 @@ With the required tools already installed:
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
     make gate-wp13-independent-install-rehearsal
-    artifacts/wp00/proofmark --help
-    artifacts/wp00/proofmark --version
+    artifacts/wp00/permitmark --help
+    artifacts/wp00/permitmark --version
 
 `make gate-wp00` records tool versions, command exit statuses, license inputs,
 the cgo-free binary digest, and a final result under
@@ -255,8 +251,9 @@ manifest. Real-work dogfood is permanently waived and unperformed.
 
 ## Repository and release status
 
-The canonical namespace is intended to be `github.com/lokomotifai/proofmark`,
-but ownership has not been confirmed. This local repository has no remote. No
+The canonical namespace is intended to be `github.com/lokomotifai/permitmark`.
+The organization currently has an empty private `lokomotifai/proofmark`
+bootstrap; its rename is pending. This local repository has no remote. No
 push, CI dispatch, package upload, notarization, disclosure-address publication,
 or third-party data transfer is authorized by this source tree. One exact local
 Developer ID Application identity was separately approved and used for the
@@ -264,13 +261,10 @@ private signed-candidate gate; that approval does not extend to release signing
 or any external action.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
-The exact local Developer ID candidate passed signed WP-10 and independent
-signed-WP11 verification, revised WP-12 synthetic qualification, and independent
-WP-13 technical release-candidate verification. The product owner permanently
-waived the original 336-hour real-work criterion and accepted the absence of
-long-duration real-project/update/sleep/reboot evidence. Revised WP-12 passed
-twenty exact-signed synthetic cycles and sixty anchored decisions and must
-remain labeled synthetic; real-work hours are zero.
+The exact historical Proofmark Developer ID candidate passed signed WP-10,
+independent signed-WP11, revised synthetic WP-12, and independent WP-13. The
+rename invalidates those candidate-specific claims for PermitMark. The permanent
+real-work waiver and its accepted residual risk remain unchanged.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md). The ordered external work and
@@ -284,7 +278,7 @@ checkpoints remain unperformed.
 
 Code, CLI text, dashboard text, and canonical documentation are English in v1.
 The code is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
-[NOTICE](NOTICE). The license does not grant rights to use the Proofmark name as
+[NOTICE](NOTICE). The license does not grant rights to use the PermitMark name as
 a product identity; see [TRADEMARKS.md](TRADEMARKS.md).
 
 [CLA.md](CLA.md) is an unapproved local legal draft. Public contributions are

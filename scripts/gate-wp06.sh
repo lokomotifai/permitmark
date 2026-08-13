@@ -10,7 +10,7 @@ chmod 0700 "$run_root"
 log="$run_root/gate.log"
 manifest="$run_root/manifest.txt"
 fuzz_time=${WP06_FUZZTIME:-60s}
-fuzz_root=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-wp06-fuzz.XXXXXX")
+fuzz_root=$(mktemp -d "${TMPDIR:-/tmp}/permitmark-wp06-fuzz.XXXXXX")
 fuzz_cache="$fuzz_root/cache"
 fuzz_tmp="$fuzz_root/tmp"
 mkdir -p "$fuzz_cache" "$fuzz_tmp"
@@ -95,7 +95,7 @@ test -n "$inv_summary"
 test -n "$large_summary"
 
 {
-	printf 'kind=proofmark-wp06-gate-v1\n'
+	printf 'kind=permitmark-wp06-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

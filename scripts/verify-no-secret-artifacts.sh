@@ -8,11 +8,11 @@ if test "$#" -lt 1; then
 	printf '%s\n' 'usage: scripts/verify-no-secret-artifacts.sh ROOT...' >&2
 	exit 2
 fi
-seed_file=$(mktemp "${TMPDIR:-/tmp}/proofmark-wp11-seeds.XXXXXXXX")
+seed_file=$(mktemp "${TMPDIR:-/tmp}/permitmark-wp11-seeds.XXXXXXXX")
 trap 'rm -f "$seed_file"' EXIT HUP INT TERM
 {
 	rg -o 'SyntheticValue\("[A-Za-z0-9._-]+"' --glob '*.go' internal test | sed 's/.*SyntheticValue("//; s/"$//'
-	printf '%s\n' "${PROOFMARK_WP11_RANDOM_SEED:-wp11-default-scan}"
+	printf '%s\n' "${PERMITMARK_WP11_RANDOM_SEED:-wp11-default-scan}"
 } | sort -u >"$seed_file"
 chmod 0600 "$seed_file"
 

@@ -5,7 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 
-	"github.com/lokomotifai/proofmark/internal/ipc"
+	"github.com/lokomotifai/permitmark/internal/ipc"
 )
 
 type Client struct{ ipc ipc.Client }

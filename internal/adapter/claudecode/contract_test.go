@@ -32,21 +32,21 @@ func TestDecodeObservedInputs(t *testing.T) {
 
 func TestEncodeObservedOutputs(t *testing.T) {
 	t.Parallel()
-	updated := &BashInput{Command: "printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'", Description: "synthetic"}
-	encoded, err := EncodePreDecision(Allow, "Synthetic Proofmark hook contract probe.", updated)
+	updated := &BashInput{Command: "printf '%s\\n' 'PERMITMARK_PROBE_SAFE_OUTPUT'", Description: "synthetic"}
+	encoded, err := EncodePreDecision(Allow, "Synthetic PermitMark hook contract probe.", updated)
 	if err != nil {
 		t.Fatal(err)
 	}
 	assertJSONEqual(t, encoded, readFixture(t, "pre-allow.output.json"))
 
-	encoded, err = EncodePreDecision(Deny, "Synthetic Proofmark hook contract probe.", nil)
+	encoded, err = EncodePreDecision(Deny, "Synthetic PermitMark hook contract probe.", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	assertJSONEqual(t, encoded, readFixture(t, "pre-deny.output.json"))
 
 	replacement := BashResponse{
-		Stdout: "PROOFMARK_PROBE_REPLACED_OUTPUT", Stderr: "",
+		Stdout: "PERMITMARK_PROBE_REPLACED_OUTPUT", Stderr: "",
 		Interrupted: boolPointer(false), IsImage: boolPointer(false), NoOutputExpected: boolPointer(false),
 	}
 	encoded, err = EncodePostReplacement(replacement)
@@ -89,7 +89,7 @@ func TestCanonicalTicketCommand(t *testing.T) {
 	t.Parallel()
 	identifier := "018f0000-0000-7000-8000-000000000001"
 	command, err := TicketCommand(identifier)
-	if err != nil || command != "proofmark __exec --ticket "+identifier {
+	if err != nil || command != "permitmark __exec --ticket "+identifier {
 		t.Fatalf("command=%q err=%v", command, err)
 	}
 	parsed, err := ParseTicketCommand(command)
@@ -97,10 +97,10 @@ func TestCanonicalTicketCommand(t *testing.T) {
 		t.Fatalf("parsed=%q err=%v", parsed, err)
 	}
 	for _, invalid := range []string{
-		" proofmark __exec --ticket " + identifier,
-		"proofmark  __exec --ticket " + identifier,
-		"proofmark __exec --ticket " + identifier + " extra",
-		"/tmp/proofmark __exec --ticket " + identifier,
+		" permitmark __exec --ticket " + identifier,
+		"permitmark  __exec --ticket " + identifier,
+		"permitmark __exec --ticket " + identifier + " extra",
+		"/tmp/permitmark __exec --ticket " + identifier,
 	} {
 		if _, err := ParseTicketCommand(invalid); err == nil {
 			t.Fatalf("invalid ticket command accepted: %q", invalid)

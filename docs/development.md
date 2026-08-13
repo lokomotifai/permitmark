@@ -152,26 +152,29 @@ requires exact stable-signed WP-10/WP-11 evidence, the revised WP-12 synthetic
 manifest, and the signed release manifest. It records the permanent real-
 dogfood waiver and accepted residual risk in the handoff.
 
-The technical WP-13 gate passed independently on 2026-08-13 at gate-source
+The former Proofmark technical WP-13 gate passed independently on 2026-08-13 at gate-source
 commit `eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6`. The verifier used a new
 remote-free no-hardlinks clone, began with historical WP-10 and WP-12 artifact
 roots absent, repeated the full official gate, and independently observed the
 exact signed macOS arm64 clean-user installation. Verdict SHA-256 is
 `68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93`.
-This is a private technical candidate only: notarization, publication,
+Those exact digests do not qualify the renamed PermitMark binary. PermitMark
+must produce and independently verify a fresh signed candidate. The former
+result was a private technical candidate only: notarization, publication,
 registries, penetration testing, disclosure operation, legal approval, Windows
 signing, and non-arm64 native runs remain unperformed.
 
 With explicit authenticated-network approval, `make gate-wp13-live-claude`
-pins both the exact Developer ID Proofmark candidate and one reviewed Claude
+will pin both a fresh exact Developer ID PermitMark candidate and one reviewed Claude
 Code binary. It uses a disposable synthetic project/value, observes production
 allow/ask/deny through live Claude, verifies signed evidence and the loopback
 dashboard, scans raw and four Base64 forms, and removes only its owned
 Keychain/state/process/transcript resources. The 2026-08-13 maker run passed on
 Claude Code `2.1.231`; manifest SHA-256 is
 `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
-It is not an independent verifier verdict and must be reapproved after candidate
-or Claude-version drift.
+It is not an independent verifier verdict. The recorded run used the former
+Proofmark candidate and cannot satisfy the PermitMark gate; it must be
+reapproved and repeated after the new candidate exists.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,

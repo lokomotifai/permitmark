@@ -1,4 +1,4 @@
-// Package ipc implements Proofmark's authenticated, local-only broker protocol.
+// Package ipc implements PermitMark's authenticated, local-only broker protocol.
 package ipc
 
 import (
@@ -18,12 +18,12 @@ const (
 )
 
 var (
-	ErrProtocol       = errors.New("proofmark ipc: protocol error")
-	ErrFrameTooLarge  = errors.New("proofmark ipc: frame too large")
-	ErrPeerIdentity   = errors.New("proofmark ipc: peer identity mismatch")
-	ErrAlreadyRunning = errors.New("proofmark ipc: broker already running")
-	ErrUnsafeEndpoint = errors.New("proofmark ipc: unsafe endpoint")
-	ErrUnavailable    = errors.New("proofmark ipc: unavailable")
+	ErrProtocol       = errors.New("permitmark ipc: protocol error")
+	ErrFrameTooLarge  = errors.New("permitmark ipc: frame too large")
+	ErrPeerIdentity   = errors.New("permitmark ipc: peer identity mismatch")
+	ErrAlreadyRunning = errors.New("permitmark ipc: broker already running")
+	ErrUnsafeEndpoint = errors.New("permitmark ipc: unsafe endpoint")
+	ErrUnavailable    = errors.New("permitmark ipc: unavailable")
 )
 
 type Request struct {

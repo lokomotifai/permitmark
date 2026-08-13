@@ -1,13 +1,13 @@
-Proofmark governs local secret access and produces verifiable evidence.
+PermitMark governs local secret access and produces verifiable evidence.
 
 Usage:
-  proofmark --help
-  proofmark --version
-  proofmark init [--policy PATH] [--claude-scope project|local|user]
-  proofmark set NAME
-  proofmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
-  proofmark verify [--json]
-  proofmark dashboard [--port PORT] [--open]
+  permitmark --help
+  permitmark --version
+  permitmark init [--policy PATH] [--claude-scope project|local|user]
+  permitmark set NAME
+  permitmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
+  permitmark verify [--json]
+  permitmark dashboard [--port PORT] [--open]
 
 No public release exists yet. In this development build, only --help and
 --version identify the local build; public commands are implemented but not a

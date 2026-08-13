@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/policy"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/policy"
 )
 
 type output struct {

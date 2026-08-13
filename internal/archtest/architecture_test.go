@@ -16,10 +16,10 @@ import (
 	"testing"
 )
 
-const modulePath = "github.com/lokomotifai/proofmark"
+const modulePath = "github.com/lokomotifai/permitmark"
 
 var allowedInternalImports = map[string][]string{
-	modulePath + "/cmd/proofmark":                {modulePath + "/internal/app"},
+	modulePath + "/cmd/permitmark":               {modulePath + "/internal/app"},
 	modulePath + "/internal/app":                 {modulePath + "/internal/execbroker", modulePath + "/internal/adapter/claudecode", modulePath + "/internal/dashboard", modulePath + "/internal/platform"},
 	modulePath + "/internal/adapter/claudecode":  {modulePath + "/internal/core"},
 	modulePath + "/internal/execbroker":          {modulePath + "/internal/core", modulePath + "/internal/policy", modulePath + "/internal/secret", modulePath + "/internal/redact", modulePath + "/internal/evidence", modulePath + "/internal/ipc"},

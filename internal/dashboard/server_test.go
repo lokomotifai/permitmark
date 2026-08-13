@@ -32,7 +32,7 @@ func validSnapshot() Snapshot {
 	return Snapshot{
 		Ready:      true,
 		Components: []Component{{Name: "policy", Status: "ready", Code: "ok"}},
-		Policy:     Policy{Label: "open-source local policy", Path: "/tmp/project/.proofmark/policy.yaml", Digest: strings.Repeat("a", 64), SchemaVersion: 1, Default: "deny", Rules: []PolicyRule{{ID: "local-read", Decision: "allow", Secrets: []string{"API_TOKEN"}}}},
+		Policy:     Policy{Label: "open-source local policy", Path: "/tmp/project/.permitmark/policy.yaml", Digest: strings.Repeat("a", 64), SchemaVersion: 1, Default: "deny", Rules: []PolicyRule{{ID: "local-read", Decision: "allow", Secrets: []string{"API_TOKEN"}}}},
 		Decisions:  []Decision{{Sequence: 1, Timestamp: "2026-08-12T10:00:00.000000000Z", PolicyRule: "local-read", SecretName: "API_TOKEN", Decision: "allow"}},
 		Integrity:  Integrity{SchemaVersion: SchemaVersion, Valid: true, ChainID: "019a0000-0000-7000-8000-000000000001", RecordsChecked: 1, FinalSequence: 1, ChainHead: strings.Repeat("b", 64), AnchorMatch: true},
 	}

@@ -1,7 +1,7 @@
 # Local build and verification output.
 /artifacts/
 /dist/
-/proofmark
+/permitmark
 *.test
 *.out
 
@@ -10,8 +10,8 @@
 .idea/
 .vscode/
 
-# Proofmark user state never belongs in a project.
-.proofmark/*.db
-.proofmark/*.db-wal
-.proofmark/*.db-shm
-.proofmark/runtime/
+# PermitMark user state never belongs in a project.
+.permitmark/*.db
+.permitmark/*.db-wal
+.permitmark/*.db-shm
+.permitmark/runtime/

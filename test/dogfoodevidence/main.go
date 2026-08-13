@@ -12,9 +12,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/platform"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 const (

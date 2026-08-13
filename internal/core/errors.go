@@ -22,7 +22,7 @@ type Error struct {
 }
 
 func (err *Error) Error() string {
-	return "proofmark: " + string(err.Code)
+	return "permitmark: " + string(err.Code)
 }
 
 func newError(code ErrorCode) error {

@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 func TestINV003StreamingRawBase64Redaction(t *testing.T) {
@@ -42,7 +42,7 @@ func TestINV003StreamingRawBase64Redaction(t *testing.T) {
 				if err := coordinator.Close(); err != nil {
 					t.Fatal("close redactor")
 				}
-				want := []byte("[PROOFMARK_REDACTED:EXAMPLE_API_KEY]")
+				want := []byte("[PERMITMARK_REDACTED:EXAMPLE_API_KEY]")
 				selected := stdout.Bytes()
 				other := stderr.Bytes()
 				if streamName == "stderr" {
@@ -78,7 +78,7 @@ func TestINV003StreamingRawBase64Redaction(t *testing.T) {
 	if closeErr := combinedWriter.Close(); closeErr != nil {
 		t.Fatal("close combined invariant redactor")
 	}
-	combinedWant := []byte("[PROOFMARK_REDACTED:LONG_FORM][PROOFMARK_REDACTED:SHORT_FORM][PROOFMARK_REDACTED:SHORT_FORM][PROOFMARK_REDACTED:A_SAME]")
+	combinedWant := []byte("[PERMITMARK_REDACTED:LONG_FORM][PERMITMARK_REDACTED:SHORT_FORM][PERMITMARK_REDACTED:SHORT_FORM][PERMITMARK_REDACTED:A_SAME]")
 	if !bytes.Equal(combined.Bytes(), combinedWant) {
 		t.Fatal("INV-003 overlap, same-value tie, repetition, or adjacency mismatch")
 	}
@@ -96,7 +96,7 @@ func TestINV003StreamingRawBase64Redaction(t *testing.T) {
 	}
 
 	testStreaming50MiB(t)
-	safeOutputDigest := sha256.Sum256([]byte("[PROOFMARK_REDACTED:EXAMPLE_API_KEY]"))
+	safeOutputDigest := sha256.Sum256([]byte("[PERMITMARK_REDACTED:EXAMPLE_API_KEY]"))
 	t.Logf("INV-003 PASS fixture_sha256=%x safe_output_sha256=%x patterns=raw,standard-padded,standard-unpadded,url-padded,url-unpadded representations=%d stream_split_cases=%d",
 		digest, safeOutputDigest, len(forms), covered)
 }
@@ -130,9 +130,9 @@ func TestDeterministicOverlapSameValueRepetitionAdjacencyAndBinary(t *testing.T)
 	if err := writer.Close(); err != nil {
 		t.Fatal("close redactor")
 	}
-	want := append([]byte{0xff, 0x00, 0x80, ':'}, []byte("[PROOFMARK_REDACTED:LONG]")...)
-	want = append(want, []byte("[PROOFMARK_REDACTED:SHORT][PROOFMARK_REDACTED:SHORT]")...)
-	want = append(want, []byte("[PROOFMARK_REDACTED:A_NAME]")...)
+	want := append([]byte{0xff, 0x00, 0x80, ':'}, []byte("[PERMITMARK_REDACTED:LONG]")...)
+	want = append(want, []byte("[PERMITMARK_REDACTED:SHORT][PERMITMARK_REDACTED:SHORT]")...)
+	want = append(want, []byte("[PERMITMARK_REDACTED:A_NAME]")...)
 	want = append(want, 0xfe)
 	if !bytes.Equal(output.Bytes(), want) {
 		t.Fatal("overlap, repetition, adjacency, or binary preservation mismatch")
@@ -155,7 +155,7 @@ func TestPrefixSuffixOverlapUsesLeftmostMatch(t *testing.T) {
 	if err := writer.Close(); err != nil {
 		t.Fatal("close input")
 	}
-	if got, want := output.String(), "[PROOFMARK_REDACTED:FIRST]mnopqr"; got != want {
+	if got, want := output.String(), "[PERMITMARK_REDACTED:FIRST]mnopqr"; got != want {
 		t.Fatal("leftmost overlap priority mismatch")
 	}
 }
@@ -210,8 +210,8 @@ func TestCoordinatorCopyConcurrentStreams(t *testing.T) {
 	if bytes.Contains(stdout.Bytes(), raw) || bytes.Contains(stderr.Bytes(), encoded) {
 		t.Fatal("coordinated copy retained a representation")
 	}
-	if !bytes.HasSuffix(stdout.Bytes(), []byte("[PROOFMARK_REDACTED:COPY_VALUE]")) ||
-		!bytes.HasPrefix(stderr.Bytes(), []byte("[PROOFMARK_REDACTED:COPY_VALUE]")) {
+	if !bytes.HasSuffix(stdout.Bytes(), []byte("[PERMITMARK_REDACTED:COPY_VALUE]")) ||
+		!bytes.HasPrefix(stderr.Bytes(), []byte("[PERMITMARK_REDACTED:COPY_VALUE]")) {
 		t.Fatal("coordinated copy replacement mismatch")
 	}
 }
@@ -241,7 +241,7 @@ func TestCoordinatorConcurrentWriters(t *testing.T) {
 	if err := coordinator.Close(); err != nil {
 		t.Fatal("close coordinator")
 	}
-	want := bytes.Repeat([]byte("[PROOFMARK_REDACTED:CONCURRENT]"), 100)
+	want := bytes.Repeat([]byte("[PERMITMARK_REDACTED:CONCURRENT]"), 100)
 	if !bytes.Equal(stdout.Bytes(), want) || !bytes.Equal(stderr.Bytes(), want) {
 		t.Fatal("concurrent stream mismatch")
 	}
@@ -354,7 +354,7 @@ func TestEntropyOptionOffByDefaultAndExactBoundaries(t *testing.T) {
 			}
 			want := input
 			if enabled {
-				want = []byte("![PROOFMARK_REDACTED:HIGH_ENTROPY]!")
+				want = []byte("![PERMITMARK_REDACTED:HIGH_ENTROPY]!")
 			}
 			if !bytes.Equal(output.Bytes(), want) {
 				t.Fatalf("entropy boundary mismatch enabled=%t split=%d", enabled, split)
@@ -404,7 +404,7 @@ func TestEntropyVocabularyLengthAndClassThresholds(t *testing.T) {
 			}
 			want := input
 			if testCase.redacted {
-				want = []byte("![PROOFMARK_REDACTED:HIGH_ENTROPY]!")
+				want = []byte("![PERMITMARK_REDACTED:HIGH_ENTROPY]!")
 			}
 			if !bytes.Equal(output.Bytes(), want) {
 				t.Fatal("entropy length or class threshold mismatch")
@@ -428,7 +428,7 @@ func TestEntropyDoesNotRewriteMatchedReplacementToken(t *testing.T) {
 	if err := writer.Close(); err != nil {
 		t.Fatal("close entropy redactor")
 	}
-	want := []byte("[PROOFMARK_REDACTED:" + name + "]")
+	want := []byte("[PERMITMARK_REDACTED:" + name + "]")
 	if !bytes.Equal(output.Bytes(), want) {
 		t.Fatal("entropy stage changed the exact matched replacement")
 	}
@@ -619,7 +619,7 @@ func oracleRedact(input []byte, patterns []oraclePattern) []byte {
 			offset++
 			continue
 		}
-		output = append(output, []byte("[PROOFMARK_REDACTED:")...)
+		output = append(output, []byte("[PERMITMARK_REDACTED:")...)
 		output = append(output, []byte(patterns[best].name)...)
 		output = append(output, ']')
 		offset += len(patterns[best].content)

@@ -94,9 +94,9 @@ func TestPreScenarioCommands(t *testing.T) {
 		want        string
 		wantTimeout bool
 	}{
-		{mode: "pre-stdout", want: "PROOFMARK_SYNTHETIC_STDOUT"},
-		{mode: "pre-stderr", want: "PROOFMARK_SYNTHETIC_STDERR"},
-		{mode: "pre-both", want: "PROOFMARK_SYNTHETIC_STDERR"},
+		{mode: "pre-stdout", want: "PERMITMARK_SYNTHETIC_STDOUT"},
+		{mode: "pre-stderr", want: "PERMITMARK_SYNTHETIC_STDERR"},
+		{mode: "pre-both", want: "PERMITMARK_SYNTHETIC_STDERR"},
 		{mode: "pre-child-nonzero", want: "exit 17"},
 		{mode: "pre-tool-timeout", want: "sleep 2", wantTimeout: true},
 		{mode: "pre-large", want: "52428800"},
@@ -151,7 +151,7 @@ func TestPostReplacementDoesNotReturnSyntheticSentinel(t *testing.T) {
 	if strings.Contains(stdout.String(), sentinel) {
 		t.Fatalf("updated output contains synthetic sentinel: %q", stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "PROOFMARK_PROBE_REPLACED_OUTPUT") {
+	if !strings.Contains(stdout.String(), "PERMITMARK_PROBE_REPLACED_OUTPUT") {
 		t.Fatalf("updated output lacks replacement marker: %q", stdout.String())
 	}
 }
@@ -256,7 +256,7 @@ func TestWriteSettingsUsesExecFormAndRestrictedMode(t *testing.T) {
 	if !bytes.Contains(content, []byte(`"args"`)) || !bytes.Contains(content, []byte(`"pre-ask"`)) {
 		t.Fatalf("settings do not contain exec-form args: %s", content)
 	}
-	if !bytes.Contains(content, []byte(`$(touch PROOFMARK_SHELL_INTERPRETED);*?`)) {
+	if !bytes.Contains(content, []byte(`$(touch PERMITMARK_SHELL_INTERPRETED);*?`)) {
 		t.Fatalf("settings do not contain literal shell-metacharacter argv: %s", content)
 	}
 	if bytes.Contains(content, []byte(`"command":"sh"`)) || bytes.Contains(content, []byte(`"command":"bash"`)) {

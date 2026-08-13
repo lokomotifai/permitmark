@@ -52,9 +52,9 @@ require_release_tools=${WP10_REQUIRE_RELEASE_TOOLS:-1}
 release_tools=unperformed_missing_checkpoint_N
 if command -v goreleaser >/dev/null 2>&1 && command -v govulncheck >/dev/null 2>&1 && command -v syft >/dev/null 2>&1 && test -n "${GOVULNDB:-}"; then
 	run make verify-release-tools
-	PROOFMARK_SOURCE_COMMIT=$(git rev-parse HEAD)
-	export PROOFMARK_SOURCE_COMMIT
-	run test "${#PROOFMARK_SOURCE_COMMIT}" -eq 40
+	PERMITMARK_SOURCE_COMMIT=$(git rev-parse HEAD)
+	export PERMITMARK_SOURCE_COMMIT
+	run test "${#PERMITMARK_SOURCE_COMMIT}" -eq 40
 	run goreleaser release --snapshot --clean
 	mv dist "$run_root/goreleaser-dist"
 	run scripts/verify-goreleaser-output.sh "${run_root#"$repository_root/"}/goreleaser-dist"
@@ -108,7 +108,7 @@ if test "$release_tools" = observed_pass; then
 fi
 
 {
-	printf 'kind=proofmark-wp10-snapshot-gate-v1\n'
+	printf 'kind=permitmark-wp10-snapshot-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

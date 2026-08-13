@@ -1,4 +1,4 @@
-// Package evidence implements Proofmark's immutable, signed evidence chain.
+// Package evidence implements PermitMark's immutable, signed evidence chain.
 package evidence
 
 import (
@@ -8,7 +8,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const (
@@ -69,7 +69,7 @@ type Anchor struct {
 	Hash     string `json:"hash"`
 }
 
-var ErrAnchorNotFound = errors.New("proofmark: evidence anchor not found")
+var ErrAnchorNotFound = errors.New("permitmark: evidence anchor not found")
 
 // AnchorStore is implemented by the native keychain adapter. Put must replace
 // one anchor atomically; Get must return ErrAnchorNotFound when absent.

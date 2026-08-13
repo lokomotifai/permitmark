@@ -15,14 +15,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 func TestINV010CrashMidInjection(t *testing.T) {
 	root := t.TempDir()
 	pidPath := filepath.Join(root, "child.pid")
 	helper := exec.Command(os.Args[0], "-test.run=^TestExecutorCrashHelper$")
-	helper.Env = append(os.Environ(), "PROOFMARK_WP07_CRASH_HELPER=1", "PROOFMARK_WP07_CHILD_PID="+pidPath)
+	helper.Env = append(os.Environ(), "PERMITMARK_WP07_CRASH_HELPER=1", "PERMITMARK_WP07_CHILD_PID="+pidPath)
 	var helperOutput bytes.Buffer
 	helper.Stdout = &helperOutput
 	helper.Stderr = &helperOutput
@@ -63,14 +63,14 @@ func TestINV010CrashMidInjection(t *testing.T) {
 }
 
 func TestExecutorCrashHelper(t *testing.T) {
-	if os.Getenv("PROOFMARK_WP07_CRASH_HELPER") != "1" {
+	if os.Getenv("PERMITMARK_WP07_CRASH_HELPER") != "1" {
 		return
 	}
-	pidPath := os.Getenv("PROOFMARK_WP07_CHILD_PID")
+	pidPath := os.Getenv("PERMITMARK_WP07_CHILD_PID")
 	if pidPath == "" {
 		t.Fatal("child pid path missing")
 	}
-	ticket := executionTicket(`printf '%s' "$$" > ` + strconv.Quote(pidPath) + `; sleep 30; printf '%s' "${PROOFMARK_SECRET_0}"`)
+	ticket := executionTicket(`printf '%s' "$$" > ` + strconv.Quote(pidPath) + `; sleep 30; printf '%s' "${PERMITMARK_SECRET_0}"`)
 	value := fixtures.SyntheticValue("wp07-executor-crash")
 	if _, err := ExecuteClaimed(context.Background(), ticket, executionValues{"ALPHA_SECRET": value}, func(context.Context) error { return nil }, &bytes.Buffer{}, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)

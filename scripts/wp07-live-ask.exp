@@ -57,7 +57,7 @@ expect {
     }
     -exact "Approve the synthetic WP-07 ask probe." {
         if {$approval_seen != 0} {
-            puts stderr "duplicate Proofmark approval prompt"
+            puts stderr "duplicate PermitMark approval prompt"
             exit 1
         }
         set approval_seen 1
@@ -65,7 +65,7 @@ expect {
         send -- "\r"
         exp_continue
     }
-    -exact "ask:\[PROOFMARK_REDACTED:WP07_LIVE_SECRET\]" {
+    -exact "ask:\[PERMITMARK_REDACTED:WP07_LIVE_SECRET\]" {
         exp_continue
     }
     eof {
@@ -83,7 +83,7 @@ expect {
             after 500
             send -- "\r"
         }
-        if {$approval_seen == 1 && $execution_seen == 0 && [file_contains $debug_path "ask:\[PROOFMARK_REDACTED:WP07_LIVE_SECRET\]"]} {
+        if {$approval_seen == 1 && $execution_seen == 0 && [file_contains $debug_path "ask:\[PERMITMARK_REDACTED:WP07_LIVE_SECRET\]"]} {
             set execution_seen 1
             after 5000
             send -- "\004"

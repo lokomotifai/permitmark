@@ -13,7 +13,7 @@ export CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off GOSUMDB=off
 export GOFLAGS=-mod=readonly GOENV=off GOTELEMETRY=off
 unset GOEXPERIMENT
 
-temporary=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-wp12-gate.XXXXXXXX")
+temporary=$(mktemp -d "${TMPDIR:-/tmp}/permitmark-wp12-gate.XXXXXXXX")
 chmod 0700 "$temporary"
 trap 'rm -rf "$temporary"' EXIT HUP INT TERM
 signature="$temporary/codesign.txt"

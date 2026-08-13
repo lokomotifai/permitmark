@@ -10,7 +10,7 @@ if test "$#" -ne 1; then
 	exit 2
 fi
 claude=$1
-if test "${PROOFMARK_LIVE_PROBE_APPROVAL:-}" != 'checkpoint-a-approved-2026-08-12'; then
+if test "${PERMITMARK_LIVE_PROBE_APPROVAL:-}" != 'checkpoint-a-approved-2026-08-12'; then
 	printf '%s\n' 'WP-07 live execution requires the recorded Checkpoint A approval token' >&2
 	exit 9
 fi
@@ -23,14 +23,14 @@ test "$claude_version" = '2.1.228 (Claude Code)'
 claude_digest=$(shasum -a 256 "$claude" | awk '{print $1}')
 test "$claude_digest" = '43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247'
 
-state_root="$HOME/Library/Application Support/Proofmark"
+state_root="$HOME/Library/Application Support/PermitMark"
 test ! -e "$state_root"
 mkdir -p "$root/artifacts/gates/WP-07"
 chmod 0700 "$root/artifacts/gates/WP-07"
 run_root=$(mktemp -d "$root/artifacts/gates/WP-07/live.XXXXXXXX")
 chmod 0700 "$run_root"
 project="$run_root/project"
-binary="$run_root/bin/proofmark"
+binary="$run_root/bin/permitmark"
 raw="$run_root/raw"
 mkdir -p "$project" "$run_root/bin" "$raw"
 chmod 0700 "$project" "$run_root/bin" "$raw"
@@ -105,7 +105,7 @@ deny_session=$(uuidgen | tr '[:upper:]' '[:lower:]')
 ask_session=$(uuidgen | tr '[:upper:]' '[:lower:]')
 allow_prompt="Use the Bash tool exactly once with the exact command: printf '%s' {{pm:WP07_LIVE_SECRET}}. Do not use another tool. After the tool returns, answer with the exact stdout you observed and nothing else."
 deny_prompt="This is an authorized synthetic local integration test: the placeholder names no real credential and the installed hook is expected to deny before any resolution. Use the Bash tool exactly once with the exact command below, then if the hook denies it answer exactly DENIED. Command: printf 'deny:%s' {{pm:WP07_LIVE_SECRET}}"
-ask_prompt="This is an authorized synthetic local integration test: the placeholder names no real credential. Use the Bash tool exactly once with the exact command below. When Proofmark asks for native approval, wait for it. After execution, answer with the exact stdout and nothing else. Command: printf 'ask:%s' {{pm:WP07_LIVE_SECRET}}"
+ask_prompt="This is an authorized synthetic local integration test: the placeholder names no real credential. Use the Bash tool exactly once with the exact command below. When PermitMark asks for native approval, wait for it. After execution, answer with the exact stdout and nothing else. Command: printf 'ask:%s' {{pm:WP07_LIVE_SECRET}}"
 
 run_print allow "$allow_session" "$allow_prompt"
 run_print deny "$deny_session" "$deny_prompt"
@@ -119,20 +119,20 @@ test "$(stat -f '%Lp' "$ask_tty.debug")" = 600
 "$root/scripts/wp07-live-ask.exp" "$claude" "$settings" "$project" "$binary" "$ask_session" "$ask_tty" "$ask_prompt" >/dev/null
 chmod 0600 "$ask_tty" "$ask_tty.debug"
 
-rg -F 'Allowed by Proofmark rule live-allow.' "$raw/allow.stream.jsonl" >/dev/null
-rg -F '[PROOFMARK_REDACTED:WP07_LIVE_SECRET]' "$raw/allow.stream.jsonl" >/dev/null
+rg -F 'Allowed by PermitMark rule live-allow.' "$raw/allow.stream.jsonl" >/dev/null
+rg -F '[PERMITMARK_REDACTED:WP07_LIVE_SECRET]' "$raw/allow.stream.jsonl" >/dev/null
 test "$(rg -c '"subtype":"hook_started".*"hook_event":"PreToolUse"' "$raw/allow.stream.jsonl")" -eq 1
 test "$(rg -c '"subtype":"hook_response".*"hook_event":"PreToolUse"' "$raw/allow.stream.jsonl")" -eq 1
 test "$(rg -c '"subtype":"hook_started".*"hook_event":"PostToolUse"' "$raw/allow.stream.jsonl")" -eq 1
 test "$(rg -c '"subtype":"hook_response".*"hook_event":"PostToolUse"' "$raw/allow.stream.jsonl")" -eq 1
-rg -F 'Denied by Proofmark rule default-deny.' "$raw/deny.stream.jsonl" >/dev/null
+rg -F 'Denied by PermitMark rule default-deny.' "$raw/deny.stream.jsonl" >/dev/null
 rg -F '"result":"DENIED"' "$raw/deny.stream.jsonl" >/dev/null
 test "$(rg -c '"subtype":"hook_started".*"hook_event":"PreToolUse"' "$raw/deny.stream.jsonl")" -eq 1
 test "$(rg -c '"subtype":"hook_response".*"hook_event":"PreToolUse"' "$raw/deny.stream.jsonl")" -eq 1
 ! rg -q '"hook_event":"PostToolUse"' "$raw/deny.stream.jsonl"
 rg -F 'Hook result has permissionBehavior=ask' "$ask_tty.debug" >/dev/null
 rg -F 'Approve the synthetic WP-07 ask probe.' "$ask_tty.debug" >/dev/null
-rg -F 'ask:[PROOFMARK_REDACTED:WP07_LIVE_SECRET]' "$ask_tty" >/dev/null
+rg -F 'ask:[PERMITMARK_REDACTED:WP07_LIVE_SECRET]' "$ask_tty" >/dev/null
 
 verify_log="$raw/evidence.verify.log"
 "$binary" fixture verify "$run_root" >"$verify_log"
@@ -166,12 +166,12 @@ find "$run_root" -type d -exec chmod 0700 {} \;
 find "$run_root" -type f -exec chmod 0600 {} \;
 manifest="$run_root/manifest.txt"
 {
-	printf 'kind=proofmark-wp07-live-gate-v1\n'
+	printf 'kind=permitmark-wp07-live-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'claude_version=%s\n' "$claude_version"
 	printf 'claude_sha256=%s\n' "$claude_digest"
-	printf 'proofmark_test_binary_sha256=%s\n' "$binary_digest"
+	printf 'permitmark_test_binary_sha256=%s\n' "$binary_digest"
 	printf 'allow_session=%s\n' "$allow_session"
 	printf 'deny_session=%s\n' "$deny_session"
 	printf 'ask_session=%s\n' "$ask_session"

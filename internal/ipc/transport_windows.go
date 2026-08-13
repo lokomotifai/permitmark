@@ -198,7 +198,7 @@ func currentUserSID() (*windows.SID, error) {
 }
 
 func validPipeName(endpoint string) bool {
-	if !strings.HasPrefix(endpoint, `\\.\pipe\proofmark-`) || len(endpoint) > 240 {
+	if !strings.HasPrefix(endpoint, `\\.\pipe\permitmark-`) || len(endpoint) > 240 {
 		return false
 	}
 	for _, character := range endpoint[len(`\\.\pipe\`):] {

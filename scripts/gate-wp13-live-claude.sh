@@ -5,7 +5,7 @@ umask 077
 repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repository_root"
 
-if test "${PROOFMARK_WP13_LIVE_CLAUDE_APPROVAL:-}" != 'approved-2026-08-13-exact-candidate-synthetic'; then
+if test "${PERMITMARK_WP13_LIVE_CLAUDE_APPROVAL:-}" != 'approved-2026-08-13-exact-candidate-synthetic'; then
 	printf '%s\n' 'WP-13 live Claude gate requires the recorded bounded approval token' >&2
 	exit 9
 fi
@@ -31,10 +31,10 @@ test "$(shasum -a 256 "$WP13_LIVE_CANDIDATE" | awk '{print $1}')" = "$candidate_
 test "$("$WP13_LIVE_CLAUDE_BIN" --version)" = '2.1.231 (Claude Code)'
 test "$(shasum -a 256 "$WP13_LIVE_CLAUDE_BIN" | awk '{print $1}')" = "$claude_digest"
 
-state_root="$HOME/Library/Application Support/Proofmark"
+state_root="$HOME/Library/Application Support/PermitMark"
 test ! -e "$state_root"
-if pgrep -f 'proofmark __broker serve' >/dev/null 2>&1; then
-	printf '%s\n' 'WP-13 live Claude gate requires no running Proofmark process' >&2
+if pgrep -f 'permitmark __broker serve' >/dev/null 2>&1; then
+	printf '%s\n' 'WP-13 live Claude gate requires no running PermitMark process' >&2
 	exit 2
 fi
 
@@ -82,7 +82,7 @@ test "$(stat -f '%Lp' "$observation")" = 600
 jq -e \
 	--arg candidate "$candidate_digest" '
 	.schema_version == 1 and
-	.kind == "proofmark-wp13-clean-user-live-claude-maker-v1" and
+	.kind == "permitmark-wp13-clean-user-live-claude-maker-v1" and
 	.candidate_sha256 == $candidate and
 	.candidate_unchanged == true and
 	.allow == "PASS;production-hook-and-ticket" and
@@ -105,15 +105,15 @@ done <"$run_root/live-claude/session-ids.txt"
 
 test "$(shasum -a 256 "$WP13_LIVE_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
 test ! -e "$state_root"
-if pgrep -f 'proofmark __broker serve' >/dev/null 2>&1; then
-	printf '%s\n' 'Proofmark process remained after WP-13 live Claude cleanup' >&2
+if pgrep -f 'permitmark __broker serve' >/dev/null 2>&1; then
+	printf '%s\n' 'PermitMark process remained after WP-13 live Claude cleanup' >&2
 	exit 1
 fi
 
 rm -f "$helper"
 manifest="$run_root/manifest.txt"
 {
-	printf 'kind=proofmark-wp13-live-claude-maker-v1\n'
+	printf 'kind=permitmark-wp13-live-claude-maker-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'candidate_source_commit=988e07d2a2ab25831becaaa86721942a65d706de\n'

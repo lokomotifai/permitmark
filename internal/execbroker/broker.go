@@ -14,9 +14,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/policy"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/policy"
 )
 
 type EvidenceStore interface {
@@ -176,7 +176,7 @@ func (broker *Broker) newTicketID(timestamp time.Time) (string, error) {
 	return newUUIDv7(timestamp, broker.config.Random)
 }
 
-var ErrEvidenceUnavailable = errors.New("proofmark broker: evidence unavailable")
+var ErrEvidenceUnavailable = errors.New("permitmark broker: evidence unavailable")
 
 type validatedRequest struct {
 	agent        core.AgentID
@@ -269,12 +269,12 @@ func resultResponse(result StoredResult, duplicate bool, userReason string) Eval
 }
 
 func newDeliveryKey(agent core.AgentID, session core.SessionID, task core.TaskID) string {
-	return hashFields("proofmark-delivery-key-v1\x00", agent.String(), session.String(), task.String())
+	return hashFields("permitmark-delivery-key-v1\x00", agent.String(), session.String(), task.String())
 }
 func requestFingerprint(request EvaluateRequest) string {
 	fields := []string{request.Agent, request.Session, request.Task, request.WorkingDir, request.ExplicitPolicyPath, request.OriginalCommand, boolString(request.EntropyOptIn)}
 	fields = append(fields, request.DirectArguments...)
-	return hashFields("proofmark-request-fingerprint-v1\x00", fields...)
+	return hashFields("permitmark-request-fingerprint-v1\x00", fields...)
 }
 func hashFields(domain string, fields ...string) string {
 	hasher := sha256.New()

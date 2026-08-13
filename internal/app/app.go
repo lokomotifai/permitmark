@@ -1,4 +1,4 @@
-// Package app owns the Proofmark command-line boundary.
+// Package app owns the PermitMark command-line boundary.
 package app
 
 import (
@@ -15,21 +15,21 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/adapter/claudecode"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/adapter/claudecode"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/platform"
 )
 
-const helpText = `Proofmark governs local secret access and produces verifiable evidence.
+const helpText = `PermitMark governs local secret access and produces verifiable evidence.
 
 Usage:
-  proofmark --help
-  proofmark --version
-  proofmark init [--policy PATH] [--claude-scope project|local|user]
-  proofmark set NAME
-  proofmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
-  proofmark verify [--json]
-  proofmark dashboard [--port PORT] [--open]
+  permitmark --help
+  permitmark --version
+  permitmark init [--policy PATH] [--claude-scope project|local|user]
+  permitmark set NAME
+  permitmark run [--policy PATH] [--scan-high-entropy] [--agent AGENT] [--task TASK] -- COMMAND [ARG...]
+  permitmark verify [--json]
+  permitmark dashboard [--port PORT] [--open]
 
 No public release exists yet. In this development build, only --help and
 --version identify the local build; public commands are implemented but not a
@@ -85,7 +85,7 @@ func RunIO(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if len(args) == 1 && args[0] == "--version" {
 		_, _ = fmt.Fprintf(
 			stdout,
-			"proofmark %s (%s, %s, %s/%s)\n",
+			"permitmark %s (%s, %s, %s/%s)\n",
 			Version,
 			Commit,
 			runtime.Version(),
@@ -136,17 +136,17 @@ func runHook(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 
 func runPreHook(input claudecode.Input, entropy bool, stdout, stderr io.Writer) int {
 	if !strings.Contains(input.ToolInput.Command, "{{pm:") {
-		return writePre(stdout, stderr, claudecode.Allow, "No Proofmark placeholder present.", claudecode.WithCommand(input.ToolInput, input.ToolInput.Command))
+		return writePre(stdout, stderr, claudecode.Allow, "No PermitMark placeholder present.", claudecode.WithCommand(input.ToolInput, input.ToolInput.Command))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	client, err := productionClient(ctx)
 	if err != nil {
-		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: broker unavailable.", claudecode.BashInput{})
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark: broker unavailable.", claudecode.BashInput{})
 	}
 	response, err := client.EvaluateAndIssue(ctx, execbroker.EvaluateRequest{Agent: "claude-code", Session: input.SessionID, Task: input.ToolUseID, WorkingDir: input.CWD, OriginalCommand: input.ToolInput.Command, EntropyOptIn: entropy})
 	if err != nil {
-		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: governed request unavailable.", claudecode.BashInput{})
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark: governed request unavailable.", claudecode.BashInput{})
 	}
 	switch response.Decision {
 	case "allow", "ask":
@@ -155,26 +155,26 @@ func runPreHook(input claudecode.Input, entropy bool, stdout, stderr io.Writer) 
 			expectedState = string(execbroker.StateIssuedAsk)
 		}
 		if response.TicketState != expectedState {
-			return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: execution ticket is no longer claimable.", claudecode.BashInput{})
+			return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark: execution ticket is no longer claimable.", claudecode.BashInput{})
 		}
 		command, err := claudecode.TicketCommand(response.TicketID)
 		if err != nil {
-			return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: invalid execution ticket.", claudecode.BashInput{})
+			return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark: invalid execution ticket.", claudecode.BashInput{})
 		}
 		decision := claudecode.Allow
-		reason := "Allowed by Proofmark rule " + response.PolicyRule + "."
+		reason := "Allowed by PermitMark rule " + response.PolicyRule + "."
 		if response.Decision == "ask" {
 			decision = claudecode.Ask
 			reason = response.UserReason
 			if reason == "" {
-				reason = "Approval required by Proofmark rule " + response.PolicyRule + "."
+				reason = "Approval required by PermitMark rule " + response.PolicyRule + "."
 			}
 		}
 		return writePre(stdout, stderr, decision, reason, claudecode.WithCommand(input.ToolInput, command))
 	case "deny":
-		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark rule "+response.PolicyRule+".", claudecode.BashInput{})
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark rule "+response.PolicyRule+".", claudecode.BashInput{})
 	default:
-		return writePre(stdout, stderr, claudecode.Deny, "Denied by Proofmark: invalid broker response.", claudecode.BashInput{})
+		return writePre(stdout, stderr, claudecode.Deny, "Denied by PermitMark: invalid broker response.", claudecode.BashInput{})
 	}
 }
 
@@ -311,7 +311,7 @@ func writeHookJSON(stdout, stderr io.Writer, encoded []byte) int {
 }
 
 func hookContractError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: unsupported Claude Code hook contract: governed command blocked\n")
+	_, _ = io.WriteString(stderr, "permitmark: unsupported Claude Code hook contract: governed command blocked\n")
 	return 2
 }
 
@@ -340,11 +340,11 @@ func EnsureBroker(ctx context.Context) error {
 }
 
 func brokerError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: broker unavailable; command not executed: unavailable\n")
+	_, _ = io.WriteString(stderr, "permitmark: broker unavailable; command not executed: unavailable\n")
 	return 8
 }
 
 func usageError(stderr io.Writer, message string) int {
-	_, _ = fmt.Fprintf(stderr, "proofmark: usage error: %s\n", message)
+	_, _ = fmt.Fprintf(stderr, "permitmark: usage error: %s\n", message)
 	return 2
 }

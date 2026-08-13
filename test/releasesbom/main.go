@@ -1,5 +1,5 @@
 // Command releasesbom emits a deterministic SPDX 2.3 JSON document from the
-// Go build information in one cross-platform Proofmark binary.
+// Go build information in one cross-platform PermitMark binary.
 package main
 
 import (
@@ -77,7 +77,7 @@ func main() {
 		fatal(errors.New("releasesbom: invalid arguments"))
 	}
 	info, err := buildinfo.ReadFile(binary)
-	if err != nil || info.Path != "github.com/lokomotifai/proofmark/cmd/proofmark" {
+	if err != nil || info.Path != "github.com/lokomotifai/permitmark/cmd/permitmark" {
 		fatal(errors.New("releasesbom: unexpected Go build information"))
 	}
 	binaryBytes, err := os.ReadFile(binary)
@@ -88,9 +88,9 @@ func main() {
 	rootID := spdxID(info.Main.Path)
 	documentValue := document{
 		SPDXVersion: "SPDX-2.3", DataLicense: "CC0-1.0", SPDXID: "SPDXRef-DOCUMENT",
-		Name: "proofmark-" + artifact, DocumentNamespace: "urn:proofmark:sbom:sha256:" + hex.EncodeToString(binaryDigest[:]),
+		Name: "permitmark-" + artifact, DocumentNamespace: "urn:permitmark:sbom:sha256:" + hex.EncodeToString(binaryDigest[:]),
 		Comment:           "source_commit=" + commit + "; artifact=" + artifact,
-		CreationInfo:      creationInfo{Created: created, Creators: []string{"Tool: proofmark-releasesbom-v1"}},
+		CreationInfo:      creationInfo{Created: created, Creators: []string{"Tool: permitmark-releasesbom-v1"}},
 		DocumentDescribes: []string{rootID},
 	}
 	documentValue.Packages = append(documentValue.Packages, newPackage(info.Main.Path, version, rootID, "Apache-2.0", hex.EncodeToString(binaryDigest[:])))

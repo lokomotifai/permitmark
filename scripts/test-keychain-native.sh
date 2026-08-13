@@ -21,7 +21,7 @@ url_padded=$(printf '%s' "$standard_padded" | tr '+/' '-_')
 url_raw=$(printf '%s' "$url_padded" | sed 's/=*$//')
 
 cd "$repository_root"
-go test -tags=proofmark_native_keychain -c -o "$binary" ./test/platform
+go test -tags=permitmark_native_keychain -c -o "$binary" ./test/platform
 chmod 0700 "$binary"
 binary_digest=$(shasum -a 256 "$binary" | awk '{print $1}')
 
@@ -38,7 +38,7 @@ binary_digest=$(shasum -a 256 "$binary" | awk '{print $1}')
 chmod 0600 "$identity_log"
 
 set +e
-PROOFMARK_NATIVE_TEST_SEED="$seed" "$binary" \
+PERMITMARK_NATIVE_TEST_SEED="$seed" "$binary" \
 	-test.v -test.run '^TestNativeKeychainRoundTrip$' -test.count=1 >"$log" 2>&1
 native_status=$?
 set -e
@@ -64,7 +64,7 @@ fi
 rm -f "$binary"
 
 {
-	printf 'kind=proofmark-wp03-native-v1\n'
+	printf 'kind=permitmark-wp03-native-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'go_version=%s\n' "$(go version)"

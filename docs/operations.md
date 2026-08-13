@@ -4,24 +4,25 @@ This document describes the v1 state contract. The native keychain, local
 identity, platform state, evidence database, public CLI, and broker recovery are
 implemented and gated locally. The read-only loopback dashboard is integrated.
 Local snapshot release artifacts are reproducible and publish-disabled. An
-exact Developer ID macOS arm64 candidate passed independent WP-13 technical
-conformance and clean-user installation; it is not notarized or publicly
-supported. The selected initial distribution scope is macOS arm64 private
-technical preview only. The other four targets remain unsupported unsigned
+exact pre-rename Proofmark Developer ID macOS arm64 candidate passed independent
+WP-13 technical conformance and clean-user installation. PermitMark must repeat
+that signed qualification and is not notarized or publicly supported. The
+selected initial distribution target remains macOS arm64 private technical
+preview only after requalification. The other four targets remain unsupported unsigned
 cross-built previews outside that scope until their platform and signing
 observations listed below are complete.
 
 ## Persistent locations
 
-Proofmark state is per user and never belongs in a project repository:
+PermitMark state is per user and never belongs in a project repository:
 
 | Platform | State root |
 | --- | --- |
-| macOS | `~/Library/Application Support/Proofmark` |
-| Linux | `$XDG_STATE_HOME/proofmark`, otherwise `~/.local/state/proofmark` |
-| Windows | `%LOCALAPPDATA%\Proofmark` |
+| macOS | `~/Library/Application Support/PermitMark` |
+| Linux | `$XDG_STATE_HOME/permitmark`, otherwise `~/.local/state/permitmark` |
+| Windows | `%LOCALAPPDATA%\PermitMark` |
 
-Project files are limited to `.proofmark/policy.yaml`, merged Claude Code
+Project files are limited to `.permitmark/policy.yaml`, merged Claude Code
 settings at the user-selected scope, and a bounded name-only section in
 `CLAUDE.md`. Secret values and private signing material live only in the native
 OS keychain.
@@ -84,7 +85,7 @@ A database copy without its corresponding keychain entries is not a usable
 recovery. Never edit evidence rows, rewrite a predecessor, delete a bad tail, or
 generate a replacement signing seed for an existing chain.
 
-Native keychain backup and migration behavior is platform-owned. Proofmark does
+Native keychain backup and migration behavior is platform-owned. PermitMark does
 not export values or private keys. A machine migration that cannot preserve the
 signing identity and keychain entries starts a distinct chain after explicit
 operator action; v1 has no signing-key rotation.
@@ -102,10 +103,10 @@ operator action; v1 has no signing-key rotation.
 - A malformed current policy blocks that request. A last-valid snapshot may be
   displayed by the dashboard but is never used to enforce the malformed file.
 
-Start with `proofmark verify`. If verification succeeds but the broker is gone,
-the next `proofmark run` or Claude hook starts one broker under the per-user
-startup lock. Re-running `proofmark init` revalidates state, refreshes only the
-bounded Proofmark project sections, and reconnects to the broker. It does not
+Start with `permitmark verify`. If verification succeeds but the broker is gone,
+the next `permitmark run` or Claude hook starts one broker under the per-user
+startup lock. Re-running `permitmark init` revalidates state, refreshes only the
+bounded PermitMark project sections, and reconnects to the broker. It does not
 replace an existing identity or reset evidence.
 
 If `verify` reports an anchor mismatch, schema error, corruption, or a missing
@@ -120,7 +121,7 @@ file-backed value, or runs the original placeholder command.
 
 ## Local dashboard
 
-Run `proofmark dashboard` after initialization. It prints the exact local URL
+Run `permitmark dashboard` after initialization. It prints the exact local URL
 and `ready: true` or `ready: false`; it does not keep the invoking terminal
 attached. The broker owns the listener and stops it during graceful broker
 shutdown. The default is `127.0.0.1:3219`; `--port` accepts one decimal port
@@ -148,7 +149,7 @@ verifies the signed chain and keychain anchor before displaying recent rows.
 It never reads ticket commands, child output, environments, transcripts,
 managed values, policy reasons, or signing seeds. If a selected port or project
 differs from the running dashboard, stop/restart the broker before starting the
-new selection; Proofmark does not silently move the listener.
+new selection; PermitMark does not silently move the listener.
 
 ## Evidence verification failures
 
@@ -163,7 +164,7 @@ operator investigation and blocks governed execution.
 
 The schema-version-1 compatibility fixtures and independent consumer live in
 `contracts/evidence/v1` and `test/consumer`. Their stable two-record chain head
-is `017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab`.
+is `15276897294b9d080f4e46b426c29251f210dbb2d22bf918abff160dcd27ab0b`.
 
 ## Platform prerequisites
 
@@ -173,7 +174,7 @@ unlocked user collection. Windows requires Credential Manager; Claude governance
 in v1 additionally requires Git Bash. Missing, locked, headless, or incompatible
 prerequisites fail closed and are not replaced with another backend.
 
-Proofmark uses only the dependency's silent native-default constructor. It does
+PermitMark uses only the dependency's silent native-default constructor. It does
 not enable its optional command-line route, install another provider, or retry
 through files, environment, clipboard, prompts, argv, or a remote service.
 Native backend errors are reduced to `not_found`, `locked`, `unavailable`,
@@ -183,7 +184,7 @@ macOS Keychain items are associated with the creating binary's code identity.
 The native gate proves an in-process set/get/delete round trip for the exact
 unsigned local test binary and records its signing observation. Rebuilding an
 unsigned or ad-hoc binary can change its identity, so revised WP-12 synthetic
-qualification and release binaries require one stable Apple Team ID. Proofmark
+qualification and release binaries require one stable Apple Team ID. PermitMark
 deliberately does not use the native dependency's alternate command-line
 behavior to work around this.
 
@@ -221,7 +222,7 @@ sequence, typed error code, and duration. They never record commands, hook JSON,
 policy reason text, environment maps, child output, values, signing seeds,
 transcript paths, dashboard bodies, or raw keychain errors.
 
-Run `proofmark verify` before and after an observed incident. Preserve the
+Run `permitmark verify` before and after an observed incident. Preserve the
 relevant binary digest and secret-free state files locally. Do not upload
 artifacts, contact a third party, or publish a finding without the applicable
 authorization checkpoint.

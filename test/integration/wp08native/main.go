@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/app"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/platform"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/app"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 type verification struct {
@@ -57,7 +57,7 @@ func main() {
 }
 
 func runHarness() error {
-	root, createRootErr := os.MkdirTemp("", "proofmark-wp08-native.")
+	root, createRootErr := os.MkdirTemp("", "permitmark-wp08-native.")
 	if createRootErr != nil {
 		return createRootErr
 	}
@@ -66,7 +66,7 @@ func runHarness() error {
 		return chmodErr
 	}
 	project := filepath.Join(root, "project")
-	for _, directory := range []string{project, filepath.Join(project, ".proofmark")} {
+	for _, directory := range []string{project, filepath.Join(project, ".permitmark")} {
 		if mkdirErr := os.MkdirAll(directory, 0o700); mkdirErr != nil {
 			return mkdirErr
 		}
@@ -76,7 +76,7 @@ func runHarness() error {
 		return pathsErr
 	}
 	if _, stateErr := os.Lstat(paths.StateRoot); !errors.Is(stateErr, os.ErrNotExist) {
-		return errors.New("production Proofmark state already exists; native harness refused to modify it")
+		return errors.New("production PermitMark state already exists; native harness refused to modify it")
 	}
 	if mkdirStateErr := os.MkdirAll(paths.StateRoot, 0o700); mkdirStateErr != nil {
 		return mkdirStateErr
@@ -99,7 +99,7 @@ func runHarness() error {
 	}
 	defer secret.Zero(value)
 	policy := fmt.Sprintf("version: 1\ndefault: deny\nrules:\n  - id: native-quickstart\n    command: '*{{pm:%s}}*'\n    secrets:\n      - %s\n    decision: allow\n    reason: Allow the isolated native quick-start fixture.\n", name, name)
-	if policyWriteErr := os.WriteFile(filepath.Join(project, ".proofmark", "policy.yaml"), []byte(policy), 0o600); policyWriteErr != nil {
+	if policyWriteErr := os.WriteFile(filepath.Join(project, ".permitmark", "policy.yaml"), []byte(policy), 0o600); policyWriteErr != nil {
 		return policyWriteErr
 	}
 	claudePrefix := []byte("# Existing project guidance\n\nPreserve this line.\n")
@@ -126,17 +126,17 @@ func runHarness() error {
 		return stdout.Bytes(), stderr.Bytes(), code, nil
 	}
 	stdout, stderr, code, commandErr := run(nil, "init")
-	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Contains(stdout, []byte("proofmark: initialized")) {
+	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Contains(stdout, []byte("permitmark: initialized")) {
 		return fmt.Errorf("init code=%d stderr=%q err=%v", code, stderr, commandErr)
 	}
 	stdout, stderr, code, commandErr = run(append(append([]byte(nil), value...), '\n'), "set", name)
-	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Equal(stdout, []byte("proofmark: stored "+name+"\n")) {
+	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Equal(stdout, []byte("permitmark: stored "+name+"\n")) {
 		return fmt.Errorf("set code=%d stderr=%q err=%v", code, stderr, commandErr)
 	}
 	marker := filepath.Join(project, "shell-must-not-create")
 	literal := "literal;$(touch " + marker + ")|{{pm:" + name + "}}"
 	stdout, stderr, code, commandErr = run(nil, "run", "--", executable, "__fixture-output", literal)
-	wantOutput := "literal;$(touch " + marker + ")|[PROOFMARK_REDACTED:" + name + "]"
+	wantOutput := "literal;$(touch " + marker + ")|[PERMITMARK_REDACTED:" + name + "]"
 	if commandErr != nil || code != 0 || len(stderr) != 0 || string(stdout) != wantOutput {
 		return fmt.Errorf("direct output code=%d stdout=%q stderr=%q err=%v", code, stdout, stderr, commandErr)
 	}

@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/lokomotifai/proofmark/internal/app"
+	"github.com/lokomotifai/permitmark/internal/app"
 )
 
 func main() {

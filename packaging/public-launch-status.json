@@ -2,7 +2,9 @@
   "schema_version": 1,
   "public_launch_status": "blocked",
   "technical_candidate": {
-    "status": "observed",
+    "status": "historical-invalidated-by-name-migration",
+    "product_name_at_observation": "Proofmark",
+    "replacement_product_name": "PermitMark",
     "gate_source_commit": "eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6",
     "candidate_source_commit": "988e07d2a2ab25831becaaa86721942a65d706de",
     "candidate_sha256": "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60",
@@ -13,6 +15,8 @@
     "status": "observed",
     "repository": "lokomotifai/proofmark",
     "url": "https://github.com/lokomotifai/proofmark",
+    "rename_target": "lokomotifai/permitmark",
+    "rename_status": "pending",
     "visibility": "private",
     "empty": true,
     "branch_count": 0,
@@ -26,19 +30,31 @@
     }
   },
   "preliminary_trademark_screening": {
-    "status": "conflicts-found-not-clearance",
+    "status": "permitmark-exact-name-no-results-not-clearance",
+    "selected_name": "PermitMark",
+    "former_name": "Proofmark",
     "legal_clearance": false,
     "public_name_frozen": false,
-    "uspto_live_exact_serial": "99477001",
-    "ukipo_registered_exact": "UK00003603405",
-    "ukipo_registered_similar": "UK00003974740",
+    "permitmark_tmview_exact": "no-results-observed",
+    "permitmark_uspto_exact": "no-results-observed",
+    "permitmark_wipo_madrid_exact": "no-results-observed",
+    "former_proofmark_uspto_live_exact_serial": "99477001",
+    "former_proofmark_ukipo_registered_exact": "UK00003603405",
+    "former_proofmark_ukipo_registered_similar": "UK00003974740",
     "report": "docs/trademark-screening.md",
     "evidence": {
-      "digest": "274432d08556edce434a7cee484c073c62aa115b8c87299d8b1fa3f1e519e8b8",
-      "observed_at": "2026-08-13T20:50:44Z"
+      "digest": null,
+      "observed_at": "2026-08-14"
     }
   },
   "checkpoints": [
+    {
+      "id": "permitmark_requalification",
+      "status": "unperformed",
+      "evidence": null,
+      "requires_user": true,
+      "next_action": "Commit the rename, produce a fresh PermitMark Developer ID candidate, and repeat every invalidated independent security and release gate before restoring a technical-candidate claim."
+    },
     {
       "id": "exact_candidate_live_claude_walkthrough",
       "status": "observed",
@@ -81,7 +97,7 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Obtain qualified counsel review of USPTO 99477001, UKIPO UK00003603405/UK00003974740, related market uses, territories, classes, and retain-or-rename options before freezing a public name."
+      "next_action": "Obtain qualified counsel review of PermitMark similarity, common-law use, intended territories/classes, registrability, and filing strategy before freezing the public name."
     },
     {
       "id": "disclosure_route",

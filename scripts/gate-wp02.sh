@@ -38,7 +38,7 @@ go run ./test/integration/policygate "$repository_root/contracts/policy/v1/valid
 chmod 0600 "$decision_output"
 cmp "$repository_root/contracts/policy/v1/decision-table.golden.json" "$decision_output"
 
-go list -deps -f '{{if and .Module (ne .Module.Path "github.com/lokomotifai/proofmark")}}{{.Module.Path}} {{.Module.Version}}{{end}}' \
+go list -deps -f '{{if and .Module (ne .Module.Path "github.com/lokomotifai/permitmark")}}{{.Module.Path}} {{.Module.Version}}{{end}}' \
 	./internal/core ./internal/policy | sed '/^$/d' | sort -u >"$module_output"
 chmod 0600 "$module_output"
 cmp "$repository_root/contracts/policy/v1/production-modules.golden.txt" "$module_output"
@@ -46,7 +46,7 @@ test -s "$repository_root/LICENSES/mvdan-sh.txt"
 test -s "$repository_root/LICENSES/yaml-v3.txt"
 
 {
-	printf 'kind=proofmark-wp02-gate-v1\n'
+	printf 'kind=permitmark-wp02-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

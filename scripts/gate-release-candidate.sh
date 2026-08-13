@@ -16,17 +16,17 @@ fi
 : "${WP13_SIGNED_RELEASE_MANIFEST:?WP13_SIGNED_RELEASE_MANIFEST must bind the exact signed release artifacts}"
 
 extract_one() {
-	proofmark_key=$1
-	proofmark_file=$2
-	proofmark_count=$(awk -F= -v key="$proofmark_key" '$1 == key { count++ } END { print count + 0 }' "$proofmark_file")
-	test "$proofmark_count" -eq 1
-	proofmark_value=$(sed -n "s/^${proofmark_key}=//p" "$proofmark_file")
-	test -n "$proofmark_value"
-	printf '%s\n' "$proofmark_value"
+	permitmark_key=$1
+	permitmark_file=$2
+	permitmark_count=$(awk -F= -v key="$permitmark_key" '$1 == key { count++ } END { print count + 0 }' "$permitmark_file")
+	test "$permitmark_count" -eq 1
+	permitmark_value=$(sed -n "s/^${permitmark_key}=//p" "$permitmark_file")
+	test -n "$permitmark_value"
+	printf '%s\n' "$permitmark_value"
 }
 
 test "$(stat -f '%Lp' "$WP12_SYNTHETIC_MANIFEST")" = 600
-grep -Fx 'kind=proofmark-wp12-synthetic-qualification-v1' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-wp12-synthetic-qualification-v1' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
 grep -Fx 'verdict=WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
 grep -Fx 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
 grep -Fx 'qualifying_real_work_hours=0;not_required_by_revised_acceptance' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
@@ -85,7 +85,7 @@ test "$(jq -er '.state_cleanup' "$wp12_install_observation")" = 'PASS;ownership_
 
 test "$(stat -f '%Lp' "$WP12_WP10_MANIFEST")" = 600
 test "$(stat -f '%Lp' "$WP12_WP11_VERDICT")" = 600
-grep -Fx 'kind=proofmark-wp11-signed-independent-verdict-v1' "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx 'kind=permitmark-wp11-signed-independent-verdict-v1' "$WP12_WP11_VERDICT" >/dev/null
 grep -Fx 'verdict=PASS' "$WP12_WP11_VERDICT" >/dev/null
 grep -Fx 'unresolved_findings=0' "$WP12_WP11_VERDICT" >/dev/null
 grep -Fx "commit=$candidate_commit" "$WP12_WP11_VERDICT" >/dev/null
@@ -94,7 +94,7 @@ grep -Fx "identity_sha256=$candidate_identity_digest" "$WP12_WP11_VERDICT" >/dev
 grep -Fx "team_id=$candidate_team_id" "$WP12_WP11_VERDICT" >/dev/null
 
 test "$(stat -f '%Lp' "$WP13_SIGNED_RELEASE_MANIFEST")" = 600
-grep -Fx 'kind=proofmark-signed-release-candidate-v1' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-signed-release-candidate-v1' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "commit=$candidate_commit" "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "team_id=$candidate_team_id" "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
@@ -136,10 +136,10 @@ test "$(stat -f '%Lp' "$signed_release_bundle")" = 700
 test "$signed_release_checksums_digest" = "$(shasum -a 256 "$signed_release_bundle/checksums.txt" | awk '{print $1}')"
 test "$signed_release_provenance_digest" = "$(shasum -a 256 "$signed_release_bundle/provenance.intoto.jsonl" | awk '{print $1}')"
 test "$signed_release_metadata_digest" = "$(shasum -a 256 "$signed_release_bundle/snapshot.json" | awk '{print $1}')"
-export PROOFMARK_EXPECT_SIGNED_ARM64=1
-export PROOFMARK_SIGNED_CANDIDATE="$WP12_CANDIDATE_BINARY"
+export PERMITMARK_EXPECT_SIGNED_ARM64=1
+export PERMITMARK_SIGNED_CANDIDATE="$WP12_CANDIDATE_BINARY"
 scripts/verify-artifact.sh "$signed_release_bundle_relative"
-unset PROOFMARK_EXPECT_SIGNED_ARM64 PROOFMARK_SIGNED_CANDIDATE
+unset PERMITMARK_EXPECT_SIGNED_ARM64 PERMITMARK_SIGNED_CANDIDATE
 
 WP13_RELEASE_CANDIDATE=$WP12_CANDIDATE_BINARY \
 WP13_RELEASE_WP10_MANIFEST=$WP12_WP10_MANIFEST \
@@ -172,7 +172,7 @@ temporary=$(mktemp artifacts/gates/WP-13/.handoff.XXXXXXXX)
 chmod 0600 "$temporary"
 trap 'rm -f "$temporary"' EXIT HUP INT TERM
 {
-	printf '# Proofmark WP-13 technical handoff\n\n'
+	printf '# PermitMark WP-13 technical handoff\n\n'
 	printf -- '- Candidate commit: `%s`\n' "$candidate_commit"
 	printf -- '- Candidate binary SHA-256: `%s`\n' "$candidate_digest"
 	printf -- '- Synthetic qualification chain head: `%s`\n' "$chain_head"
@@ -213,7 +213,7 @@ repeated_signed_release_manifest_digest=$(shasum -a 256 "$repeated_signed_releas
 repeated_wp12_root=$(ls -td artifacts/gates/WP-12/synthetic/run.* | head -1)
 repeated_wp12_manifest_digest=$(shasum -a 256 "$repeated_wp12_root/manifest.txt" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp13-release-candidate-maker-v1\n'
+	printf 'kind=permitmark-wp13-release-candidate-maker-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'candidate_source_commit=%s\n' "$candidate_commit"

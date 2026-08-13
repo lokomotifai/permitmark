@@ -1,6 +1,6 @@
 # Security policy
 
-Proofmark is a security-sensitive project under local development. It has no
+PermitMark is a security-sensitive project under local development. It has no
 public release, supported-version line, public repository, or approved public
 security mailbox. Do not treat this source snapshot as a security control for
 production credentials.

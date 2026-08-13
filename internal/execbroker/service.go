@@ -6,8 +6,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/ipc"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/ipc"
 )
 
 const (

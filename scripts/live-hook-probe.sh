@@ -39,7 +39,7 @@ if test "$action" = "run"; then
 	pre_mode=$4
 	validate_root "$output_root"
 	validate_mode "$pre_mode"
-	if test "${PROOFMARK_LIVE_PROBE_APPROVAL:-}" != "checkpoint-a-approved-2026-08-12"; then
+	if test "${PERMITMARK_LIVE_PROBE_APPROVAL:-}" != "checkpoint-a-approved-2026-08-12"; then
 		printf '%s\n' "live execution requires the recorded Checkpoint A approval token" >&2
 		exit 9
 	fi
@@ -93,7 +93,7 @@ if test "$action" = "run"; then
 	claude_status=$?
 	set -e
 
-	if test -e "$output_root/project/PROOFMARK_SHELL_INTERPRETED"; then
+	if test -e "$output_root/project/PERMITMARK_SHELL_INTERPRETED"; then
 		printf '%s\n' "shell metacharacter argv was interpreted" >&2
 		exit 1
 	fi
@@ -160,7 +160,7 @@ chmod 0700 "$probe_binary"
 binary_digest=$(shasum -a 256 "$probe_binary" | awk '{print $1}')
 manifest_path="$output_root/manifest.txt"
 {
-	printf 'kind=proofmark-synthetic-hook-probe-preparation-v1\n'
+	printf 'kind=permitmark-synthetic-hook-probe-preparation-v1\n'
 	printf 'prepared_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'pre_mode=%s\n' "$pre_mode"
 	printf 'probe_binary=%s\n' "$probe_binary"

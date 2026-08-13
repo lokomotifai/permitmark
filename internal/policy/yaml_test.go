@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const fixtureRoot = "../../contracts/policy/v1"
@@ -25,7 +25,7 @@ func TestPolicyYAMLValidFixture(t *testing.T) {
 
 func TestExamplePolicyMatchesContract(t *testing.T) {
 	t.Parallel()
-	content, err := os.ReadFile(filepath.Join("../..", ".proofmark", "policy.example.yaml"))
+	content, err := os.ReadFile(filepath.Join("../..", ".permitmark", "policy.example.yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}

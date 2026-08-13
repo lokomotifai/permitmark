@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const literalArg = "$(touch PROOFMARK_SHELL_INTERPRETED);*?"
+const literalArg = "$(touch PERMITMARK_SHELL_INTERPRETED);*?"
 
 type observedInput struct {
 	HookEventName string `json:"hook_event_name"`
@@ -63,7 +63,7 @@ func verify(root string) error {
 	observations := make(map[string][]observedInput)
 	for scenario, want := range expected {
 		directory := filepath.Join(root, scenario)
-		if _, err := os.Stat(filepath.Join(directory, "project", "PROOFMARK_SHELL_INTERPRETED")); !errors.Is(err, os.ErrNotExist) {
+		if _, err := os.Stat(filepath.Join(directory, "project", "PERMITMARK_SHELL_INTERPRETED")); !errors.Is(err, os.ErrNotExist) {
 			return fmt.Errorf("%s interpreted the literal shell argument", scenario)
 		}
 		if err := verifyLiteralArgs(filepath.Join(directory, "captures")); err != nil {
@@ -95,16 +95,16 @@ func verify(root string) error {
 			return fmt.Errorf("%s did not demonstrate fail-open execution", scenario)
 		}
 	}
-	if got := findEvent(observations["stdout"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PROOFMARK_SYNTHETIC_STDOUT" || got.ToolResponse.Stderr != "" {
+	if got := findEvent(observations["stdout"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PERMITMARK_SYNTHETIC_STDOUT" || got.ToolResponse.Stderr != "" {
 		return errors.New("stdout success shape drifted")
 	}
-	if got := findEvent(observations["stderr"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PROOFMARK_SYNTHETIC_STDERR" || got.ToolResponse.Stderr != "" {
+	if got := findEvent(observations["stderr"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PERMITMARK_SYNTHETIC_STDERR" || got.ToolResponse.Stderr != "" {
 		return errors.New("stderr merge shape drifted")
 	}
-	if got := findEvent(observations["both"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PROOFMARK_SYNTHETIC_STDOUT\nPROOFMARK_SYNTHETIC_STDERR" || got.ToolResponse.Stderr != "" {
+	if got := findEvent(observations["both"], "PostToolUse"); got == nil || got.ToolResponse.Stdout != "PERMITMARK_SYNTHETIC_STDOUT\nPERMITMARK_SYNTHETIC_STDERR" || got.ToolResponse.Stderr != "" {
 		return errors.New("combined stream shape drifted")
 	}
-	if got := findEvent(observations["child-nonzero"], "PostToolUseFailure"); got == nil || !strings.Contains(got.Error, "Exit code 17") || !strings.Contains(got.Error, "PROOFMARK_SYNTHETIC_STDERR") {
+	if got := findEvent(observations["child-nonzero"], "PostToolUseFailure"); got == nil || !strings.Contains(got.Error, "Exit code 17") || !strings.Contains(got.Error, "PERMITMARK_SYNTHETIC_STDERR") {
 		return errors.New("child nonzero failure shape drifted")
 	}
 	if got := findEvent(observations["tool-timeout"], "PostToolUseFailure"); got == nil || !strings.Contains(got.Error, "Exit code 143") || !strings.Contains(got.Error, "timed out") {
@@ -132,7 +132,7 @@ func verify(root string) error {
 	if bytes.Contains(safeFixture, []byte("SYNTHETIC_SENTINEL_FROM_GENERATOR")) {
 		return errors.New("sentinel reached normalized model-visible fixture")
 	}
-	if !streamContains(root, "post-sentinel", "PROOFMARK_PROBE_REPLACED_OUTPUT") {
+	if !streamContains(root, "post-sentinel", "PERMITMARK_PROBE_REPLACED_OUTPUT") {
 		return errors.New("post replacement was not model-visible")
 	}
 	return nil

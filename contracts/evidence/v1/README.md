@@ -1,4 +1,4 @@
-# Proofmark evidence schema v1 fixtures
+# PermitMark evidence schema v1 fixtures
 
 These files freeze the canonical payload bytes, hashes, Ed25519 signatures,
 and two-record chain for schema version 1. The public seed is the byte sequence
@@ -11,4 +11,4 @@ it.
 canonical byte sequence itself has no trailing newline. The stable
 chain head is:
 
-    017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab
+    15276897294b9d080f4e46b426c29251f210dbb2d22bf918abff160dcd27ab0b

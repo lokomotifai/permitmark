@@ -1,5 +1,8 @@
 # WP-11 independent verifier brief
 
+> Historical Proofmark candidate brief. Its exact digests and verdict are not
+> transferable to the PermitMark rename.
+
 The verifier receives conditions and artifacts, not the maker's conclusions.
 Use a remote-free clean local checkout of frozen commit
 `988e07d2a2ab25831becaaa86721942a65d706de`, the exact private signed binary

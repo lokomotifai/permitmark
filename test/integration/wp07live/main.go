@@ -1,7 +1,7 @@
 //go:build darwin
 
 // Command wp07live is a native-only WP-07 compatibility harness. Outside its
-// explicit fixture subcommands it is the production Proofmark CLI, so Claude's
+// explicit fixture subcommands it is the production PermitMark CLI, so Claude's
 // hook command and the governed executor have the same code identity that owns
 // the synthetic Keychain items.
 package main
@@ -19,12 +19,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/app"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/platform"
-	"github.com/lokomotifai/proofmark/internal/secret"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/app"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/secret"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 const liveSecretName = "WP07_LIVE_SECRET"
@@ -130,7 +130,7 @@ func setup(root, project, binary string) (resultErr error) {
 	if pathsErr != nil {
 		return pathsErr
 	}
-	expected := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "Proofmark")
+	expected := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "PermitMark")
 	if paths.StateRoot != expected {
 		return errors.New("unexpected production state root")
 	}
@@ -175,7 +175,7 @@ func setup(root, project, binary string) (resultErr error) {
 	if err := store.Close(); err != nil {
 		return err
 	}
-	for _, directory := range []string{filepath.Join(project, ".proofmark"), filepath.Join(project, ".claude")} {
+	for _, directory := range []string{filepath.Join(project, ".permitmark"), filepath.Join(project, ".claude")} {
 		if err := os.MkdirAll(directory, 0o700); err != nil {
 			return err
 		}
@@ -186,7 +186,7 @@ func setup(root, project, binary string) (resultErr error) {
 	policy := "version: 1\ndefault: deny\nrules:\n" +
 		"  - id: live-allow\n    command: \"printf '%s' {{pm:WP07_LIVE_SECRET}}\"\n    secrets: [WP07_LIVE_SECRET]\n    decision: allow\n    reason: Synthetic live allow.\n" +
 		"  - id: live-ask\n    command: \"printf 'ask:%s' {{pm:WP07_LIVE_SECRET}}\"\n    secrets: [WP07_LIVE_SECRET]\n    decision: ask\n    reason: Approve the synthetic WP-07 ask probe.\n"
-	if err := writeExclusive(filepath.Join(project, ".proofmark", "policy.yaml"), []byte(policy)); err != nil {
+	if err := writeExclusive(filepath.Join(project, ".permitmark", "policy.yaml"), []byte(policy)); err != nil {
 		return err
 	}
 	handler := func(arguments ...string) []hookRegistration {
@@ -278,7 +278,7 @@ func cleanup(root string) error {
 	if err := manager.DeleteIdentity(context.Background(), document.ChainID); err != nil {
 		return err
 	}
-	if paths.StateRoot != document.StateRoot || paths.StateRoot != filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "Proofmark") {
+	if paths.StateRoot != document.StateRoot || paths.StateRoot != filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "PermitMark") {
 		return errors.New("cleanup state root mismatch")
 	}
 	return os.RemoveAll(paths.StateRoot)

@@ -59,7 +59,7 @@ expect {
     }
     -exact $approval {
         if {$approval_seen != 0} {
-            puts stderr "duplicate Proofmark approval prompt"
+            puts stderr "duplicate PermitMark approval prompt"
             exit 1
         }
         set approval_seen 1

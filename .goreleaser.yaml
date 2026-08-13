@@ -1,6 +1,6 @@
 version: 2
 
-project_name: proofmark
+project_name: permitmark
 
 dist: dist
 
@@ -8,16 +8,16 @@ snapshot:
   version_template: 0.1.0-preview.0
 
 builds:
-  - id: proofmark
-    main: ./cmd/proofmark
-    binary: proofmark
+  - id: permitmark
+    main: ./cmd/permitmark
+    binary: permitmark
     env:
       - CGO_ENABLED=0
     flags:
       - -trimpath
       - -buildvcs=true
     ldflags:
-      - -s -w -X github.com/lokomotifai/proofmark/internal/app.Version={{ .Version }} -X github.com/lokomotifai/proofmark/internal/app.Commit={{ index .Env "PROOFMARK_SOURCE_COMMIT" }}
+      - -s -w -X github.com/lokomotifai/permitmark/internal/app.Version={{ .Version }} -X github.com/lokomotifai/permitmark/internal/app.Commit={{ index .Env "PERMITMARK_SOURCE_COMMIT" }}
     mod_timestamp: "{{ .CommitTimestamp }}"
     goos:
       - darwin
@@ -31,8 +31,8 @@ builds:
         goarch: arm64
 
 archives:
-  - id: proofmark
-    name_template: "proofmark_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+  - id: permitmark
+    name_template: "permitmark_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     formats:
       - tar.gz
     format_overrides:

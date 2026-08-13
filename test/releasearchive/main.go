@@ -1,5 +1,5 @@
 // Command releasearchive writes deterministic flat tar.gz or zip archives for
-// the local snapshot gate. It is not included in the Proofmark binary.
+// the local snapshot gate. It is not included in the PermitMark binary.
 package main
 
 import (
@@ -17,7 +17,7 @@ import (
 )
 
 var allowedFiles = map[string]bool{
-	"proofmark": true, "proofmark.exe": true,
+	"permitmark": true, "permitmark.exe": true,
 	"LICENSE": true, "NOTICE": true, "README.md": true, "CHECKSUMS.md": true,
 }
 
@@ -77,7 +77,7 @@ func readEntries(root string) ([]entry, error) {
 			return nil, err
 		}
 		mode := os.FileMode(0o644)
-		if name == "proofmark" || name == "proofmark.exe" {
+		if name == "permitmark" || name == "permitmark.exe" {
 			mode = 0o755
 			binaryCount++
 		}

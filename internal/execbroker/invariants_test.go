@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/policy"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/policy"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 func TestINV004DefaultDeny(t *testing.T) {
@@ -65,7 +65,7 @@ func TestINV005FailClosedDependencies(t *testing.T) {
 		}
 	})
 	t.Run("keychain_and_supervisor_before_start", func(t *testing.T) {
-		ticket := executionTicket(`printf child-started; printf '%s' "${PROOFMARK_SECRET_0}"`)
+		ticket := executionTicket(`printf child-started; printf '%s' "${PERMITMARK_SECRET_0}"`)
 		for _, test := range []struct {
 			name      string
 			values    executionValues
@@ -133,7 +133,7 @@ func invariantBroker(t *testing.T, policyText, command string) (*Broker, *memory
 	if err != nil {
 		t.Fatal(err)
 	}
-	document := policy.Document{Policy: parsed, Path: "/synthetic/.proofmark/policy.yaml", Digest: core.DigestPolicy([]byte(policyText)), Permissions: 0o600}
+	document := policy.Document{Policy: parsed, Path: "/synthetic/.permitmark/policy.yaml", Digest: core.DigestPolicy([]byte(policyText)), Permissions: 0o600}
 	evidenceStore := &memoryEvidence{records: make(map[string]evidence.EvidenceInput)}
 	broker, err := New(BrokerConfig{Runtime: store, Evidence: evidenceStore, Policies: memoryPolicyLoader{document: document}, Clock: func() time.Time { return testNow }, Random: bytes.NewReader(bytes.Repeat([]byte{0x61}, 4096))})
 	if err != nil {

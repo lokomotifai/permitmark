@@ -48,7 +48,7 @@ func TestProjectInstallIsIdempotentAndPreservesUnrelatedContent(t *testing.T) {
 	if string(document["model"]) != `"sonnet"` || document["permissions"] == nil || document["hooks"] == nil {
 		t.Fatalf("settings merge lost unrelated content: %s", firstSettings)
 	}
-	backup, err := os.ReadFile(settingsPath + ".proofmark.bak")
+	backup, err := os.ReadFile(settingsPath + ".permitmark.bak")
 	if err != nil || !bytes.Equal(backup, settingsBefore) {
 		t.Fatalf("settings backup mismatch: err=%v", err)
 	}
@@ -57,7 +57,8 @@ func TestProjectInstallIsIdempotentAndPreservesUnrelatedContent(t *testing.T) {
 func TestProjectInstallRejectsDuplicateAndConflictingHooks(t *testing.T) {
 	for name, settings := range map[string]string{
 		"duplicate": `{"model":"a","model":"b"}`,
-		"conflict":  `{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"proofmark","args":["other"]}]}]}}`,
+		"conflict":  `{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"permitmark","args":["other"]}]}]}}`,
+		"legacy":    `{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"proofmark","args":["hook","pre-tool-use"]}]}]}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			root := t.TempDir()
@@ -80,6 +81,22 @@ func TestProjectInstallRejectsDuplicateAndConflictingHooks(t *testing.T) {
 	}
 }
 
+func TestProjectInstallRejectsLegacyClaudeBlock(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "CLAUDE.md")
+	legacy := []byte("<!-- PROOFMARK:START -->\nlegacy\n<!-- PROOFMARK:END -->\n")
+	if err := os.WriteFile(path, legacy, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := installProjectFiles(root, "project", nil); err == nil {
+		t.Fatal("legacy Proofmark block unexpectedly accepted")
+	}
+	after, err := os.ReadFile(path)
+	if err != nil || !bytes.Equal(after, legacy) {
+		t.Fatalf("legacy CLAUDE.md was modified: err=%v", err)
+	}
+}
+
 func TestProjectInstallRollsBackFirstWriteWhenSecondFails(t *testing.T) {
 	root := t.TempDir()
 	plan, err := prepareProjectFiles(root, "project", nil)
@@ -97,8 +114,8 @@ func TestProjectInstallRollsBackFirstWriteWhenSecondFails(t *testing.T) {
 	}
 }
 
-func TestProofmarkHookShapeMatchesContract(t *testing.T) {
-	hooks := proofmarkHooks()
+func TestPermitMarkHookShapeMatchesContract(t *testing.T) {
+	hooks := permitmarkHooks()
 	if got := len(hooks); got != 3 {
 		t.Fatalf("hook events=%d", got)
 	}
@@ -107,7 +124,7 @@ func TestProofmarkHookShapeMatchesContract(t *testing.T) {
 	if !ok || len(commands) != 1 {
 		t.Fatalf("pre hook shape=%#v", pre)
 	}
-	if commands[0]["command"] != "proofmark" || !reflect.DeepEqual(commands[0]["args"], []string{"hook", "pre-tool-use"}) {
+	if commands[0]["command"] != "permitmark" || !reflect.DeepEqual(commands[0]["args"], []string{"hook", "pre-tool-use"}) {
 		t.Fatalf("pre hook is not exec-form: %#v", commands[0])
 	}
 }

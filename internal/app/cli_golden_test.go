@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
 )
 
 func TestCLIGoldenHelpErrorAndVerificationJSON(t *testing.T) {

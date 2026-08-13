@@ -9,7 +9,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 const (
@@ -108,7 +108,7 @@ func generateLargeStream(destination *Writer, total int, state uint64, forms [][
 	input := newDigestWriter()
 	expected := newDigestWriter()
 	result := largeStreamResult{}
-	token := []byte("[PROOFMARK_REDACTED:LARGE_STREAM]")
+	token := []byte("[PERMITMARK_REDACTED:LARGE_STREAM]")
 	buffer := make([]byte, 32749)
 	produced := 0
 	nextPattern := 1024 * 1024
@@ -202,7 +202,7 @@ func maximumSyntheticValue(seed string) []byte {
 	value := fixtures.SyntheticValue(seed)
 	for len(value) < maximumValueBytes {
 		remaining := maximumValueBytes - len(value)
-		addition := []byte("proofmark-synthetic-only-")
+		addition := []byte("permitmark-synthetic-only-")
 		if len(addition) > remaining {
 			addition = addition[:remaining]
 		}

@@ -1,4 +1,4 @@
-module github.com/lokomotifai/proofmark
+module github.com/lokomotifai/permitmark
 
 go 1.26.4
 

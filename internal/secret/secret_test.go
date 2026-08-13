@@ -59,8 +59,8 @@ func (store *fakeStore) Delete(_ context.Context, service, account string) error
 }
 
 func syntheticValue(seed string) []byte {
-	digest := sha256.Sum256([]byte("proofmark-fixture-v1:" + seed))
-	return []byte("PROOFMARK_SYNTHETIC_ONLY_V1_" + strings.ToLower(base64.RawURLEncoding.EncodeToString(digest[:])))
+	digest := sha256.Sum256([]byte("permitmark-fixture-v1:" + seed))
+	return []byte("PERMITMARK_SYNTHETIC_ONLY_V1_" + strings.ToLower(base64.RawURLEncoding.EncodeToString(digest[:])))
 }
 
 func TestValueValidation(t *testing.T) {

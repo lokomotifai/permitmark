@@ -10,7 +10,7 @@ test -x /usr/sbin/lsof
 
 go test ./internal/archtest -run '^TestINV008ZeroOutboundNetwork$' -count=1 -v
 version=$(jq -er '.version' dist/snapshot.json)
-binary="dist/proofmark_${version}_darwin_$(go env GOARCH)/proofmark"
+binary="dist/permitmark_${version}_darwin_$(go env GOARCH)/permitmark"
 test -x "$binary"
 profile='(version 1) (allow default) (deny network*)'
 /usr/bin/sandbox-exec -p "$profile" "$binary" --version

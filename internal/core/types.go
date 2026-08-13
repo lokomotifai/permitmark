@@ -122,7 +122,7 @@ func ParseRequestKey(value string) (RequestKey, error) {
 
 func NewRequestKey(agent AgentID, session SessionID, task TaskID, name SecretName) RequestKey {
 	hasher := sha256.New()
-	_, _ = hasher.Write([]byte("proofmark-request-key-v1\x00"))
+	_, _ = hasher.Write([]byte("permitmark-request-key-v1\x00"))
 	for _, field := range []string{agent.String(), session.String(), task.String(), name.String()} {
 		var length [4]byte
 		binary.BigEndian.PutUint32(length[:], uint32(len(field)))

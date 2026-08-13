@@ -16,13 +16,13 @@ const (
 )
 
 var (
-	ErrInvalidInput = errors.New("proofmark secret: invalid input")
-	ErrNotFound     = errors.New("proofmark secret: not found")
-	ErrLocked       = errors.New("proofmark secret: locked")
-	ErrUnavailable  = errors.New("proofmark secret: unavailable")
-	ErrPermission   = errors.New("proofmark secret: permission")
-	ErrCorrupt      = errors.New("proofmark secret: corrupt")
-	ErrCatalog      = errors.New("proofmark secret: catalog")
+	ErrInvalidInput = errors.New("permitmark secret: invalid input")
+	ErrNotFound     = errors.New("permitmark secret: not found")
+	ErrLocked       = errors.New("permitmark secret: locked")
+	ErrUnavailable  = errors.New("permitmark secret: unavailable")
+	ErrPermission   = errors.New("permitmark secret: permission")
+	ErrCorrupt      = errors.New("permitmark secret: corrupt")
+	ErrCatalog      = errors.New("permitmark secret: catalog")
 )
 
 // Error intentionally excludes native error text and managed values. Name is
@@ -34,7 +34,7 @@ type Error struct {
 }
 
 func (err *Error) Error() string {
-	message := "proofmark secret: " + string(err.Code)
+	message := "permitmark secret: " + string(err.Code)
 	if err.Op != "" {
 		message += ": " + err.Op
 	}
@@ -77,7 +77,7 @@ type ReconcileError struct {
 }
 
 func (err *ReconcileError) Error() string {
-	return "proofmark secret: catalog: reconcile required: " + err.Name
+	return "permitmark secret: catalog: reconcile required: " + err.Name
 }
 
 func (err *ReconcileError) Unwrap() error { return ErrCatalog }

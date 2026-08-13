@@ -5,6 +5,15 @@ Changelog categories and Semantic Versioning compatibility rules.
 
 ## Unreleased
 
+### Changed
+
+- Renamed the active product identity from the rejected working name
+  `Proofmark` to `PermitMark`: command, Go module, project configuration,
+  Keychain service, local state, IPC protocol, environment variables,
+  redaction markers, packages, and draft distribution metadata now use the new
+  name. The pre-rename signed binary and WP-10–WP-13 verdicts remain historical
+  evidence and do not qualify a PermitMark binary.
+
 ### Added
 
 - Local policy evaluation, native keychain-backed values, immutable signed
@@ -58,9 +67,9 @@ Changelog categories and Semantic Versioning compatibility rules.
 - An empty private GitHub bootstrap at `lokomotifai/proofmark`, with no local
   remote or push. GitHub's private-repository ruleset entitlement remains an
   explicit blocker before the first protected push.
-- A preliminary, non-legal trademark screening report that records material
-  exact and similar software/security conflicts and keeps the public name
-  unfrozen pending qualified counsel review.
+- A preliminary, non-legal trademark screening report that records the former
+  name conflicts and the exact-name PermitMark screen. The new public name
+  remains unfrozen pending qualified counsel review.
 
 ### Security
 

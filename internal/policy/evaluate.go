@@ -1,6 +1,6 @@
 package policy
 
-import "github.com/lokomotifai/proofmark/internal/core"
+import "github.com/lokomotifai/permitmark/internal/core"
 
 type SafeReason string
 

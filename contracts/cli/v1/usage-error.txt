@@ -1,1 +1,1 @@
-proofmark: usage error: unknown command
+permitmark: usage error: unknown command

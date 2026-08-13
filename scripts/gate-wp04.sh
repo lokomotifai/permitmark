@@ -57,8 +57,8 @@ chmod 600 "$run_dir/evidence.test"
 fixture_seed_length=$(tr -d '\n' < contracts/evidence/v1/fixture-seed.hex | wc -c | tr -d ' ')
 run test "$fixture_seed_length" = 64
 contract_head=$(sed -n 's/.*"chain_head":"\([0-9a-f]*\)".*/\1/p' contracts/evidence/v1/manifest.json)
-run test "$contract_head" = 017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab
-run sh -c "! rg -n 'github.com/lokomotifai/proofmark/internal/evidence' test/consumer"
+run test "$contract_head" = 15276897294b9d080f4e46b426c29251f210dbb2d22bf918abff160dcd27ab0b
+run sh -c "! rg -n 'github.com/lokomotifai/permitmark/internal/evidence' test/consumer"
 run sh -c "! rg -n -i 'ticket|expanded_command|command_output|signing_seed' internal/evidence/schema.go"
 
 printf 'verdict=pass\n' >> "$log"
@@ -77,8 +77,8 @@ test_binary_sha256=$(shasum -a 256 "$run_dir/evidence.test" | awk '{print $1}')
     printf 'modernc_sqlite=v1.56.0\n'
     printf 'modernc_libc=v1.74.4\n'
     printf 'embedded_sqlite=3.53.3\n'
-    printf 'canonical_chain_head=017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab\n'
-    printf 'consumer_chain_head=017c1e5d4e6cf2249c83b3443de015dc10fb66fab13e92326f4563c06a683cab\n'
+    printf 'canonical_chain_head=15276897294b9d080f4e46b426c29251f210dbb2d22bf918abff160dcd27ab0b\n'
+    printf 'consumer_chain_head=15276897294b9d080f4e46b426c29251f210dbb2d22bf918abff160dcd27ab0b\n'
     printf 'concurrent_appenders=100\n'
     printf 'cgo_enabled=0\n'
     printf 'fixture_manifest_sha256=%s\n' "$(shasum -a 256 contracts/evidence/v1/manifest.json | awk '{print $1}')"

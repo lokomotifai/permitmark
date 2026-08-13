@@ -29,11 +29,11 @@ source_commit=$(jq -er '.commit' "$snapshot_root/snapshot.json")
 source_time=$(jq -er '.source_time' "$snapshot_root/snapshot.json")
 test "${#source_commit}" -eq 40
 test "$(jq -r '.published' "$snapshot_root/snapshot.json")" = false
-expect_signed_arm64=${PROOFMARK_EXPECT_SIGNED_ARM64:-0}
+expect_signed_arm64=${PERMITMARK_EXPECT_SIGNED_ARM64:-0}
 case "$expect_signed_arm64" in
 	0) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = false ;;
 	1) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = true ;;
-	*) printf '%s\n' 'PROOFMARK_EXPECT_SIGNED_ARM64 must be 0 or 1' >&2; exit 2 ;;
+	*) printf '%s\n' 'PERMITMARK_EXPECT_SIGNED_ARM64 must be 0 or 1' >&2; exit 2 ;;
 esac
 
 (
@@ -45,19 +45,19 @@ test "$(find "$snapshot_root" -maxdepth 1 -type f -name '*.tar.gz' | wc -l | tr 
 test "$(find "$snapshot_root" -maxdepth 1 -type f -name '*.zip' | wc -l | tr -d ' ')" -eq 1
 test "$(find "$snapshot_root" -maxdepth 1 -type f -name '*.spdx.json' | wc -l | tr -d ' ')" -eq 5
 
-expected_contents=$(mktemp "${TMPDIR:-/tmp}/proofmark-archive-contents.XXXXXXXX")
-verification_root=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-artifact-verify.XXXXXXXX")
+expected_contents=$(mktemp "${TMPDIR:-/tmp}/permitmark-archive-contents.XXXXXXXX")
+verification_root=$(mktemp -d "${TMPDIR:-/tmp}/permitmark-artifact-verify.XXXXXXXX")
 trap 'rm -f "$expected_contents"; rm -rf "$verification_root"' EXIT HUP INT TERM
-printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md proofmark >"$expected_contents"
+printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md permitmark >"$expected_contents"
 
 if test "$expect_signed_arm64" -eq 1; then
-	: "${PROOFMARK_SIGNED_CANDIDATE:?PROOFMARK_SIGNED_CANDIDATE is required for signed artifact verification}"
-	test "$(shasum -a 256 "$PROOFMARK_SIGNED_CANDIDATE" | awk '{print $1}')" = "$(jq -er '.signed_candidate_sha256' "$snapshot_root/snapshot.json")"
+	: "${PERMITMARK_SIGNED_CANDIDATE:?PERMITMARK_SIGNED_CANDIDATE is required for signed artifact verification}"
+	test "$(shasum -a 256 "$PERMITMARK_SIGNED_CANDIDATE" | awk '{print $1}')" = "$(jq -er '.signed_candidate_sha256' "$snapshot_root/snapshot.json")"
 	signed_verification="$verification_root/signed-verification"
 	mkdir -p "$signed_verification"
 	chmod 0700 "$signed_verification"
 	scripts/verify-signed-candidate.sh \
-		"$PROOFMARK_SIGNED_CANDIDATE" \
+		"$PERMITMARK_SIGNED_CANDIDATE" \
 		"$(jq -er '.identity_sha1' "$snapshot_root/snapshot.json")" \
 		"$(jq -er '.team_id' "$snapshot_root/snapshot.json")" \
 		"$(jq -er '.identity_sha256' "$snapshot_root/snapshot.json")" \
@@ -69,15 +69,15 @@ native_arch=$(go env GOARCH)
 for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; do
 	target_os=${target%/*}
 	target_arch=${target#*/}
-	target_name="proofmark_${snapshot_version}_${target_os}_${target_arch}"
-	binary_name=proofmark
+	target_name="permitmark_${snapshot_version}_${target_os}_${target_arch}"
+	binary_name=permitmark
 	archive="$snapshot_root/$target_name.tar.gz"
 	if test "$target_os" = windows; then
-		binary_name=proofmark.exe
+		binary_name=permitmark.exe
 		archive="$snapshot_root/$target_name.zip"
-		printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md proofmark.exe >"$expected_contents"
+		printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md permitmark.exe >"$expected_contents"
 	else
-		printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md proofmark >"$expected_contents"
+		printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md permitmark >"$expected_contents"
 	fi
 	test -f "$archive"
 	test -f "$archive.spdx.json"
@@ -105,7 +105,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	test "$(find "$destination/unpacked" -mindepth 1 -maxdepth 1 ! -type f | wc -l | tr -d ' ')" -eq 0
 	cmp "$destination/unpacked/$binary_name" "$snapshot_root/$target_name/$binary_name"
 	if test "$expect_signed_arm64" -eq 1 && test "$target" = darwin/arm64; then
-		cmp "$destination/unpacked/$binary_name" "$PROOFMARK_SIGNED_CANDIDATE"
+		cmp "$destination/unpacked/$binary_name" "$PERMITMARK_SIGNED_CANDIDATE"
 	fi
 	cmp "$destination/unpacked/LICENSE" LICENSE
 	cmp "$destination/unpacked/NOTICE" NOTICE
@@ -115,13 +115,13 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	binary="$destination/unpacked/$binary_name"
 	build_info="$destination/build-info.txt"
 	go version -m "$binary" >"$build_info"
-	awk '$1=="path" && $2=="github.com/lokomotifai/proofmark/cmd/proofmark" {found=1} END {exit !found}' "$build_info"
+	awk '$1=="path" && $2=="github.com/lokomotifai/permitmark/cmd/permitmark" {found=1} END {exit !found}' "$build_info"
 	for setting in "CGO_ENABLED=0" "GOOS=$target_os" "GOARCH=$target_arch" "vcs.revision=$source_commit" "vcs.modified=false" "-trimpath=true"; do
 		awk -v wanted="$setting" '$1=="build" && $2==wanted {found=1} END {exit !found}' "$build_info"
 	done
 	file "$binary" >"$destination/file.txt"
 	strings "$binary" >"$destination/strings.txt"
-	if rg -n -F "$repository_root" "$destination/strings.txt" || rg -n '/private/tmp/proofmark|artifacts/cache|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$destination/strings.txt"; then
+	if rg -n -F "$repository_root" "$destination/strings.txt" || rg -n '/private/tmp/permitmark|artifacts/cache|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----' "$destination/strings.txt"; then
 		printf 'debug path or credential-like literal found in %s\n' "$archive" >&2
 		exit 1
 	fi
@@ -156,7 +156,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 
 	if test "$target_os" = "$native_os" && test "$target_arch" = "$native_arch"; then
 		native_version=$($binary --version)
-		printf '%s\n' "$native_version" | grep -F "proofmark $snapshot_version ($source_commit," >/dev/null
+		printf '%s\n' "$native_version" | grep -F "permitmark $snapshot_version ($source_commit," >/dev/null
 		printf '%s\n' "$native_version" | grep -F "$target_os/$target_arch" >/dev/null
 	fi
 
@@ -165,7 +165,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	jq -e --arg artifact "${archive##*/}" --arg commit "$source_commit" --arg created "$source_time" '
 		.spdxVersion == "SPDX-2.3" and
 		.dataLicense == "CC0-1.0" and
-		(.name == ("proofmark-" + $artifact)) and
+		(.name == ("permitmark-" + $artifact)) and
 		(.comment == ("source_commit=" + $commit + "; artifact=" + $artifact)) and
 		(.creationInfo.created == $created) and
 		(.documentDescribes | length == 1) and

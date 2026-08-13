@@ -1,8 +1,8 @@
 //go:build darwin
 
-// Command wp13install exercises an exact installed Proofmark candidate with an
+// Command wp13install exercises an exact installed PermitMark candidate with an
 // isolated synthetic project and narrowly owned native state. It is test-only:
-// production Proofmark intentionally exposes no fixture or keychain-enumeration
+// production PermitMark intentionally exposes no fixture or keychain-enumeration
 // command.
 package main
 
@@ -26,13 +26,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/adapter/claudecode"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/platform"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/adapter/claudecode"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
-const ownerMarker = "proofmark-wp13-install-rehearsal-v1\n"
+const ownerMarker = "permitmark-wp13-install-rehearsal-v1\n"
 
 type verification struct {
 	SchemaVersion  uint64 `json:"schema_version"`
@@ -117,12 +117,12 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 	if cycles < 1 || cycles > 20 {
 		return errors.New("wp13install: cycles must be between 1 and 20")
 	}
-	observationKind := "proofmark-wp13-clean-user-rehearsal-v1"
+	observationKind := "permitmark-wp13-clean-user-rehearsal-v1"
 	independentVerifier := "UNPERFORMED;maker_rehearsal_only"
 	switch observer {
 	case "rehearsal":
 	case "maker":
-		observationKind = "proofmark-wp13-clean-user-maker-v1"
+		observationKind = "permitmark-wp13-clean-user-maker-v1"
 		independentVerifier = "UNPERFORMED;maker_only"
 	default:
 		return errors.New("wp13install: observer must be rehearsal or maker")
@@ -134,7 +134,7 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 		if !filepath.IsAbs(liveClaude) || filepath.Clean(liveClaude) != liveClaude || !filepath.IsAbs(liveAskDriver) || filepath.Clean(liveAskDriver) != liveAskDriver {
 			return errors.New("wp13install: live Claude and ask-driver paths must be clean and absolute")
 		}
-		observationKind = "proofmark-wp13-clean-user-live-claude-maker-v1"
+		observationKind = "permitmark-wp13-clean-user-live-claude-maker-v1"
 	}
 	candidate, artifactRoot, validationErr := validateInputs(candidate, expectedDigest, artifactRoot)
 	if validationErr != nil {
@@ -144,15 +144,15 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 	if pathsErr != nil {
 		return pathsErr
 	}
-	expectedStateRoot := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "Proofmark")
+	expectedStateRoot := filepath.Join(os.Getenv("HOME"), "Library", "Application Support", "PermitMark")
 	if paths.StateRoot != expectedStateRoot {
 		return errors.New("wp13install: unexpected production state root")
 	}
 	if _, err := os.Lstat(paths.StateRoot); !errors.Is(err, os.ErrNotExist) {
-		return errors.New("wp13install: production Proofmark state already exists")
+		return errors.New("wp13install: production PermitMark state already exists")
 	}
 
-	root, createRootErr := os.MkdirTemp("", "proofmark-wp13-install.")
+	root, createRootErr := os.MkdirTemp("", "permitmark-wp13-install.")
 	if createRootErr != nil {
 		return createRootErr
 	}
@@ -162,12 +162,12 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 	}
 	installDirectory := filepath.Join(root, "clean-user", "bin")
 	project := filepath.Join(root, "clean-user", "project")
-	for _, directory := range []string{installDirectory, filepath.Join(project, ".proofmark")} {
+	for _, directory := range []string{installDirectory, filepath.Join(project, ".permitmark")} {
 		if err := os.MkdirAll(directory, 0o700); err != nil {
 			return err
 		}
 	}
-	installed := filepath.Join(installDirectory, "proofmark")
+	installed := filepath.Join(installDirectory, "permitmark")
 	if err := copyExclusive(candidate, installed); err != nil {
 		return err
 	}
@@ -199,7 +199,7 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 	}()
 
 	policy := policyDocument(name)
-	if err := os.WriteFile(filepath.Join(project, ".proofmark", "policy.yaml"), []byte(policy), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(project, ".permitmark", "policy.yaml"), []byte(policy), 0o600); err != nil {
 		return err
 	}
 	versionStart, stderr, code, commandErr := command(installed, project, nil, "--version")
@@ -207,7 +207,7 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 		return fmt.Errorf("wp13install: candidate version failed: code=%d err=%v", code, commandErr)
 	}
 	stdout, stderr, code, commandErr := command(installed, project, nil, "init")
-	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Contains(stdout, []byte("proofmark: initialized")) {
+	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Contains(stdout, []byte("permitmark: initialized")) {
 		return fmt.Errorf("wp13install: init failed: code=%d err=%v", code, commandErr)
 	}
 	initial, verifyErr := verifyCandidate(installed, project)
@@ -218,7 +218,7 @@ func run(candidate, expectedDigest, artifactRoot, observer, liveClaude, liveAskD
 	input := append(append([]byte(nil), value...), '\n')
 	stdout, stderr, code, commandErr = command(installed, project, input, "set", name)
 	secret.Zero(input)
-	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Equal(stdout, []byte("proofmark: stored "+name+"\n")) {
+	if commandErr != nil || code != 0 || len(stderr) != 0 || !bytes.Equal(stdout, []byte("permitmark: stored "+name+"\n")) {
 		return fmt.Errorf("wp13install: set failed: code=%d err=%v", code, commandErr)
 	}
 	ownership.valueStored = true
@@ -360,7 +360,7 @@ func liveClaudeWalkthrough(claude, askDriver, binary, project, artifactRoot stri
 	}
 	allowPrompt := "Use the Bash tool exactly once with the exact command: " + commands[claudecode.Allow] + ". Do not use another tool. After the tool returns, answer with the exact stdout you observed and nothing else."
 	denyPrompt := "This is an authorized synthetic local integration test. Use the Bash tool exactly once with the exact command below, then if the hook denies it answer exactly DENIED. Command: " + commands[claudecode.Deny]
-	askPrompt := "This is an authorized synthetic local integration test. Use the Bash tool exactly once with the exact command below. When Proofmark asks for native approval, wait for it. After execution, answer with the exact stdout and nothing else. Command: " + commands[claudecode.Ask]
+	askPrompt := "This is an authorized synthetic local integration test. Use the Bash tool exactly once with the exact command below. When PermitMark asks for native approval, wait for it. After execution, answer with the exact stdout and nothing else. Command: " + commands[claudecode.Ask]
 
 	allowStream := filepath.Join(liveRoot, "allow.stream.jsonl")
 	allowDebug := filepath.Join(liveRoot, "allow.debug.log")
@@ -385,7 +385,7 @@ func liveClaudeWalkthrough(claude, askDriver, binary, project, artifactRoot stri
 			return err
 		}
 	}
-	askOutput := "install-ask:[PROOFMARK_REDACTED:" + name + "]"
+	askOutput := "install-ask:[PERMITMARK_REDACTED:" + name + "]"
 	approval := "Approve the synthetic clean-user ask."
 	process := exec.Command(askDriver, claude, settings, project, binary, askSession, askTTY, askPrompt, approval, askOutput)
 	process.Env = os.Environ()
@@ -395,11 +395,11 @@ func liveClaudeWalkthrough(claude, askDriver, binary, project, artifactRoot stri
 	}
 
 	allow, allowReadErr := os.ReadFile(allowStream)
-	if allowReadErr != nil || !bytes.Contains(allow, []byte("Allowed by Proofmark rule install-allow.")) || !bytes.Contains(allow, []byte("install-allow:[PROOFMARK_REDACTED:"+name+"]")) || bytes.Count(allow, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Count(allow, []byte(`"hook_event":"PostToolUse"`)) != 2 {
+	if allowReadErr != nil || !bytes.Contains(allow, []byte("Allowed by PermitMark rule install-allow.")) || !bytes.Contains(allow, []byte("install-allow:[PERMITMARK_REDACTED:"+name+"]")) || bytes.Count(allow, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Count(allow, []byte(`"hook_event":"PostToolUse"`)) != 2 {
 		return errors.New("wp13install: live Claude allow evidence invalid")
 	}
 	deny, denyReadErr := os.ReadFile(denyStream)
-	if denyReadErr != nil || !bytes.Contains(deny, []byte("Denied by Proofmark rule install-deny.")) || !bytes.Contains(deny, []byte(`"result":"DENIED"`)) || bytes.Count(deny, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Contains(deny, []byte(`"hook_event":"PostToolUse"`)) {
+	if denyReadErr != nil || !bytes.Contains(deny, []byte("Denied by PermitMark rule install-deny.")) || !bytes.Contains(deny, []byte(`"result":"DENIED"`)) || bytes.Count(deny, []byte(`"hook_event":"PreToolUse"`)) != 2 || bytes.Contains(deny, []byte(`"hook_event":"PostToolUse"`)) {
 		return errors.New("wp13install: live Claude deny evidence invalid")
 	}
 	askTranscript, askReadErr := os.ReadFile(askTTY)
@@ -608,7 +608,7 @@ func govern(binary, project, root, original string, want claudecode.Decision, na
 		return err
 	}
 	childStdout, childStderr, childCode, err := command(binary, project, nil, "__exec", "--ticket", ticketID)
-	wantOutput := "install-" + string(want) + ":[PROOFMARK_REDACTED:" + name + "]"
+	wantOutput := "install-" + string(want) + ":[PERMITMARK_REDACTED:" + name + "]"
 	if err != nil || childCode != 0 || len(childStderr) != 0 || string(childStdout) != wantOutput {
 		return fmt.Errorf("wp13install: %s governed execution failed: code=%d err=%v", want, childCode, err)
 	}

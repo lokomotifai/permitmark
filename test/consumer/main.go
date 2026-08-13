@@ -1,5 +1,5 @@
-// Command consumer is an intentionally independent Proofmark evidence v1
-// verifier. It does not import internal/evidence (or any Proofmark package).
+// Command consumer is an intentionally independent PermitMark evidence v1
+// verifier. It does not import internal/evidence (or any PermitMark package).
 package main
 
 import (

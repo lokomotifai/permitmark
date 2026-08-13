@@ -10,7 +10,7 @@ import (
 	"sort"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const catalogVersion = 1
@@ -226,7 +226,7 @@ func (osCatalogFiles) Replace(path string, data []byte) error {
 	if err := secureCatalogDirectory(directory); err != nil {
 		return err
 	}
-	temporary, createErr := os.CreateTemp(directory, ".proofmark-catalog-")
+	temporary, createErr := os.CreateTemp(directory, ".permitmark-catalog-")
 	if createErr != nil {
 		return createErr
 	}

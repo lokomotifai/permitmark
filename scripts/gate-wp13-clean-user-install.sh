@@ -19,12 +19,12 @@ test -z "$(git remote)"
 candidate_commit=988e07d2a2ab25831becaaa86721942a65d706de
 candidate_digest=febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60
 wp12_manifest_digest=868f3aa796be370e2ee879d8e63366ccf0f147bf0cf91e3462cb88a39ea59731
-for proofmark_input in \
+for permitmark_input in \
 	"$WP13_INSTALL_CANDIDATE" \
 	"$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" \
 	"$WP13_INSTALL_MAKER_MANIFEST" \
 	"$WP13_INSTALL_WP12_MANIFEST"; do
-	case "$proofmark_input" in /*) ;; *) printf '%s\n' 'WP-13 install inputs must be absolute paths' >&2; exit 2 ;; esac
+	case "$permitmark_input" in /*) ;; *) printf '%s\n' 'WP-13 install inputs must be absolute paths' >&2; exit 2 ;; esac
 done
 test "$(stat -f '%Lp' "$WP13_INSTALL_CANDIDATE")" = 500
 test "$(stat -f '%Lp' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST")" = 600
@@ -32,11 +32,11 @@ test "$(stat -f '%Lp' "$WP13_INSTALL_MAKER_MANIFEST")" = 600
 test "$(stat -f '%Lp' "$WP13_INSTALL_WP12_MANIFEST")" = 600
 test "$(shasum -a 256 "$WP13_INSTALL_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
 test "$(shasum -a 256 "$WP13_INSTALL_WP12_MANIFEST" | awk '{print $1}')" = "$wp12_manifest_digest"
-grep -Fx 'kind=proofmark-signed-release-candidate-v1' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-signed-release-candidate-v1' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "commit=$candidate_commit" "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'verdict=WP-13 SIGNED RELEASE BUNDLE PASS; UNPUBLISHED; NOT NOTARIZED' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
-grep -Fx 'kind=proofmark-wp13-release-candidate-maker-v1' "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-wp13-release-candidate-maker-v1' "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
 grep -Fx "candidate_source_commit=$candidate_commit" "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
 grep -Fx 'verdict=WP-13 RELEASE-CANDIDATE MAKER PASS; INDEPENDENT INSTALL STILL REQUIRED' "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
@@ -50,18 +50,18 @@ grep -Fx "handoff_sha256=$handoff_digest" "$WP13_INSTALL_MAKER_MANIFEST" >/dev/n
 grep -F 'Real-work dogfood: `UNPERFORMED; PERMANENTLY WAIVED BY PRODUCT OWNER`' "$handoff" >/dev/null
 grep -F 'Penetration test: unperformed' "$handoff" >/dev/null
 
-test ! -e "$HOME/Library/Application Support/Proofmark"
+test ! -e "$HOME/Library/Application Support/PermitMark"
 login_keychain=$(security default-keychain -d user | tr -d '"[:space:]')
 test -n "$login_keychain"
-if security find-generic-password -s ai.lokomotif.proofmark "$login_keychain" >/dev/null 2>&1; then
-	printf '%s\n' 'pre-existing Proofmark Keychain service item blocks clean-user install' >&2
+if security find-generic-password -s ai.lokomotif.permitmark "$login_keychain" >/dev/null 2>&1; then
+	printf '%s\n' 'pre-existing PermitMark Keychain service item blocks clean-user install' >&2
 	exit 2
 else
-	proofmark_keychain_status=$?
-	test "$proofmark_keychain_status" -eq 44
+	permitmark_keychain_status=$?
+	test "$permitmark_keychain_status" -eq 44
 fi
-if pgrep -f 'proofmark __broker serve' >/dev/null; then
-	printf '%s\n' 'pre-existing Proofmark broker blocks clean-user install' >&2
+if pgrep -f 'permitmark __broker serve' >/dev/null; then
+	printf '%s\n' 'pre-existing PermitMark broker blocks clean-user install' >&2
 	exit 2
 fi
 
@@ -89,10 +89,10 @@ run() {
 	if "$@" >>"$log" 2>&1; then
 		printf 'status=0\n' >>"$log"
 	else
-		proofmark_status=$?
-		printf 'status=%s\nverdict=WP-13 CLEAN-USER MAKER INSTALL FAIL\n' "$proofmark_status" >>"$log"
+		permitmark_status=$?
+		printf 'status=%s\nverdict=WP-13 CLEAN-USER MAKER INSTALL FAIL\n' "$permitmark_status" >>"$log"
 		printf 'WP-13 clean-user install failed; see %s\n' "$log" >&2
-		exit "$proofmark_status"
+		exit "$permitmark_status"
 	fi
 }
 
@@ -108,7 +108,7 @@ rm -f "$helper"
 
 observation="$install_artifacts/install-observation.json"
 test "$(stat -f '%Lp' "$observation")" = 600
-test "$(jq -er '.kind' "$observation")" = proofmark-wp13-clean-user-maker-v1
+test "$(jq -er '.kind' "$observation")" = permitmark-wp13-clean-user-maker-v1
 test "$(jq -er '.candidate_sha256' "$observation")" = "$candidate_digest"
 test "$(jq -er '.candidate_unchanged' "$observation")" = true
 test "$(jq -er '.synthetic_cycles' "$observation")" -eq 1
@@ -122,35 +122,35 @@ test "$(jq -er '.keychain_cleanup' "$observation")" = 'PASS;managed_value_signin
 test "$(jq -er '.state_cleanup' "$observation")" = 'PASS;ownership_marked_state_absent'
 test "$(jq -er '.independent_verifier' "$observation")" = 'UNPERFORMED;maker_only'
 test "$(shasum -a 256 "$WP13_INSTALL_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
-test ! -e "$HOME/Library/Application Support/Proofmark"
-if security find-generic-password -s ai.lokomotif.proofmark "$login_keychain" >/dev/null 2>&1; then
-	printf '%s\n' 'Proofmark Keychain service item remained after clean-user install' >&2
+test ! -e "$HOME/Library/Application Support/PermitMark"
+if security find-generic-password -s ai.lokomotif.permitmark "$login_keychain" >/dev/null 2>&1; then
+	printf '%s\n' 'PermitMark Keychain service item remained after clean-user install' >&2
 	exit 2
 else
-	proofmark_keychain_status=$?
-	test "$proofmark_keychain_status" -eq 44
+	permitmark_keychain_status=$?
+	test "$permitmark_keychain_status" -eq 44
 fi
-if pgrep -f 'proofmark __broker serve' >"$run_root/broker-process.txt"; then
-	printf '%s\n' 'Proofmark broker remained after clean-user install' >&2
+if pgrep -f 'permitmark __broker serve' >"$run_root/broker-process.txt"; then
+	printf '%s\n' 'PermitMark broker remained after clean-user install' >&2
 	exit 2
 fi
 chmod 0600 "$run_root/broker-process.txt"
-proofmark_scan_roots="$run_root_relative artifacts/gates/WP-13/signed-release artifacts/gates/WP-13/maker"
-for proofmark_optional_root in artifacts/gates/WP-10 artifacts/gates/WP-12; do
-	if test -d "$proofmark_optional_root"; then
-		proofmark_scan_roots="$proofmark_scan_roots $proofmark_optional_root"
+permitmark_scan_roots="$run_root_relative artifacts/gates/WP-13/signed-release artifacts/gates/WP-13/maker"
+for permitmark_optional_root in artifacts/gates/WP-10 artifacts/gates/WP-12; do
+	if test -d "$permitmark_optional_root"; then
+		permitmark_scan_roots="$permitmark_scan_roots $permitmark_optional_root"
 	fi
 done
 # Paths are constrained repository-relative artifact roots and contain no spaces.
 # shellcheck disable=SC2086
-run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
+run scripts/verify-no-secret-artifacts.sh $permitmark_scan_roots
 
 signed_release_manifest_digest=$(shasum -a 256 "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" | awk '{print $1}')
 maker_manifest_digest=$(shasum -a 256 "$WP13_INSTALL_MAKER_MANIFEST" | awk '{print $1}')
 observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp13-clean-user-maker-install-v1\n'
+	printf 'kind=permitmark-wp13-clean-user-maker-install-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'candidate_source_commit=%s\n' "$candidate_commit"

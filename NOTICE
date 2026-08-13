@@ -1,10 +1,10 @@
-Proofmark
+PermitMark
 Copyright 2026 Lokomotif AI
 
-This product includes software developed for the Proofmark project.
+This product includes software developed for the PermitMark project.
 
-Proofmark is distributed under the Apache License, Version 2.0. The license does
-not grant permission to use the Proofmark or Lokomotif AI names or marks except
+PermitMark is distributed under the Apache License, Version 2.0. The license does
+not grant permission to use the PermitMark or Lokomotif AI names or marks except
 for reasonable and customary description of origin. See TRADEMARKS.md.
 
 This product includes `mvdan.cc/sh/v3` version 3.13.1, copyright Daniel Martí

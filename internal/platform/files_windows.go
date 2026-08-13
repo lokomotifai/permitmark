@@ -78,7 +78,7 @@ func hardenPath(path string, _ bool) error {
 	}
 	sddl, err := syscall.UTF16PtrFromString("O:" + userText + "D:P(A;;FA;;;" + userText + ")(A;;FA;;;SY)")
 	if err != nil {
-		return errors.New("proofmark platform: invalid ACL")
+		return errors.New("permitmark platform: invalid ACL")
 	}
 	var descriptor uintptr
 	result, _, _ := procConvertSDDL.Call(
@@ -86,7 +86,7 @@ func hardenPath(path string, _ bool) error {
 		uintptr(unsafe.Pointer(&descriptor)), 0,
 	)
 	if result == 0 {
-		return errors.New("proofmark platform: ACL conversion failed")
+		return errors.New("permitmark platform: ACL conversion failed")
 	}
 	defer procLocalFree.Call(descriptor)
 	pathPointer, _ := syscall.UTF16PtrFromString(path)
@@ -96,7 +96,7 @@ func hardenPath(path string, _ bool) error {
 		descriptor,
 	)
 	if result == 0 {
-		return errors.New("proofmark platform: ACL update failed")
+		return errors.New("permitmark platform: ACL update failed")
 	}
 	return nil
 }
@@ -105,12 +105,12 @@ func VerifyPrivateDirectory(path string) error { return verifyWindowsPath(path, 
 func VerifyPrivateFile(path string) error      { return verifyWindowsPath(path, false) }
 
 func VerifyPrivateSocket(string) error {
-	return errors.New("proofmark platform: Unix sockets are unsupported on this platform")
+	return errors.New("permitmark platform: Unix sockets are unsupported on this platform")
 }
 
 func VerifyNamedPipeACL(path string) error {
 	if len(path) < len(`\\.\pipe\`) || path[:len(`\\.\pipe\`)] != `\\.\pipe\` {
-		return errors.New("proofmark platform: invalid named pipe path")
+		return errors.New("permitmark platform: invalid named pipe path")
 	}
 	return verifyWindowsACL(path)
 }
@@ -118,7 +118,7 @@ func VerifyNamedPipeACL(path string) error {
 func verifyWindowsPath(path string, directory bool) error {
 	info, err := os.Lstat(path)
 	if err != nil || info.IsDir() != directory || info.Mode()&os.ModeSymlink != 0 {
-		return errors.New("proofmark platform: unsafe path type")
+		return errors.New("permitmark platform: unsafe path type")
 	}
 	return verifyWindowsACL(path)
 }
@@ -144,26 +144,26 @@ func verifyWindowsACL(path string) error {
 		uintptr(unsafe.Pointer(&descriptor)),
 	)
 	if status != 0 || descriptor == 0 {
-		return errors.New("proofmark platform: ACL inspection failed")
+		return errors.New("permitmark platform: ACL inspection failed")
 	}
 	defer procLocalFree.Call(descriptor)
 	if !equalSID(owner, userSID) || dacl == 0 {
-		return errors.New("proofmark platform: unexpected owner or ACL")
+		return errors.New("permitmark platform: unexpected owner or ACL")
 	}
 	acl := (*windowsACL)(unsafe.Pointer(dacl))
 	if acl.Count != 2 {
-		return errors.New("proofmark platform: broader ACL")
+		return errors.New("permitmark platform: broader ACL")
 	}
 	seenUser, seenSystem := false, false
 	for index := uint16(0); index < acl.Count; index++ {
 		var acePointer uintptr
 		result, _, _ := procGetAce.Call(dacl, uintptr(index), uintptr(unsafe.Pointer(&acePointer)))
 		if result == 0 || acePointer == 0 {
-			return errors.New("proofmark platform: invalid ACL entry")
+			return errors.New("permitmark platform: invalid ACL entry")
 		}
 		ace := (*windowsAllowedACE)(unsafe.Pointer(acePointer))
 		if ace.Header.Type != accessAllowedACEType || ace.Mask != fileAllAccessMask {
-			return errors.New("proofmark platform: unsupported ACL entry")
+			return errors.New("permitmark platform: unsupported ACL entry")
 		}
 		sid := uintptr(unsafe.Pointer(&ace.SIDStart))
 		switch {
@@ -172,11 +172,11 @@ func verifyWindowsACL(path string) error {
 		case equalSID(sid, systemSID):
 			seenSystem = true
 		default:
-			return errors.New("proofmark platform: broader ACL")
+			return errors.New("permitmark platform: broader ACL")
 		}
 	}
 	if !seenUser || !seenSystem {
-		return errors.New("proofmark platform: incomplete ACL")
+		return errors.New("permitmark platform: incomplete ACL")
 	}
 	return nil
 }
@@ -186,7 +186,7 @@ func currentUserSID() (uintptr, func(), error) {
 	var token uintptr
 	result, _, _ := procOpenProcessToken.Call(process, tokenQuery, uintptr(unsafe.Pointer(&token)))
 	if result == 0 {
-		return 0, nil, errors.New("proofmark platform: token unavailable")
+		return 0, nil, errors.New("permitmark platform: token unavailable")
 	}
 	var size uint32
 	_, _, _ = procGetTokenInformation.Call(token, tokenUserClass, 0, 0, uintptr(unsafe.Pointer(&size)))
@@ -196,7 +196,7 @@ func currentUserSID() (uintptr, func(), error) {
 	)
 	_ = syscall.CloseHandle(syscall.Handle(token))
 	if result == 0 {
-		return 0, nil, errors.New("proofmark platform: token identity unavailable")
+		return 0, nil, errors.New("permitmark platform: token identity unavailable")
 	}
 	user := (*windowsTokenUser)(unsafe.Pointer(&buffer[0]))
 	return user.SID, func() { runtime.KeepAlive(buffer) }, nil
@@ -207,7 +207,7 @@ func stringSID(value string) (uintptr, func(), error) {
 	var sid uintptr
 	result, _, _ := procConvertStringSID.Call(uintptr(unsafe.Pointer(pointer)), uintptr(unsafe.Pointer(&sid)))
 	if result == 0 {
-		return 0, nil, errors.New("proofmark platform: SID conversion failed")
+		return 0, nil, errors.New("permitmark platform: SID conversion failed")
 	}
 	return sid, func() { procLocalFree.Call(sid) }, nil
 }
@@ -217,7 +217,7 @@ func sidString(sid uintptr) (string, error) {
 	var text uintptr
 	result, _, _ := proc.Call(sid, uintptr(unsafe.Pointer(&text)))
 	if result == 0 {
-		return "", errors.New("proofmark platform: SID formatting failed")
+		return "", errors.New("permitmark platform: SID formatting failed")
 	}
 	defer procLocalFree.Call(text)
 	return syscall.UTF16ToString((*[256]uint16)(unsafe.Pointer(text))[:]), nil
@@ -236,7 +236,7 @@ func atomicReplace(source, destination string) error {
 		moveFileReplaceExisting|moveFileWriteThrough,
 	)
 	if result == 0 {
-		return errors.New("proofmark platform: atomic replace failed")
+		return errors.New("permitmark platform: atomic replace failed")
 	}
 	return nil
 }

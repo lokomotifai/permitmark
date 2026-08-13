@@ -8,7 +8,7 @@ requested=${INVARIANTS:-"INV-001 INV-002 INV-003 INV-004 INV-005 INV-006 INV-007
 count=${COUNT:-1}
 case "$count" in *[!0-9]*|'') printf '%s\n' 'COUNT must be a positive integer' >&2; exit 2 ;; esac
 test "$count" -gt 0
-output=$(mktemp "${TMPDIR:-/tmp}/proofmark-invariants.XXXXXXXX")
+output=$(mktemp "${TMPDIR:-/tmp}/permitmark-invariants.XXXXXXXX")
 chmod 0600 "$output"
 trap 'rm -f "$output"' EXIT HUP INT TERM
 

@@ -1,7 +1,9 @@
 # Public release runbook
 
-Proofmark has an independently verified local technical candidate. It has not
-been publicly launched. This runbook orders the remaining external work without
+PermitMark does not yet have an independently verified signed technical
+candidate. The predecessor Proofmark candidate passed the historical gates,
+but the rename invalidated its exact source/binary binding. Nothing has been
+publicly launched. This runbook orders the remaining external work without
 granting authority to perform any of it. The machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
 to list every unresolved checkpoint. A blocked exit is expected until every
@@ -37,7 +39,7 @@ entry has inspected evidence.
        user_approved=true
 
    Digest: `d9ad296d0a078dc3235899c03c8dbdf4a6c00f13cd9623a0ca33f5fe1c90ac30`.
-3. Namespace inspection observed 2026-08-13T20:06:47Z: the active GitHub account was `fatihguner`,
+3. Namespace inspection observed 2026-08-13T20:06:47Z for the former name: the active GitHub account was `fatihguner`,
    its `lokomotifai` membership was active with organization role `admin`, and a
    read-only repository lookup returned HTTP 404 for `lokomotifai/proofmark`.
    The product owner selected this namespace and authorized creating it as a
@@ -83,15 +85,17 @@ entry has inspected evidence.
 
    Digest: `215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782`.
 4. Preliminary screening completed 2026-08-13T20:50:44Z and found material
-   conflicts; it did **not** clear or freeze the name. Exact USPTO application
+   conflicts in the former Proofmark name. The product owner selected PermitMark
+   on 2026-08-14 after exact-name EUIPO/USPTO/WIPO observations returned no
+   result. This did **not** legally clear or freeze PermitMark. The former exact USPTO application
    `99477001` is live in Classes 9/35/42 and covers digital-certificate software
    plus product/document authentication and brand protection. Registered UK
    `PROOFMARKED` `UK00003974740` covers authentication/security software and
    services in Classes 9/42; exact UK `PROOFMARK` `UK00003603405` is registered
    in Class 41. Multiple active adjacent market uses also exist. Follow
    `docs/trademark-screening.md` and obtain qualified counsel's written
-   retain/narrow/coexist/license/rename recommendation before any public-name
-   decision.
+   similarity/common-law/territory/class/registrability recommendation for
+   PermitMark before any public-name decision.
 
 Do not create a remote, release, registry entry, or public name claim before
 these decisions are recorded. The selected macOS-arm64-only private preview
@@ -122,12 +126,12 @@ penetration test.
 
 ## Phase 4 — Distribution identity
 
-Local preflight on 2026-08-13 found Xcode `notarytool` 1.1.2, `stapler`,
+Historical Proofmark preflight on 2026-08-13 found Xcode `notarytool` 1.1.2, `stapler`,
 `pkgbuild`, and `productbuild` installed. The frozen binary still has SHA-256
 `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
 strict `codesign` verification reports a valid Designated Requirement,
 Developer ID Application chain, hardened runtime, and Team ID `FF83T227P2`.
-This is tool/signature readiness only. It does not select a submission
+That binary is not a PermitMark candidate. This is tool/signature readiness only. It does not select a submission
 container, create credentials, contact Apple, notarize, or staple anything.
 
 1. Authorize Apple notarization for the exact approved macOS artifact.

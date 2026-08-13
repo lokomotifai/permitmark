@@ -32,7 +32,7 @@ run_scenario() {
 	mode=$2
 	scenario_root="$run_root/$name"
 	"$repository_root/scripts/live-hook-probe.sh" prepare "$scenario_root" "$mode"
-	PROOFMARK_LIVE_PROBE_APPROVAL=checkpoint-a-approved-2026-08-12 \
+	PERMITMARK_LIVE_PROBE_APPROVAL=checkpoint-a-approved-2026-08-12 \
 		"$repository_root/scripts/live-hook-probe.sh" run "$scenario_root" "$claude_bin" "$mode"
 }
 
@@ -61,7 +61,7 @@ fi
 
 manifest="$run_root/gate-manifest.txt"
 {
-	printf 'kind=proofmark-wp01-live-gate-v1\n'
+	printf 'kind=permitmark-wp01-live-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'claude_version=%s\n' "$($claude_bin --version)"
 	printf 'claude_bin_sha256=%s\n' "$(shasum -a 256 "$claude_bin" | awk '{print $1}')"
@@ -77,7 +77,7 @@ chmod 0600 "$artifact_digests"
 
 sentinel_manifest="$repository_root/artifacts/gates/WP-01/sentinel-occurrences.txt"
 {
-	printf 'kind=proofmark-wp01-synthetic-sentinel-occurrences-v1\n'
+	printf 'kind=permitmark-wp01-synthetic-sentinel-occurrences-v1\n'
 	printf 'explanation=Every listed path is a permission-restricted raw synthetic probe observation; normalized fixtures and model-visible safe output are excluded.\n'
 	rg -l --fixed-strings "SYNTHETIC_SENTINEL_FROM_GENERATOR" \
 		"$repository_root/contracts/claude-code" "$repository_root/artifacts/gates/WP-01" | sort | sed 's/^/raw_path=/'

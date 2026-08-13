@@ -3,7 +3,7 @@ package policy
 import (
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 func TestDefaultDeny(t *testing.T) {

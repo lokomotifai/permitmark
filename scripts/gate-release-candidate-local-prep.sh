@@ -81,13 +81,13 @@ run go test ./internal/policy -run '^$' -fuzz=FuzzGlobMatch -fuzztime="$fuzz_tim
 run go test ./internal/evidence -run '^$' -fuzz=FuzzVerifyEnvelope -fuzztime="$fuzz_time"
 run go test ./internal/redact -run '^$' -fuzz=FuzzStreamingRedactor -fuzztime="$fuzz_time"
 run make verify-no-egress
-proofmark_scan_roots="$run_root dist artifacts/gates/WP-10"
+permitmark_scan_roots="$run_root dist artifacts/gates/WP-10"
 if test -d artifacts/cache; then
-	proofmark_scan_roots="$proofmark_scan_roots artifacts/cache"
+	permitmark_scan_roots="$permitmark_scan_roots artifacts/cache"
 fi
 # Paths are constrained repository-relative artifact roots and contain no spaces.
 # shellcheck disable=SC2086
-run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
+run scripts/verify-no-secret-artifacts.sh $permitmark_scan_roots
 
 invariant_summary="$run_root/invariants.txt"
 grep '^INVARIANT PASS INV-' "$log" >"$invariant_summary"
@@ -101,10 +101,10 @@ wp10_root=$(ls -td artifacts/gates/WP-10/run.* | head -1)
 wp10_manifest_digest=$(shasum -a 256 "$wp10_root/manifest.txt" | awk '{print $1}')
 grep -F 'verdict=WP-10 MAKER PASS' "$wp10_root/manifest.txt" >/dev/null
 version=$(jq -er '.version' dist/snapshot.json)
-candidate_binary="dist/proofmark_${version}_darwin_arm64/proofmark"
+candidate_binary="dist/permitmark_${version}_darwin_arm64/permitmark"
 candidate_digest=$(shasum -a 256 "$candidate_binary" | awk '{print $1}')
 candidate_version=$($candidate_binary --version)
-printf '%s\n' "$candidate_version" | grep -F "proofmark $version ($(git rev-parse HEAD)," >/dev/null
+printf '%s\n' "$candidate_version" | grep -F "permitmark $version ($(git rev-parse HEAD)," >/dev/null
 signature="$run_root/codesign.txt"
 codesign --display --verbose=4 "$candidate_binary" >"$signature" 2>&1
 chmod 0600 "$signature"
@@ -116,7 +116,7 @@ fi
 
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp13-local-preparation-v1\n'
+	printf 'kind=permitmark-wp13-local-preparation-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'tracked_and_untracked_tree=clean\n'

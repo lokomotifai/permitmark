@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 	_ "modernc.org/sqlite"
 )
 

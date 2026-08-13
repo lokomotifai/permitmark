@@ -24,10 +24,10 @@ func EnsurePrivateFile(path string) error {
 		return VerifyPrivateFile(path)
 	}
 	if err != nil {
-		return errors.New("proofmark platform: create file failed")
+		return errors.New("permitmark platform: create file failed")
 	}
 	if err := file.Close(); err != nil {
-		return errors.New("proofmark platform: close file failed")
+		return errors.New("permitmark platform: close file failed")
 	}
 	if err := hardenPath(path, false); err != nil {
 		return err
@@ -42,9 +42,9 @@ func AtomicWriteMetadata(path string, data []byte) error {
 	if err := ensurePrivateDirectory(directory); err != nil {
 		return err
 	}
-	temporary, err := os.CreateTemp(directory, ".proofmark-atomic-")
+	temporary, err := os.CreateTemp(directory, ".permitmark-atomic-")
 	if err != nil {
-		return errors.New("proofmark platform: create temporary failed")
+		return errors.New("permitmark platform: create temporary failed")
 	}
 	temporaryPath := temporary.Name()
 	complete := false
@@ -58,13 +58,13 @@ func AtomicWriteMetadata(path string, data []byte) error {
 		return err
 	}
 	if _, err := temporary.Write(data); err != nil {
-		return errors.New("proofmark platform: write temporary failed")
+		return errors.New("permitmark platform: write temporary failed")
 	}
 	if err := temporary.Sync(); err != nil {
-		return errors.New("proofmark platform: sync temporary failed")
+		return errors.New("permitmark platform: sync temporary failed")
 	}
 	if err := temporary.Close(); err != nil {
-		return errors.New("proofmark platform: close temporary failed")
+		return errors.New("permitmark platform: close temporary failed")
 	}
 	if err := atomicReplace(temporaryPath, path); err != nil {
 		return err
@@ -81,11 +81,11 @@ func AtomicWriteMetadata(path string, data []byte) error {
 
 func ensurePrivateDirectory(path string) error {
 	if err := os.MkdirAll(path, 0o700); err != nil {
-		return errors.New("proofmark platform: create directory failed")
+		return errors.New("permitmark platform: create directory failed")
 	}
 	info, err := os.Lstat(path)
 	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		return errors.New("proofmark platform: unsafe directory")
+		return errors.New("permitmark platform: unsafe directory")
 	}
 	if err := hardenPath(path, true); err != nil {
 		return err
@@ -95,7 +95,7 @@ func ensurePrivateDirectory(path string) error {
 
 func hardenOpenFile(file *os.File) error {
 	if err := file.Chmod(0o600); err != nil {
-		return errors.New("proofmark platform: file permissions failed")
+		return errors.New("permitmark platform: file permissions failed")
 	}
 	return hardenPath(file.Name(), false)
 }

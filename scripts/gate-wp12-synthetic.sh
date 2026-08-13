@@ -42,7 +42,7 @@ grep -Fx "identity_sha256=$identity_sha256" "$WP12_SYNTHETIC_WP10_MANIFEST" >/de
 grep -Fx "team_id=$team_id" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 grep -Fx 'verdict=WP-10 SIGNED CANDIDATE PASS; LOCAL DOGFOOD ONLY; NOT NOTARIZED' "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 
-grep -Fx 'kind=proofmark-wp11-signed-independent-verdict-v1' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'kind=permitmark-wp11-signed-independent-verdict-v1' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "commit=$candidate_commit" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "identity_sha256=$identity_sha256" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
@@ -54,7 +54,7 @@ done
 grep -Fx 'broker_kill_matrix=PASS;issued_unclaimed;claimed;expired_unclaimed;completed;evidence_blocked' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -F 'redaction_50mib=PASS;input_bytes=52428800;' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'zero_egress=PASS;static_client_surface_absent;sandbox_network_deny;native_ipv4_loopback_only' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -Fx 'cleanup_keychain_service_items=PASS;ai.lokomotif.proofmark_absent_without_reading_values' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'cleanup_keychain_service_items=PASS;ai.lokomotif.permitmark_absent_without_reading_values' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'cleanup_broker_process=PASS;absent' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'unresolved_findings=0' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'verdict=PASS' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
@@ -88,10 +88,10 @@ run() {
 	if "$@" >>"$log" 2>&1; then
 		printf 'status=0\n' >>"$log"
 	else
-		proofmark_status=$?
-		printf 'status=%s\nverdict=WP-12 SYNTHETIC QUALIFICATION FAIL\n' "$proofmark_status" >>"$log"
+		permitmark_status=$?
+		printf 'status=%s\nverdict=WP-12 SYNTHETIC QUALIFICATION FAIL\n' "$permitmark_status" >>"$log"
 		printf 'WP-12 synthetic qualification failed; see %s\n' "$log" >&2
-		exit "$proofmark_status"
+		exit "$permitmark_status"
 	fi
 }
 
@@ -102,11 +102,11 @@ run scripts/verify-signed-candidate.sh "$WP12_SYNTHETIC_CANDIDATE" "$identity_sh
 run make test-hook-contract-offline
 run go test ./internal/secret -run '^(TestLockedFailsClosed|TestNoFallback)$' -count=1 -v
 
-test ! -e "$HOME/Library/Application Support/Proofmark"
+test ! -e "$HOME/Library/Application Support/PermitMark"
 login_keychain=$(security default-keychain -d user | tr -d '"[:space:]')
 test -n "$login_keychain"
-if security find-generic-password -s ai.lokomotif.proofmark "$login_keychain" >>"$log" 2>&1; then
-	printf '%s\n' 'pre-existing Proofmark Keychain service item blocks synthetic qualification' >&2
+if security find-generic-password -s ai.lokomotif.permitmark "$login_keychain" >>"$log" 2>&1; then
+	printf '%s\n' 'pre-existing PermitMark Keychain service item blocks synthetic qualification' >&2
 	exit 2
 else
 	keychain_status=$?
@@ -135,33 +135,33 @@ test "$(jq -er '.keychain_cleanup' "$observation")" = 'PASS;managed_value_signin
 test "$(jq -er '.state_cleanup' "$observation")" = 'PASS;ownership_marked_state_absent'
 test "$(jq -er '.qualifying_dogfood_hours' "$observation")" -eq 0
 test "$(shasum -a 256 "$WP12_SYNTHETIC_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
-test ! -e "$HOME/Library/Application Support/Proofmark"
-if security find-generic-password -s ai.lokomotif.proofmark "$login_keychain" >>"$log" 2>&1; then
-	printf '%s\n' 'Proofmark Keychain service item remained after synthetic qualification' >&2
+test ! -e "$HOME/Library/Application Support/PermitMark"
+if security find-generic-password -s ai.lokomotif.permitmark "$login_keychain" >>"$log" 2>&1; then
+	printf '%s\n' 'PermitMark Keychain service item remained after synthetic qualification' >&2
 	exit 2
 else
 	keychain_status=$?
 	test "$keychain_status" -eq 44
 fi
-if pgrep -f 'proofmark __broker serve' >"$run_root/broker-process.txt"; then
-	printf '%s\n' 'Proofmark broker remained after synthetic qualification' >&2
+if pgrep -f 'permitmark __broker serve' >"$run_root/broker-process.txt"; then
+	printf '%s\n' 'PermitMark broker remained after synthetic qualification' >&2
 	exit 2
 fi
 chmod 0600 "$run_root/broker-process.txt"
 
-proofmark_scan_roots="$run_root_relative artifacts/gates/WP-12"
+permitmark_scan_roots="$run_root_relative artifacts/gates/WP-12"
 if test -d artifacts/gates/WP-10; then
-	proofmark_scan_roots="$proofmark_scan_roots artifacts/gates/WP-10"
+	permitmark_scan_roots="$permitmark_scan_roots artifacts/gates/WP-10"
 fi
 # Paths are constrained repository-relative artifact roots and contain no spaces.
 # shellcheck disable=SC2086
-run scripts/verify-no-secret-artifacts.sh $proofmark_scan_roots
+run scripts/verify-no-secret-artifacts.sh $permitmark_scan_roots
 signature_observation_digest=$(shasum -a 256 "$verification/signed-candidate-observation.txt" | awk '{print $1}')
 install_observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 chain_head=$(jq -er '.chain_head' "$observation")
 {
-	printf 'kind=proofmark-wp12-synthetic-qualification-v1\n'
+	printf 'kind=permitmark-wp12-synthetic-qualification-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'candidate_source_commit=%s\n' "$candidate_commit"

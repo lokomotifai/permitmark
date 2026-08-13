@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 type DashboardPolicyRule struct {

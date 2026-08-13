@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/ipc"
+	"github.com/lokomotifai/permitmark/internal/ipc"
 )
 
 func TestDashboardStartServiceIsExplicitAndTyped(t *testing.T) {

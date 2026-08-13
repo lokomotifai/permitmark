@@ -43,17 +43,17 @@ run make vet
 run make lint
 run make test-arch
 run make scan-fixtures
-run go test ./... -count=1
-run go test -c -trimpath -o "$run_root/proofmark-wp07.test" ./internal/execbroker
-chmod 0600 "$run_root/proofmark-wp07.test"
-test_digest=$(shasum -a 256 "$run_root/proofmark-wp07.test" | awk '{print $1}')
-rm -f "$run_root/proofmark-wp07.test"
+run go test ./cmd/... ./internal/... ./test/... -count=1
+run go test -c -trimpath -o "$run_root/permitmark-wp07.test" ./internal/execbroker
+chmod 0600 "$run_root/permitmark-wp07.test"
+test_digest=$(shasum -a 256 "$run_root/permitmark-wp07.test" | awk '{print $1}')
+rm -f "$run_root/permitmark-wp07.test"
 
 invariants=$(grep -c '^INVARIANT PASS ' "$log" || true)
 test "$invariants" -eq 7
 
 {
-	printf 'kind=proofmark-wp07-offline-gate-v1\n'
+	printf 'kind=permitmark-wp07-offline-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

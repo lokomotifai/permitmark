@@ -10,9 +10,9 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/adapter/claudecode"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/adapter/claudecode"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 type fakeClaudeValues map[string][]byte
@@ -55,7 +55,7 @@ func runFakeClaudeE2E(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	preOutput, err := claudecode.EncodePreDecision(claudecode.Allow, "Allowed by Proofmark rule integration-allow.", pointerBash(claudecode.WithCommand(decodedPre.ToolInput, ticketCommand)))
+	preOutput, err := claudecode.EncodePreDecision(claudecode.Allow, "Allowed by PermitMark rule integration-allow.", pointerBash(claudecode.WithCommand(decodedPre.ToolInput, ticketCommand)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +111,7 @@ func runFakeClaudeE2E(t *testing.T) {
 			}
 		}
 	}
-	if !bytes.Contains(preOutput, []byte(ticketCommand)) || !bytes.Contains(postOutput, []byte("[PROOFMARK_REDACTED:ALPHA_SECRET]")) || !bytes.Contains(postOutput, []byte("[PROOFMARK_REDACTED:BETA_SECRET]")) {
+	if !bytes.Contains(preOutput, []byte(ticketCommand)) || !bytes.Contains(postOutput, []byte("[PERMITMARK_REDACTED:ALPHA_SECRET]")) || !bytes.Contains(postOutput, []byte("[PERMITMARK_REDACTED:BETA_SECRET]")) {
 		t.Fatalf("pre=%s post=%s", preOutput, postOutput)
 	}
 	if environment.evidence.count() != 2 {

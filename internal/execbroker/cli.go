@@ -8,10 +8,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/ipc"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/ipc"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 type CLIErrorClass string

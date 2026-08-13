@@ -39,7 +39,7 @@ for target in darwin/arm64 linux/amd64 windows/amd64; do
 	goos=${target%/*}
 	goarch=${target#*/}
 	CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go list -deps \
-		-f '{{if and .Module (ne .Module.Path "github.com/lokomotifai/proofmark")}}{{.Module.Path}} {{.Module.Version}}{{end}}' \
+		-f '{{if and .Module (ne .Module.Path "github.com/lokomotifai/permitmark")}}{{.Module.Path}} {{.Module.Version}}{{end}}' \
 		./internal/secret | sed '/^$/d' >>"$modules.tmp"
 done
 sort -u "$modules.tmp" >"$modules"
@@ -76,7 +76,7 @@ native_identity_sha256=$(shasum -a 256 "$native_root/code-identity.txt" | awk '{
 gate_log_sha256=$(shasum -a 256 "$log" | awk '{print $1}')
 
 {
-	printf 'kind=proofmark-wp03-gate-v1\n'
+	printf 'kind=permitmark-wp03-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

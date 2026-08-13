@@ -44,7 +44,7 @@ run make vet
 run make lint
 run make test-arch
 run make scan-fixtures
-run go test ./... -count=1
+run go test ./cmd/... ./internal/... ./test/... -count=1
 run go test -c -trimpath -o "$run_root/ipc.test" ./internal/ipc
 run go test -c -trimpath -o "$run_root/execbroker.test" ./internal/execbroker
 chmod 0600 "$run_root/ipc.test" "$run_root/execbroker.test"
@@ -58,7 +58,7 @@ execbroker_test_digest=$(shasum -a 256 "$run_root/execbroker.test" | awk '{print
 rm -f "$run_root/ipc.test" "$run_root/execbroker.test"
 
 {
-	printf 'kind=proofmark-wp05-gate-v1\n'
+	printf 'kind=permitmark-wp05-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

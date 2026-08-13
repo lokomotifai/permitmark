@@ -34,7 +34,7 @@ func TestRequestKeyDomainEncoding(t *testing.T) {
 	task, _ := ParseTaskID("task-1")
 	name, _ := ParseSecretName("EXAMPLE_API_KEY")
 	key := NewRequestKey(agent, session, task, name)
-	if key.String() != "b5088be28395e127a01f2f9dc9716e91d8c59060eec616b7bd01274336e48be4" {
+	if key.String() != "d21da0e5fb389a53fdd33e9741ec635aa4ebd2a653e0afd2fa5db9061f72c2f6" {
 		t.Fatalf("request key = %s", key.String())
 	}
 	if _, err := ParseRequestKey(key.String()); err != nil {

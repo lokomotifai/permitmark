@@ -11,12 +11,14 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lokomotifai/proofmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/platform"
 )
 
 const (
-	claudeBlockStart = "<!-- PROOFMARK:START -->"
-	claudeBlockEnd   = "<!-- PROOFMARK:END -->"
+	claudeBlockStart = "<!-- PERMITMARK:START -->"
+	claudeBlockEnd   = "<!-- PERMITMARK:END -->"
+	legacyBlockStart = "<!-- PROOFMARK:START -->"
+	legacyBlockEnd   = "<!-- PROOFMARK:END -->"
 	maxProjectFile   = 1 << 20
 )
 
@@ -100,7 +102,7 @@ func applyProjectFile(plan *projectFilePlan) error {
 		return nil
 	}
 	if plan.existed {
-		if err := platform.AtomicWriteMetadata(plan.path+".proofmark.bak", plan.before); err != nil {
+		if err := platform.AtomicWriteMetadata(plan.path+".permitmark.bak", plan.before); err != nil {
 			return err
 		}
 	}
@@ -148,6 +150,9 @@ func mergedSettings(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if bytes.Contains(data, []byte(legacyBlockStart)) || bytes.Contains(data, []byte(legacyBlockEnd)) {
+		return nil, errors.New("legacy Proofmark markers require explicit removal")
+	}
 	if len(data) != 0 {
 		if rejectDuplicateJSONKeys(data) != nil {
 			return nil, errors.New("duplicate settings key")
@@ -158,7 +163,7 @@ func mergedSettings(path string) ([]byte, error) {
 			return nil, errors.New("invalid Claude settings")
 		}
 	}
-	wanted := proofmarkHooks()
+	wanted := permitmarkHooks()
 	existing, hasHooks := document["hooks"]
 	if hasHooks {
 		var hooks map[string][]json.RawMessage
@@ -170,8 +175,8 @@ func mergedSettings(path string) ([]byte, error) {
 				continue
 			}
 			for _, registration := range registrations {
-				if containsProofmarkCommand(registration) {
-					return nil, errors.New("conflicting Proofmark hook")
+				if containsPermitMarkCommand(registration) {
+					return nil, errors.New("conflicting PermitMark hook")
 				}
 			}
 		}
@@ -183,8 +188,8 @@ func mergedSettings(path string) ([]byte, error) {
 					found = true
 					continue
 				}
-				if containsProofmarkCommand(registration) {
-					return nil, errors.New("conflicting Proofmark hook")
+				if containsPermitMarkCommand(registration) {
+					return nil, errors.New("conflicting PermitMark hook")
 				}
 			}
 			if !found {
@@ -207,16 +212,16 @@ func mergedSettings(path string) ([]byte, error) {
 	return append(encoded, '\n'), nil
 }
 
-func proofmarkHooks() map[string][]map[string]any {
+func permitmarkHooks() map[string][]map[string]any {
 	handler := func(args []string, status string) map[string]any {
-		command := map[string]any{"type": "command", "command": "proofmark", "args": args, "timeout": 10}
+		command := map[string]any{"type": "command", "command": "permitmark", "args": args, "timeout": 10}
 		if status != "" {
 			command["statusMessage"] = status
 		}
 		return map[string]any{"matcher": "Bash", "hooks": []map[string]any{command}}
 	}
 	return map[string][]map[string]any{
-		"PreToolUse":         {handler([]string{"hook", "pre-tool-use"}, "Proofmark is evaluating secret access")},
+		"PreToolUse":         {handler([]string{"hook", "pre-tool-use"}, "PermitMark is evaluating secret access")},
 		"PostToolUse":        {handler([]string{"hook", "post-tool-use"}, "")},
 		"PostToolUseFailure": {handler([]string{"hook", "post-tool-use-failure"}, "")},
 	}
@@ -228,17 +233,17 @@ func mergedClaudeMD(path string, names []string) ([]byte, error) {
 		return nil, err
 	}
 	if bytes.Count(data, []byte(claudeBlockStart)) > 1 || bytes.Count(data, []byte(claudeBlockEnd)) > 1 {
-		return nil, errors.New("multiple Proofmark markers")
+		return nil, errors.New("multiple PermitMark markers")
 	}
 	start := bytes.Index(data, []byte(claudeBlockStart))
 	end := bytes.Index(data, []byte(claudeBlockEnd))
 	if start >= 0 != (end >= 0) || start >= 0 && end < start {
-		return nil, errors.New("unbalanced Proofmark markers")
+		return nil, errors.New("unbalanced PermitMark markers")
 	}
 	sorted := append([]string(nil), names...)
 	sort.Strings(sorted)
 	var block strings.Builder
-	block.WriteString(claudeBlockStart + "\n## Proofmark managed secret names\n\nUse `{{pm:NAME}}` only in governed Bash commands. Available names:\n")
+	block.WriteString(claudeBlockStart + "\n## PermitMark managed secret names\n\nUse `{{pm:NAME}}` only in governed Bash commands. Available names:\n")
 	if len(sorted) == 0 {
 		block.WriteString("\n- None configured\n")
 	} else {
@@ -344,7 +349,7 @@ func semanticJSONEqual(left, right []byte) bool {
 	return leftErr == nil && rightErr == nil && bytes.Equal(leftEncoded, rightEncoded)
 }
 
-func containsProofmarkCommand(value []byte) bool {
+func containsPermitMarkCommand(value []byte) bool {
 	var decoded any
 	if json.Unmarshal(value, &decoded) != nil {
 		return false
@@ -355,7 +360,7 @@ func containsProofmarkCommand(value []byte) bool {
 		case map[string]any:
 			if command, ok := typed["command"].(string); ok {
 				normalized := strings.TrimSuffix(strings.ReplaceAll(command, "\\", "/"), ".exe")
-				if normalized == "proofmark" || strings.HasSuffix(normalized, "/proofmark") {
+				if normalized == "permitmark" || strings.HasSuffix(normalized, "/permitmark") || normalized == "proofmark" || strings.HasSuffix(normalized, "/proofmark") {
 					return true
 				}
 			}

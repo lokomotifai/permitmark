@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/platform"
 )
 
 func runPublic(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -162,7 +162,7 @@ func runInit(args []string, stdout, stderr io.Writer) int {
 		restoreProjectFiles(projectPlan)
 		return brokerError(stderr)
 	}
-	if _, err := fmt.Fprintf(stdout, "proofmark: initialized\nsettings: %s\ninstructions: %s\n", projectPlan.settings.path, projectPlan.claudeMD.path); err != nil {
+	if _, err := fmt.Fprintf(stdout, "permitmark: initialized\nsettings: %s\ninstructions: %s\n", projectPlan.settings.path, projectPlan.claudeMD.path); err != nil {
 		return 1
 	}
 	return 0
@@ -194,7 +194,7 @@ func runSet(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if err := refreshCurrentClaudeMD(names); err != nil {
 		return internalError(stderr)
 	}
-	if _, err := fmt.Fprintf(stdout, "proofmark: stored %s\n", args[0]); err != nil {
+	if _, err := fmt.Fprintf(stdout, "permitmark: stored %s\n", args[0]); err != nil {
 		return 1
 	}
 	return 0
@@ -253,7 +253,7 @@ func runDirect(args []string, stdout, stderr io.Writer) int {
 		return usageError(stderr, "invalid --task")
 	}
 	if err := execbroker.ValidateDirectArguments(arguments); err != nil {
-		return usageError(stderr, "run requires at least one valid Proofmark placeholder")
+		return usageError(stderr, "run requires at least one valid PermitMark placeholder")
 	}
 	cwd, err := os.Getwd()
 	if err != nil {
@@ -380,31 +380,31 @@ func initializationError(stderr io.Writer, err error) int {
 
 func accessDenied(stderr io.Writer, rule string) int {
 	rule = execbroker.SafeRuleID(rule)
-	_, _ = fmt.Fprintf(stderr, "proofmark: access denied: rule %s\n", rule)
+	_, _ = fmt.Fprintf(stderr, "permitmark: access denied: rule %s\n", rule)
 	return 3
 }
 
 func policyInvalid(stderr io.Writer, suffix string) int {
-	_, _ = fmt.Fprintf(stderr, "proofmark: policy invalid: %s\n", suffix)
+	_, _ = fmt.Fprintf(stderr, "permitmark: policy invalid: %s\n", suffix)
 	return 4
 }
 
 func keychainError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: keychain unavailable; command not executed: unavailable\n")
+	_, _ = io.WriteString(stderr, "permitmark: keychain unavailable; command not executed: unavailable\n")
 	return 5
 }
 
 func evidenceError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: evidence unavailable; command not executed: unavailable\n")
+	_, _ = io.WriteString(stderr, "permitmark: evidence unavailable; command not executed: unavailable\n")
 	return 6
 }
 
 func verificationError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: evidence verification failed: verification_failed\n")
+	_, _ = io.WriteString(stderr, "permitmark: evidence verification failed: verification_failed\n")
 	return 7
 }
 
 func internalError(stderr io.Writer) int {
-	_, _ = io.WriteString(stderr, "proofmark: internal error; governed execution stopped safely\n")
+	_, _ = io.WriteString(stderr, "permitmark: internal error; governed execution stopped safely\n")
 	return 1
 }

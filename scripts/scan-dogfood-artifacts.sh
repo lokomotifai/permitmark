@@ -24,7 +24,7 @@ if test -e "$output"; then
 fi
 output_directory=$(dirname -- "$output")
 test -d "$output_directory"
-temporary=$(mktemp "$output_directory/.proofmark-dogfood-scan.XXXXXXXX")
+temporary=$(mktemp "$output_directory/.permitmark-dogfood-scan.XXXXXXXX")
 chmod 0600 "$temporary"
 trap 'rm -f "$temporary"' EXIT HUP INT TERM
 

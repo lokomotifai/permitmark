@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/redact"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/redact"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 func RescanStrings(ctx context.Context, stdout, stderr string, names []string, entropy bool, resolver ValueResolver) (string, string, error) {

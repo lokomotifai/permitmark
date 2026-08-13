@@ -7,7 +7,7 @@ import (
 	"github.com/lexfrei/keychain"
 )
 
-const Service = "ai.lokomotif.proofmark"
+const Service = "ai.lokomotif.permitmark"
 
 type store interface {
 	Set(context.Context, string, string, []byte) error

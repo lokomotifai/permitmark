@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const MaxPolicyBytes = 1 << 20
@@ -68,7 +68,7 @@ func Discover(filesystem DiscoveryFS, explicitPath, cwd string) (Loaded, error) 
 		return Loaded{}, fmt.Errorf("policy discovery: %w", err)
 	}
 	for directory := filepath.Clean(absoluteCWD); ; directory = filepath.Dir(directory) {
-		candidate := filepath.Join(directory, ".proofmark", "policy.yaml")
+		candidate := filepath.Join(directory, ".permitmark", "policy.yaml")
 		loaded, candidateErr := loadCandidate(filesystem, candidate, SourceProject)
 		if candidateErr == nil {
 			return loaded, nil
@@ -85,7 +85,7 @@ func Discover(filesystem DiscoveryFS, explicitPath, cwd string) (Loaded, error) 
 	if err != nil {
 		return Loaded{}, fmt.Errorf("policy discovery: %w", err)
 	}
-	return loadCandidate(filesystem, filepath.Join(configDirectory, "proofmark", "policy.yaml"), SourceUser)
+	return loadCandidate(filesystem, filepath.Join(configDirectory, "permitmark", "policy.yaml"), SourceUser)
 }
 
 func loadCandidate(filesystem DiscoveryFS, candidate string, source Source) (loaded Loaded, resultErr error) {

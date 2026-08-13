@@ -1,5 +1,8 @@
 # WP-13 independent verifier brief
 
+> Historical Proofmark release-candidate brief. Its exact digests and verdict
+> are not transferable to the PermitMark rename.
+
 The verifier receives only the exact candidate archive/checksum, this brief,
 the independent signed-WP11 verdict, revised WP-12 synthetic manifest, and the
 commands named in PLAN.md. It must not receive maker reasoning, real managed

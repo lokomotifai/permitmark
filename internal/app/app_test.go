@@ -36,7 +36,7 @@ func TestHookContractFailureUsesExactFailClosedExit(t *testing.T) {
 	if code := RunIO([]string{"hook", "pre-tool-use"}, strings.NewReader(`{"hook_event_name":"drift"}`), &stdout, &stderr); code != 2 {
 		t.Fatalf("code=%d", code)
 	}
-	if stdout.Len() != 0 || stderr.String() != "proofmark: unsupported Claude Code hook contract: governed command blocked\n" {
+	if stdout.Len() != 0 || stderr.String() != "permitmark: unsupported Claude Code hook contract: governed command blocked\n" {
 		t.Fatalf("stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
 }
@@ -54,7 +54,7 @@ func TestHelpShowsOnlyPublicCommands(t *testing.T) {
 	}
 
 	for _, command := range []string{"init", "set", "run", "verify", "dashboard"} {
-		if !strings.Contains(stdout.String(), "proofmark "+command) {
+		if !strings.Contains(stdout.String(), "permitmark "+command) {
 			t.Errorf("help does not contain public command %q", command)
 		}
 	}
@@ -78,7 +78,7 @@ func TestVersionIdentifiesLocalBuild(t *testing.T) {
 	}
 
 	for _, want := range []string{
-		"proofmark 0.0.0-dev",
+		"permitmark 0.0.0-dev",
 		"dirty",
 		runtime.Version(),
 		runtime.GOOS + "/" + runtime.GOARCH,
@@ -100,7 +100,7 @@ func TestInvalidInitGrammarIsUsageError(t *testing.T) {
 	if stdout.Len() != 0 {
 		t.Fatalf("Run(invalid init) stdout = %q, want empty", stdout.String())
 	}
-	if !strings.HasPrefix(stderr.String(), "proofmark: usage error:") {
+	if !strings.HasPrefix(stderr.String(), "permitmark: usage error:") {
 		t.Fatalf("Run(init) stderr = %q, want stable usage prefix", stderr.String())
 	}
 }
@@ -118,7 +118,7 @@ func TestInvalidDashboardGrammarIsUsageError(t *testing.T) {
 		{"dashboard", "--unknown"},
 	} {
 		var stdout, stderr bytes.Buffer
-		if code := Run(arguments, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.HasPrefix(stderr.String(), "proofmark: usage error:") {
+		if code := Run(arguments, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.HasPrefix(stderr.String(), "permitmark: usage error:") {
 			t.Fatalf("arguments=%q code=%d stdout=%q stderr=%q", arguments, code, stdout.String(), stderr.String())
 		}
 	}

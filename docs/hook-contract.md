@@ -12,7 +12,7 @@ live gates in a detached clean worktree and separately approved native `ask`
 once in a fresh TTY session. The verdict is PASS at commit `b302226`, SHA-256
 `bc8bb58bd53dfd45f0e197e001d2a99f5cd105b9c7d23494332e8cb308424753`.
 
-Proofmark's initial compatibility claim is exact Claude Code `2.1.228` with
+The former Proofmark adapter's initial compatibility observation is exact Claude Code `2.1.228` with
 binary SHA-256 `43484b1352cef03a08346f36ef0437755b1aad646ab9313ce187857b794b7247`.
 No earlier or later build is implied. The governed WP-07 adapter uses the
 version-pinned codec and freezes its observed wire input.
@@ -28,7 +28,10 @@ ask, deny-without-child, sequence-3 verification, dashboard, five-form scan,
 and cleanup. Manifest SHA-256 is
 `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
 This supplementary maker observation does not rewrite D-059 or claim general
-forward compatibility; later Claude drift must be reviewed and repinned.
+forward compatibility. The PermitMark rename changes the command and hook
+outputs, so these live observations are historical and must be repeated before
+a PermitMark compatibility claim; later Claude drift must also be reviewed and
+repinned.
 
 The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at
@@ -41,7 +44,7 @@ launcher refuses live execution without the exact recorded Checkpoint A token.
 The WP-07 production codec and hidden CLI now accept only these frozen shapes.
 PreToolUse preserves observed optional Bash fields while replacing only the
 command with a canonical UUIDv7 ticket invocation. The executor resolves values
-inside the Proofmark process and emits already-redacted stdout/stderr; the
+inside the PermitMark process and emits already-redacted stdout/stderr; the
 PostToolUse handler correlates session, tool-use ID, and ticket, then performs a
 names-only defense-in-depth rescan. PostToolUseFailure emits no invented rewrite
 field and accepts the observed failure only when a rescan proves its text was
@@ -53,7 +56,7 @@ approved ask traverse the production hook, broker, Keychain, evidence,
 executor, and post-hook path. The governed executions expose only the named
 redaction token; the deny never starts a child; signed verification reaches
 sequence 3; and the independent in-memory scan found zero raw or four
-contracted Base64 representations across 111 retained Proofmark/Claude files
+contracted Base64 representations across 111 retained PermitMark/Claude files
 and 158,748,225 bytes. Both gates delete the explicitly named synthetic
 Keychain items and the state root that was confirmed absent before setup.
 Independent PASS at commit `445b9cb` has verdict SHA-256
@@ -98,10 +101,10 @@ is permission-restricted and ignored under `artifacts/gates/WP-01/maker/`; only
 sanitized normalized fixtures will enter `contracts/claude-code/2.1.228/`.
 
 Raw stream/debug/transcript captures also show Claude's upstream analytics flag
-as enabled. Proofmark did not enable a local OpenTelemetry exporter, so no OTel
+as enabled. PermitMark did not enable a local OpenTelemetry exporter, so no OTel
 artifact is claimed. The raw UI transcript contains local account metadata and
 is deliberately ignored; normalized committed fixtures contain none.
-Proofmark cannot disable, inspect, or make claims about Claude Code telemetry;
+PermitMark cannot disable, inspect, or make claims about Claude Code telemetry;
 its guarantee is that the governed executor redacts before Claude receives raw
 Bash output.
 
@@ -121,7 +124,7 @@ the paired persisted path and size. PostToolUseFailure instead adds
 PreToolUse emits `hookSpecificOutput` with event name, `allow`/`ask`/`deny`, a
 bounded reason, and secret-free `updatedInput` for allow/ask. PostToolUse emits a
 structured Bash `updatedToolOutput`. PostToolUseFailure has no observed rewrite
-field and Proofmark does not invent one.
+field and PermitMark does not invent one.
 
 The offline codec accepts at most one 1 MiB JSON object and rejects unknown or
 unsupported events/tools, missing required fields, duplicate keys, extra JSON
@@ -132,7 +135,7 @@ still produced hook JSON below that cap because Claude supplied a bounded previe
 
 A PreToolUse response must never carry a managed value. An approved request is
 replaced with a secret-free command of the form
-`proofmark __exec --ticket <opaque-id>`. The Proofmark executor, not Claude Code,
+`permitmark __exec --ticket <opaque-id>`. The PermitMark executor, not Claude Code,
 captures and redacts the governed child's stdout and stderr. PostToolUse is a
 defense-in-depth rescan of already-safe output, because upstream systems may
 observe raw Bash output before a post hook can replace model-visible data.
@@ -147,9 +150,9 @@ response after a schema mismatch.
 The observed contract must support direct executable invocation for three Bash
 events:
 
-- PreToolUse: `proofmark hook pre-tool-use`
-- PostToolUse: `proofmark hook post-tool-use`
-- PostToolUseFailure: `proofmark hook post-tool-use-failure`
+- PreToolUse: `permitmark hook pre-tool-use`
+- PostToolUse: `permitmark hook post-tool-use`
+- PostToolUseFailure: `permitmark hook post-tool-use-failure`
 
 Each registration uses command plus argument-array exec form, never a shell
 script. Init must merge handlers without overwriting unrelated settings and must

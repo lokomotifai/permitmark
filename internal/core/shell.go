@@ -6,7 +6,7 @@ import (
 	"mvdan.cc/sh/v3/syntax"
 )
 
-const environmentSlotPrefix = "PROOFMARK_SECRET_"
+const environmentSlotPrefix = "PERMITMARK_SECRET_"
 
 type EnvironmentBinding struct {
 	slot string
@@ -42,7 +42,7 @@ func RewriteShell(command string) (ShellCommand, error) {
 		return ShellCommand{}, newError(ErrUnsafeCommand)
 	}
 	parser := syntax.NewParser(syntax.Variant(syntax.LangBash))
-	file, err := parser.Parse(strings.NewReader(command), "proofmark")
+	file, err := parser.Parse(strings.NewReader(command), "permitmark")
 	if err != nil || len(file.Stmts) != 1 {
 		return ShellCommand{}, newError(ErrUnsafeCommand)
 	}
@@ -138,7 +138,7 @@ func RewriteShell(command string) (ShellCommand, error) {
 	if len(rewritten) > MaxCommandBytes {
 		return ShellCommand{}, newError(ErrLimitExceeded)
 	}
-	if _, err := syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(rewritten), "proofmark"); err != nil {
+	if _, err := syntax.NewParser(syntax.Variant(syntax.LangBash)).Parse(strings.NewReader(rewritten), "permitmark"); err != nil {
 		return ShellCommand{}, newError(ErrUnsafeCommand)
 	}
 	return ShellCommand{original: command, rewritten: rewritten, bindings: bindings}, nil

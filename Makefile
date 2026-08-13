@@ -3,6 +3,7 @@ SHELL := /bin/sh
 GO ?= go
 GOFMT ?= gofmt
 GOLANGCI_LINT ?= golangci-lint
+GO_PACKAGES ?= ./cmd/... ./internal/... ./test/...
 INVARIANTS ?= INV-001 INV-002 INV-003 INV-004 INV-005 INV-006 INV-007 INV-008 INV-009 INV-010 INV-011
 SCAN_ROOTS ?= dist artifacts/gates/WP-11 artifacts/cache
 
@@ -43,7 +44,7 @@ fmt-check:
 	fi
 
 vet:
-	$(GO) vet ./...
+	$(GO) vet $(GO_PACKAGES)
 
 lint:
 	@command -v $(GOLANGCI_LINT) >/dev/null 2>&1 || { \
@@ -55,17 +56,17 @@ lint:
 		*"version 2."*) ;; \
 		*) printf '%s\n' "unsupported golangci-lint: $$version" >&2; exit 1 ;; \
 	esac
-	$(GOLANGCI_LINT) run --config=.golangci.yml
+	$(GOLANGCI_LINT) run --config=.golangci.yml ./cmd/... ./internal/... ./test/...
 
 test:
-	$(GO) test ./... -count=1
+	$(GO) test $(GO_PACKAGES) -count=1
 
 test-arch:
 	$(GO) test ./internal/archtest -count=1
 
 build:
 	@mkdir -p artifacts/wp00
-	$(GO) build -trimpath -o artifacts/wp00/proofmark ./cmd/proofmark
+	$(GO) build -trimpath -o artifacts/wp00/permitmark ./cmd/permitmark
 
 generate-fixture:
 	@value="$$(scripts/generate-synthetic-fixture.sh make-target)"; \
@@ -246,9 +247,9 @@ gate-wp12-dogfood:
 	scripts/gate-wp12-dogfood.sh
 
 verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-redaction-50mib build-snapshot gate-platform-native verify-no-egress
-	@proofmark_scan_roots='dist artifacts/gates/WP-10'; \
-	if test -d artifacts/cache; then proofmark_scan_roots="$$proofmark_scan_roots artifacts/cache"; fi; \
-	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS="$$proofmark_scan_roots"
+	@permitmark_scan_roots='dist artifacts/gates/WP-10'; \
+	if test -d artifacts/cache; then permitmark_scan_roots="$$permitmark_scan_roots artifacts/cache"; fi; \
+	$(MAKE) verify-no-secret-artifacts SCAN_ROOTS="$$permitmark_scan_roots"
 
 gate-release-candidate-local-prep:
 	scripts/gate-release-candidate-local-prep.sh

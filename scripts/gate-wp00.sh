@@ -46,7 +46,7 @@ printf 'GOLANGCI_LINT_CACHE=%s\n' "$GOLANGCI_LINT_CACHE" >>"$manifest"
 record git --version
 record make --version
 record golangci-lint version
-record sh -c 'test "$(go list -m)" = "github.com/lokomotifai/proofmark"'
+record sh -c 'test "$(go list -m)" = "github.com/lokomotifai/permitmark"'
 record sh -c 'test "$(go env GOMOD)" = "$PWD/go.mod"'
 record make fmt-check
 record make vet
@@ -59,10 +59,10 @@ record test -s NOTICE
 record test -s TRADEMARKS.md
 record test -s CLA.md
 record test -s SECURITY.md
-record go build -trimpath -o "$binary_dir/proofmark" ./cmd/proofmark
-record "$binary_dir/proofmark" --help
-record "$binary_dir/proofmark" --version
-record go version -m "$binary_dir/proofmark"
+record go build -trimpath -o "$binary_dir/permitmark" ./cmd/permitmark
+record "$binary_dir/permitmark" --help
+record "$binary_dir/permitmark" --version
+record go version -m "$binary_dir/permitmark"
 
 remote_output=$(git remote -v)
 if test -n "$remote_output"; then
@@ -77,7 +77,7 @@ fixture_digest=$(printf '%s' "$fixture_value" | shasum -a 256 | awk '{print $1}'
 unset fixture_value
 printf 'synthetic_fixture_sha256=%s\n' "$fixture_digest" >>"$manifest"
 
-binary_digest=$(shasum -a 256 "$binary_dir/proofmark" | awk '{print $1}')
+binary_digest=$(shasum -a 256 "$binary_dir/permitmark" | awk '{print $1}')
 test -n "$binary_digest"
 printf 'binary_sha256=%s\n' "$binary_digest" >>"$manifest"
 printf 'license_inputs=LICENSE,NOTICE,TRADEMARKS.md\n' >>"$manifest"

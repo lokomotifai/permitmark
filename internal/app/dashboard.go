@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/dashboard"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/dashboard"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
 )
 
 type dashboardStarter struct {

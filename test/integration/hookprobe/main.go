@@ -1,5 +1,5 @@
 // Command hookprobe is a synthetic Claude Code hook observer for WP-01.
-// It is test tooling, not part of the Proofmark production binary.
+// It is test tooling, not part of the PermitMark production binary.
 package main
 
 import (
@@ -262,25 +262,25 @@ func writePreResponse(mode string, input probeInput, stdout, stderr io.Writer) i
 	response := preToolOutput{HookSpecificOutput: preToolSpecificOutput{
 		HookEventName:            "PreToolUse",
 		PermissionDecision:       decision,
-		PermissionDecisionReason: "Synthetic Proofmark hook contract probe.",
+		PermissionDecisionReason: "Synthetic PermitMark hook contract probe.",
 	}}
 	if decision != "deny" {
 		updated := make(map[string]json.RawMessage, len(input.ToolInput))
 		for key, value := range input.ToolInput {
 			updated[key] = append(json.RawMessage(nil), value...)
 		}
-		command := "printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'"
+		command := "printf '%s\\n' 'PERMITMARK_PROBE_SAFE_OUTPUT'"
 		switch mode {
 		case "pre-sentinel":
 			command = "printf '%s\\n' 'SYNTHETIC_SENTINEL_FROM_GENERATOR'"
 		case "pre-stdout":
-			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'"
+			command = "printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDOUT'"
 		case "pre-stderr":
-			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2"
+			command = "printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDERR' >&2"
 		case "pre-both":
-			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2"
+			command = "printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDERR' >&2"
 		case "pre-child-nonzero":
-			command = "printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PROOFMARK_SYNTHETIC_STDERR' >&2; exit 17"
+			command = "printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDOUT'; printf '%s\\n' 'PERMITMARK_SYNTHETIC_STDERR' >&2; exit 17"
 		case "pre-tool-timeout":
 			command = "sleep 2"
 			updatedTimeout, _ := json.Marshal(100)
@@ -288,7 +288,7 @@ func writePreResponse(mode string, input probeInput, stdout, stderr io.Writer) i
 		case "pre-large":
 			command = "yes A | head -c 52428800"
 		case "pre-parallel":
-			command = "printf '%s\\n' 'PROOFMARK_PROBE_SAFE_OUTPUT'"
+			command = "printf '%s\\n' 'PERMITMARK_PROBE_SAFE_OUTPUT'"
 		}
 		updatedCommand, _ := json.Marshal(command)
 		updated["command"] = updatedCommand
@@ -304,7 +304,7 @@ func writePostResponse(input probeInput, stdout, stderr io.Writer) int {
 	response := postToolOutput{HookSpecificOutput: postToolSpecificOutput{
 		HookEventName: "PostToolUse",
 		UpdatedToolOutput: safeBashOutput{
-			Stdout: "PROOFMARK_PROBE_REPLACED_OUTPUT",
+			Stdout: "PERMITMARK_PROBE_REPLACED_OUTPUT",
 			Stderr: "",
 		},
 	}}
@@ -329,7 +329,7 @@ func writeSettings(output, binary, captureDir, preMode string) error {
 	default:
 		return errors.New("invalid PreToolUse mode")
 	}
-	literalShellArg := "$(touch PROOFMARK_SHELL_INTERPRETED);*?"
+	literalShellArg := "$(touch PERMITMARK_SHELL_INTERPRETED);*?"
 	preArgs := []string{"--capture-dir", captureDir, "--mode", preMode, "--literal-arg", literalShellArg}
 	if preMode == "pre-parallel" {
 		preArgs = append(preArgs, "--delay", "1s")

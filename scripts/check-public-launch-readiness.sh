@@ -11,7 +11,9 @@ command -v jq >/dev/null 2>&1
 jq -e '
   .schema_version == 1 and
   (.public_launch_status == "blocked" or .public_launch_status == "ready") and
-  .technical_candidate.status == "observed" and
+  .technical_candidate.status == "historical-invalidated-by-name-migration" and
+  .technical_candidate.product_name_at_observation == "Proofmark" and
+  .technical_candidate.replacement_product_name == "PermitMark" and
   .technical_candidate.gate_source_commit == "eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6" and
   .technical_candidate.candidate_source_commit == "988e07d2a2ab25831becaaa86721942a65d706de" and
   .technical_candidate.candidate_sha256 == "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60" and
@@ -20,6 +22,8 @@ jq -e '
   .private_repository_bootstrap.status == "observed" and
   .private_repository_bootstrap.repository == "lokomotifai/proofmark" and
   .private_repository_bootstrap.url == "https://github.com/lokomotifai/proofmark" and
+  .private_repository_bootstrap.rename_target == "lokomotifai/permitmark" and
+  .private_repository_bootstrap.rename_status == "pending" and
   .private_repository_bootstrap.visibility == "private" and
   .private_repository_bootstrap.empty == true and
   .private_repository_bootstrap.branch_count == 0 and
@@ -29,17 +33,22 @@ jq -e '
   .private_repository_bootstrap.local_head_at_observation == "97b149e2e68179e7e275ce87c78fca63f8da2494" and
   .private_repository_bootstrap.evidence.digest == "215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782" and
   .private_repository_bootstrap.evidence.observed_at == "2026-08-13T20:41:55Z" and
-  .preliminary_trademark_screening.status == "conflicts-found-not-clearance" and
+  .preliminary_trademark_screening.status == "permitmark-exact-name-no-results-not-clearance" and
+  .preliminary_trademark_screening.selected_name == "PermitMark" and
+  .preliminary_trademark_screening.former_name == "Proofmark" and
   .preliminary_trademark_screening.legal_clearance == false and
   .preliminary_trademark_screening.public_name_frozen == false and
-  .preliminary_trademark_screening.uspto_live_exact_serial == "99477001" and
-  .preliminary_trademark_screening.ukipo_registered_exact == "UK00003603405" and
-  .preliminary_trademark_screening.ukipo_registered_similar == "UK00003974740" and
+  .preliminary_trademark_screening.permitmark_tmview_exact == "no-results-observed" and
+  .preliminary_trademark_screening.permitmark_uspto_exact == "no-results-observed" and
+  .preliminary_trademark_screening.permitmark_wipo_madrid_exact == "no-results-observed" and
+  .preliminary_trademark_screening.former_proofmark_uspto_live_exact_serial == "99477001" and
+  .preliminary_trademark_screening.former_proofmark_ukipo_registered_exact == "UK00003603405" and
+  .preliminary_trademark_screening.former_proofmark_ukipo_registered_similar == "UK00003974740" and
   .preliminary_trademark_screening.report == "docs/trademark-screening.md" and
-  .preliminary_trademark_screening.evidence.digest == "274432d08556edce434a7cee484c073c62aa115b8c87299d8b1fa3f1e519e8b8" and
-  .preliminary_trademark_screening.evidence.observed_at == "2026-08-13T20:50:44Z" and
-  (.checkpoints | type == "array" and length == 13) and
-  ([.checkpoints[].id] | unique | length == 13) and
+  .preliminary_trademark_screening.evidence.digest == null and
+  .preliminary_trademark_screening.evidence.observed_at == "2026-08-14" and
+  (.checkpoints | type == "array" and length == 14) and
+  ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([
     "apple_notarization",
     "cla_legal_approval",
@@ -48,6 +57,7 @@ jq -e '
     "github_release",
     "homebrew_submission",
     "penetration_test",
+    "permitmark_requalification",
     "public_repository",
     "public_support_scope",
     "repository_namespace",

@@ -10,15 +10,15 @@ func TestShellRewrite(t *testing.T) {
 	}{
 		{
 			command: `printf '%s\n' {{pm:EXAMPLE_API_KEY}}`,
-			want:    `printf '%s\n' "${PROOFMARK_SECRET_0}"`,
+			want:    `printf '%s\n' "${PERMITMARK_SECRET_0}"`,
 		},
 		{
 			command: `printf "%s {{pm:EXAMPLE_API_KEY}}"`,
-			want:    `printf "%s ${PROOFMARK_SECRET_0}"`,
+			want:    `printf "%s ${PERMITMARK_SECRET_0}"`,
 		},
 		{
 			command: `printf '%s' {{pm:ZETA}} {{pm:ALPHA}} {{pm:ZETA}} | base64`,
-			want:    `printf '%s' "${PROOFMARK_SECRET_1}" "${PROOFMARK_SECRET_0}" "${PROOFMARK_SECRET_1}" | base64`,
+			want:    `printf '%s' "${PERMITMARK_SECRET_1}" "${PERMITMARK_SECRET_0}" "${PERMITMARK_SECRET_1}" | base64`,
 		},
 	} {
 		got, err := RewriteShell(test.command)
@@ -52,7 +52,7 @@ func TestUnsafePlaceholderPosition(t *testing.T) {
 		`printf {{pm:EXAMPLE_API_KEY}}; printf second`,
 		`printf {{pm:EXAMPLE_API_KEY}} && printf second`,
 		`if printf {{pm:EXAMPLE_API_KEY}}; then printf yes; fi`,
-		`printf $PROOFMARK_SECRET_0 {{pm:EXAMPLE_API_KEY}}`,
+		`printf $PERMITMARK_SECRET_0 {{pm:EXAMPLE_API_KEY}}`,
 		`printf no-placeholder`,
 	} {
 		if _, err := RewriteShell(command); err == nil {

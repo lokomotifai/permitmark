@@ -13,9 +13,9 @@ func TestPolicyDiscoveryOrder(t *testing.T) {
 	nested := filepath.Join(projectRoot, "nested", "child")
 	configRoot := filepath.Join(root, "config")
 	for _, path := range []string{
-		filepath.Join(projectRoot, ".proofmark"),
-		filepath.Join(projectRoot, "nested", ".proofmark"),
-		filepath.Join(configRoot, "proofmark"),
+		filepath.Join(projectRoot, ".permitmark"),
+		filepath.Join(projectRoot, "nested", ".permitmark"),
+		filepath.Join(configRoot, "permitmark"),
 		nested,
 	} {
 		if err := os.MkdirAll(path, 0o700); err != nil {
@@ -28,9 +28,9 @@ func TestPolicyDiscoveryOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	outer := filepath.Join(projectRoot, ".proofmark", "policy.yaml")
-	inner := filepath.Join(projectRoot, "nested", ".proofmark", "policy.yaml")
-	user := filepath.Join(configRoot, "proofmark", "policy.yaml")
+	outer := filepath.Join(projectRoot, ".permitmark", "policy.yaml")
+	inner := filepath.Join(projectRoot, "nested", ".permitmark", "policy.yaml")
+	user := filepath.Join(configRoot, "permitmark", "policy.yaml")
 	explicit := filepath.Join(root, "explicit.yaml")
 	writePolicy(outer, "outer")
 	writePolicy(inner, "inner")

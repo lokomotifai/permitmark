@@ -54,7 +54,7 @@ run make gate-wp12-rehearsal
 wp12_root=$(ls -td artifacts/gates/WP-12/rehearsal/run.* | head -1)
 wp12_manifest="$wp12_root/manifest.txt"
 commit=$(git rev-parse HEAD)
-grep -Fx 'kind=proofmark-wp12-rehearsal-v1' "$wp12_manifest" >/dev/null
+grep -Fx 'kind=permitmark-wp12-rehearsal-v1' "$wp12_manifest" >/dev/null
 grep -Fx "commit=$commit" "$wp12_manifest" >/dev/null
 grep -Fx 'signing_observation=adhoc_no_team_identifier_preview' "$wp12_manifest" >/dev/null
 grep -Fx 'data_scope=synthetic_only' "$wp12_manifest" >/dev/null
@@ -67,7 +67,7 @@ test -n "$wp12_candidate_digest"
 run make gate-release-candidate-local-prep
 preparation_root=$(ls -td artifacts/gates/WP-13/preparation/run.* | head -1)
 preparation_manifest="$preparation_root/manifest.txt"
-grep -Fx 'kind=proofmark-wp13-local-preparation-v1' "$preparation_manifest" >/dev/null
+grep -Fx 'kind=permitmark-wp13-local-preparation-v1' "$preparation_manifest" >/dev/null
 grep -Fx "commit=$commit" "$preparation_manifest" >/dev/null
 grep -Fx "candidate_binary_sha256=$wp12_candidate_digest" "$preparation_manifest" >/dev/null
 grep -Fx 'signing_observation=adhoc_no_team_identifier_preview' "$preparation_manifest" >/dev/null
@@ -79,7 +79,7 @@ grep -Fx 'verdict=WP-13 LOCAL PREPARATION PASS; NOT A RELEASE CANDIDATE' "$prepa
 wp12_manifest_digest=$(shasum -a 256 "$wp12_manifest" | awk '{print $1}')
 preparation_manifest_digest=$(shasum -a 256 "$preparation_manifest" | awk '{print $1}')
 {
-	printf '# Proofmark WP-13 handoff rehearsal\n\n'
+	printf '# PermitMark WP-13 handoff rehearsal\n\n'
 	printf '> NOT A RELEASE CANDIDATE. This synthetic preview records zero qualifying dogfood hours.\n\n'
 	printf '## Candidate binding\n\n'
 	printf -- '- Commit: `%s`\n' "$commit"
@@ -105,7 +105,7 @@ run scripts/verify-no-secret-artifacts.sh "$run_root" dist artifacts/gates/WP-10
 handoff_digest=$(shasum -a 256 "$handoff" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp13-handoff-rehearsal-v1\n'
+	printf 'kind=permitmark-wp13-handoff-rehearsal-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$commit"
 	printf 'tracked_and_untracked_tree=clean\n'

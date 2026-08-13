@@ -45,7 +45,7 @@ run make test-readme-quickstart
 run go test -race ./internal/app ./internal/execbroker ./internal/evidence -count=1
 run make verify-change
 
-native_binary="$run_root/proofmark-wp08-native-harness"
+native_binary="$run_root/permitmark-wp08-native-harness"
 run go build -trimpath -o "$native_binary" ./test/integration/wp08native
 chmod 0700 "$native_binary"
 native_digest=$(shasum -a 256 "$native_binary" | awk '{print $1}')
@@ -57,25 +57,25 @@ rm -f "$native_binary"
 for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; do
 	goos=${target%/*}
 	goarch=${target#*/}
-	output="$run_root/proofmark-$goos-$goarch"
+	output="$run_root/permitmark-$goos-$goarch"
 	if test "$goos" = windows; then
 		output="$output.exe"
 	fi
-	run env GOOS="$goos" GOARCH="$goarch" go build -trimpath -o "$output" ./cmd/proofmark
+	run env GOOS="$goos" GOARCH="$goarch" go build -trimpath -o "$output" ./cmd/permitmark
 	chmod 0600 "$output"
 	digest=$(shasum -a 256 "$output" | awk '{print $1}')
 	printf 'cross_build_%s_%s_sha256=%s\n' "$goos" "$goarch" "$digest" >>"$log"
 	rm -f "$output"
 done
 
-state_root="$HOME/Library/Application Support/Proofmark"
+state_root="$HOME/Library/Application Support/PermitMark"
 if test "$(go env GOOS)" = darwin; then
 	test ! -e "$state_root"
 fi
 
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp08-gate-v1\n'
+	printf 'kind=permitmark-wp08-gate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'network=disabled\n'

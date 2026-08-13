@@ -36,13 +36,13 @@ const (
 )
 
 var (
-	ErrRuntimeUnavailable = errors.New("proofmark broker: runtime unavailable")
-	ErrRuntimeUnsafe      = errors.New("proofmark broker: unsafe runtime state")
-	ErrDashboardConflict  = errors.New("proofmark broker: dashboard conflict")
-	ErrDuplicateMismatch  = errors.New("proofmark broker: duplicate request mismatch")
-	ErrTicketNotFound     = errors.New("proofmark broker: ticket not found")
-	ErrTicketExpired      = errors.New("proofmark broker: ticket expired")
-	ErrTicketClaimed      = errors.New("proofmark broker: ticket already claimed")
+	ErrRuntimeUnavailable = errors.New("permitmark broker: runtime unavailable")
+	ErrRuntimeUnsafe      = errors.New("permitmark broker: unsafe runtime state")
+	ErrDashboardConflict  = errors.New("permitmark broker: dashboard conflict")
+	ErrDuplicateMismatch  = errors.New("permitmark broker: duplicate request mismatch")
+	ErrTicketNotFound     = errors.New("permitmark broker: ticket not found")
+	ErrTicketExpired      = errors.New("permitmark broker: ticket expired")
+	ErrTicketClaimed      = errors.New("permitmark broker: ticket already claimed")
 )
 
 type RuntimeStore struct {

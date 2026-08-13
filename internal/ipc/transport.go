@@ -107,7 +107,7 @@ func (client Client) Call(ctx context.Context, request Request, target any) erro
 
 type RemoteError struct{ Code string }
 
-func (err *RemoteError) Error() string { return "proofmark ipc: remote " + err.Code }
+func (err *RemoteError) Error() string { return "permitmark ipc: remote " + err.Code }
 
 func RemoteErrorCode(err error) (string, bool) {
 	var remote *RemoteError

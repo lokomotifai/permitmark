@@ -48,11 +48,11 @@ run go mod verify
 run make build-snapshot
 
 version=$(jq -er '.version' dist/snapshot.json)
-candidate_binary="dist/proofmark_${version}_darwin_arm64/proofmark"
+candidate_binary="dist/permitmark_${version}_darwin_arm64/permitmark"
 test -f "$candidate_binary"
 candidate_digest_start=$(shasum -a 256 "$candidate_binary" | awk '{print $1}')
 candidate_version_start=$($candidate_binary --version)
-printf '%s\n' "$candidate_version_start" | grep -F "proofmark $version ($(git rev-parse HEAD)," >/dev/null
+printf '%s\n' "$candidate_version_start" | grep -F "permitmark $version ($(git rev-parse HEAD)," >/dev/null
 signature="$run_root/codesign.txt"
 codesign --display --verbose=4 "$candidate_binary" >"$signature" 2>&1
 chmod 0600 "$signature"
@@ -86,7 +86,7 @@ run scripts/verify-no-secret-artifacts.sh "$run_root" dist artifacts/gates/WP-10
 native_manifest_digest=$(shasum -a 256 "$native_manifest" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp12-rehearsal-v1\n'
+	printf 'kind=permitmark-wp12-rehearsal-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$(git rev-parse HEAD)"
 	printf 'tracked_and_untracked_tree=clean\n'

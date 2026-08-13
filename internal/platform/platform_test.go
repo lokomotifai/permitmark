@@ -12,10 +12,10 @@ func TestPlatformPaths(t *testing.T) {
 		roots Roots
 		state string
 	}{
-		{"darwin", Roots{Home: "/Users/example"}, "/Users/example/Library/Application Support/Proofmark"},
-		{"linux", Roots{Home: "/home/example"}, "/home/example/.local/state/proofmark"},
-		{"linux", Roots{Home: "/home/example", State: "/state", Config: "/config"}, "/state/proofmark"},
-		{"windows", Roots{LocalAppData: `C:\Users\example\AppData\Local`}, filepath.Join(`C:\Users\example\AppData\Local`, "Proofmark")},
+		{"darwin", Roots{Home: "/Users/example"}, "/Users/example/Library/Application Support/PermitMark"},
+		{"linux", Roots{Home: "/home/example"}, "/home/example/.local/state/permitmark"},
+		{"linux", Roots{Home: "/home/example", State: "/state", Config: "/config"}, "/state/permitmark"},
+		{"windows", Roots{LocalAppData: `C:\Users\example\AppData\Local`}, filepath.Join(`C:\Users\example\AppData\Local`, "PermitMark")},
 	}
 	for _, test := range tests {
 		paths, err := PathsFor(test.goos, test.roots)
@@ -25,7 +25,7 @@ func TestPlatformPaths(t *testing.T) {
 		if paths.StateRoot != test.state || (test.goos != "windows" && filepath.Dir(paths.Catalog) != paths.StateRoot) {
 			t.Errorf("PathsFor(%s) = %#v", test.goos, paths)
 		}
-		if test.goos == "windows" && len(paths.Socket) < len(`\\.\pipe\proofmark-`) {
+		if test.goos == "windows" && len(paths.Socket) < len(`\\.\pipe\permitmark-`) {
 			t.Errorf("Windows pipe path = %q", paths.Socket)
 		}
 	}

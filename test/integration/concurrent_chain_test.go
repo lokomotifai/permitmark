@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
 )
 
 const concurrentChainID = "018f1000-0000-7000-8000-000000000001"
@@ -53,7 +53,7 @@ func (anchor *concurrentAnchor) Put(_ context.Context, value evidence.Anchor) er
 func TestINV009ConcurrentHookChain(t *testing.T) {
 	root := shortTemp(t, "pm-inv009-")
 	project := filepath.Join(root, "project")
-	policyDirectory := filepath.Join(project, ".proofmark")
+	policyDirectory := filepath.Join(project, ".permitmark")
 	if err := os.MkdirAll(policyDirectory, 0o700); err != nil {
 		t.Fatal(err)
 	}

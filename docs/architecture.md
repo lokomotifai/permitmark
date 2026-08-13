@@ -2,7 +2,7 @@
 
 ## Product boundary
 
-Proofmark is one cgo-free Go binary with a state-free CLI edge, a Claude Code
+PermitMark is one cgo-free Go binary with a state-free CLI edge, a Claude Code
 adapter, a per-user local broker, native keychain access, strict local policy,
 streaming matched redaction, signed SQLite evidence, local IPC, and an embedded
 read-only loopback dashboard. The open-source v1 has no remote service, central
@@ -20,7 +20,7 @@ not import process, filesystem, network, keychain, evidence, or Claude Code code
 
 Internal imports follow this allowlist:
 
-    cmd/proofmark -> internal/app
+    cmd/permitmark -> internal/app
     internal/app -> internal/execbroker
     internal/app -> internal/adapter/claudecode
     internal/app -> internal/dashboard
@@ -74,7 +74,7 @@ Tests inject the narrow set/get/delete store directly. All native errors become
 secret-free typed classes, and all retrieved buffers are caller-owned and
 explicitly zeroed after use.
 
-The keychain service is fixed to `ai.lokomotif.proofmark`. Account names are
+The keychain service is fixed to `ai.lokomotif.permitmark`. Account names are
 `secret/NAME`, `signing/CHAIN_ID`, and `anchor/CHAIN_ID`; no keychain list API is
 used. An atomic local catalog contains only sorted names and UTC timestamps.
 
@@ -100,7 +100,7 @@ Append validation completes before `BEGIN IMMEDIATE`; request-key uniqueness
 makes duplicate delivery idempotent. Verification opens query-only when used
 through the read-only constructor and reports bounded classes rather than an
 untrusted record. The committed v1 fixtures are verified a second time by
-`test/consumer`, which imports no Proofmark package.
+`test/consumer`, which imports no PermitMark package.
 
 ## Output boundary
 
@@ -122,7 +122,7 @@ after that leftmost replacement, so overlapping starts inside a replaced range
 do not produce another token. Repetition and adjacency do. EOF alone proves and
 emits an unmatched partial prefix. Invalid UTF-8 child output remains byte exact.
 
-The replacement is exactly `[PROOFMARK_REDACTED:NAME]`. A short destination
+The replacement is exactly `[PERMITMARK_REDACTED:NAME]`. A short destination
 write, destination error, non-EOF source error, or explicit abort poisons both
 streams, invokes the execution cancellation callback at most once, zeroes owned
 state after in-flight scanning stops, and never emits an unscanned remainder.
@@ -135,7 +135,7 @@ from the default options. It considers maximal runs of 32 through 512 ASCII
 characters from alphanumeric plus `_./+=-`, requires at least three of uppercase,
 lowercase, digit, and punctuation, and requires Shannon entropy of at least 4.0
 bits per character. A qualifying run becomes
-`[PROOFMARK_REDACTED:HIGH_ENTROPY]`; longer or nonqualifying runs remain exact.
+`[PERMITMARK_REDACTED:HIGH_ENTROPY]`; longer or nonqualifying runs remain exact.
 Arbitrary transformations, hexadecimal, percent encoding, compression,
 encryption, split-across-stream values, generic DLP, and other encoding discovery
 are outside default raw/base64 matched coverage.
@@ -146,7 +146,7 @@ The broker uses a user-owned Unix-domain socket or a current-user Windows named
 pipe. It does not expose a TCP control API. The only TCP listener is the
 read-only dashboard on IPv4 `127.0.0.1`, with exact Host/Origin validation,
 GET/HEAD-only routing, restrictive browser headers, and embedded local assets.
-Proofmark has no non-loopback dial path, DNS lookup, analytics, crash reporter,
+PermitMark has no non-loopback dial path, DNS lookup, analytics, crash reporter,
 updater, or remote secret client. Architecture tests permit `net` and `net/http`
 only for this server package and mechanically reject network-client primitives
 there.

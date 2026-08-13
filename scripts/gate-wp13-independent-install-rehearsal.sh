@@ -54,7 +54,7 @@ run make gate-wp13-handoff-rehearsal
 handoff_root=$(ls -td artifacts/gates/WP-13/rehearsal/run.* | head -1)
 handoff_manifest="$handoff_root/manifest.txt"
 commit=$(git rev-parse HEAD)
-grep -Fx 'kind=proofmark-wp13-handoff-rehearsal-v1' "$handoff_manifest" >/dev/null
+grep -Fx 'kind=permitmark-wp13-handoff-rehearsal-v1' "$handoff_manifest" >/dev/null
 grep -Fx "commit=$commit" "$handoff_manifest" >/dev/null
 grep -Fx 'official_wp12=UNPERFORMED;requires_exact_signed_synthetic_gate' "$handoff_manifest" >/dev/null
 grep -Fx 'official_wp13=BLOCKED' "$handoff_manifest" >/dev/null
@@ -62,7 +62,7 @@ grep -Fx 'verdict=WP-13 HANDOFF REHEARSAL PASS; NOT A RELEASE CANDIDATE' "$hando
 candidate_digest=$(sed -n 's/^candidate_binary_sha256=//p' "$handoff_manifest")
 test -n "$candidate_digest"
 version=$(jq -er '.version' dist/snapshot.json)
-candidate_relative="dist/proofmark_${version}_darwin_arm64/proofmark"
+candidate_relative="dist/permitmark_${version}_darwin_arm64/permitmark"
 candidate="$repository_root/$candidate_relative"
 test "$(shasum -a 256 "$candidate" | awk '{print $1}')" = "$candidate_digest"
 
@@ -75,7 +75,7 @@ rm -f "$helper"
 
 observation="$install_artifacts/install-observation.json"
 test "$(stat -f '%Lp' "$observation")" = 600
-test "$(jq -er '.kind' "$observation")" = proofmark-wp13-clean-user-rehearsal-v1
+test "$(jq -er '.kind' "$observation")" = permitmark-wp13-clean-user-rehearsal-v1
 test "$(jq -er '.candidate_sha256' "$observation")" = "$candidate_digest"
 test "$(jq -er '.candidate_unchanged' "$observation")" = true
 test "$(jq -er '.final_sequence' "$observation")" -eq 3
@@ -90,7 +90,7 @@ handoff_manifest_digest=$(shasum -a 256 "$handoff_manifest" | awk '{print $1}')
 observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=proofmark-wp13-independent-install-rehearsal-v1\n'
+	printf 'kind=permitmark-wp13-independent-install-rehearsal-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$commit"
 	printf 'tracked_and_untracked_tree=clean\n'

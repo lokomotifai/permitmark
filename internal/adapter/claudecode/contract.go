@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/lokomotifai/proofmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/core"
 )
 
 const MaxInputBytes = 1 << 20
@@ -135,17 +135,17 @@ func TicketCommand(ticketID string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return "proofmark __exec --ticket " + identifier.String(), nil
+	return "permitmark __exec --ticket " + identifier.String(), nil
 }
 
 func ParseTicketCommand(command string) (string, error) {
-	const prefix = "proofmark __exec --ticket "
+	const prefix = "permitmark __exec --ticket "
 	if !strings.HasPrefix(command, prefix) || strings.TrimSpace(command) != command || strings.ContainsAny(command, "\t\r\n") {
-		return "", errors.New("unsupported Proofmark ticket command")
+		return "", errors.New("unsupported PermitMark ticket command")
 	}
 	identifier, err := core.ParseExecutionID(strings.TrimPrefix(command, prefix))
 	if err != nil {
-		return "", errors.New("unsupported Proofmark ticket command")
+		return "", errors.New("unsupported PermitMark ticket command")
 	}
 	return identifier.String(), nil
 }

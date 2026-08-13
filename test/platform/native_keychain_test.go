@@ -1,4 +1,4 @@
-//go:build proofmark_native_keychain && (darwin || linux || windows)
+//go:build permitmark_native_keychain && (darwin || linux || windows)
 
 package platform_test
 
@@ -18,14 +18,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/platform"
-	"github.com/lokomotifai/proofmark/internal/secret"
+	"github.com/lokomotifai/permitmark/internal/platform"
+	"github.com/lokomotifai/permitmark/internal/secret"
 )
 
 func TestNativeKeychainRoundTrip(t *testing.T) {
-	seed := os.Getenv("PROOFMARK_NATIVE_TEST_SEED")
+	seed := os.Getenv("PERMITMARK_NATIVE_TEST_SEED")
 	if seed == "" || strings.ContainsAny(seed, "\r\n\x00") {
-		t.Fatal("PROOFMARK_NATIVE_TEST_SEED must be a nonempty safe synthetic namespace")
+		t.Fatal("PERMITMARK_NATIVE_TEST_SEED must be a nonempty safe synthetic namespace")
 	}
 	repositoryRoot, err := locateRepository()
 	if err != nil {
@@ -106,7 +106,7 @@ func TestNativeKeychainRoundTrip(t *testing.T) {
 			}
 		}
 	})
-	hash := sha256.Sum256([]byte("proofmark synthetic native identity check"))
+	hash := sha256.Sum256([]byte("permitmark synthetic native identity check"))
 	signature, err := manager.SignHash(ctx, identity.ChainID, hash[:])
 	if err != nil || !ed25519.Verify(identity.PublicKey, hash[:], signature) {
 		t.Fatalf("native identity signature invalid: %v", err)
@@ -183,7 +183,7 @@ func scanProcessAndState(value []byte, stateRoot string) error {
 		}
 		for _, pattern := range patterns {
 			if bytes.Contains(data, pattern) {
-				return errors.New("synthetic value found in Proofmark state")
+				return errors.New("synthetic value found in PermitMark state")
 			}
 		}
 		return nil

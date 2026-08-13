@@ -12,7 +12,7 @@ import (
 
 func TestValidateQualifyingSanitizedLedger(t *testing.T) {
 	root := t.TempDir()
-	binary := privateFile(t, root, "proofmark", []byte("signed candidate"))
+	binary := privateFile(t, root, "permitmark", []byte("signed candidate"))
 	binaryDigest, err := digestFile(binary)
 	if err != nil {
 		t.Fatal(err)
@@ -46,11 +46,11 @@ func TestValidateQualifyingSanitizedLedger(t *testing.T) {
 	observation := privateFile(t, root, "evidence-observation.json", observationRaw)
 	value := ledger{
 		SchemaVersion: 1,
-		Kind:          "proofmark-sanitized-dogfood-ledger-v1",
+		Kind:          "permitmark-sanitized-dogfood-ledger-v1",
 		Candidate:     candidate{Commit: commit, BinarySHA256: binaryDigest, TeamID: "ABCDE12345", IdentitySHA256: repeatHex("34", 32)},
 		Interval:      interval{StartedUTC: "2023-07-01T00:00:00Z", EndedUTC: "2023-07-15T00:00:00Z", Status: "completed"},
 		Days:          days,
-		Final:         final{VerifyPass: true, AnchorMatch: true, FinalSequence: 50, ChainHead: repeatHex("56", 32), ProofmarkArtifactScan: true, SecretScanLogSHA256: scanDigest, WP11CandidateVerdictPass: true},
+		Final:         final{VerifyPass: true, AnchorMatch: true, FinalSequence: 50, ChainHead: repeatHex("56", 32), PermitMarkArtifactScan: true, SecretScanLogSHA256: scanDigest, WP11CandidateVerdictPass: true},
 	}
 	if err := os.Chmod(binary, 0o700); err != nil {
 		t.Fatal(err)

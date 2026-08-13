@@ -1,4 +1,4 @@
-# Proofmark Contributor License Agreement — local legal draft
+# PermitMark Contributor License Agreement — local legal draft
 
 This document is an unapproved working draft. It is not open for acceptance,
 does not create a contribution process, and must not be published as final legal

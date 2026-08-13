@@ -61,7 +61,7 @@ binary_sha256=$(shasum -a 256 "$binary" | awk '{print $1}')
 cdhash=$(sed -n 's/^CDHash=//p' "$signature")
 test -n "$cdhash"
 {
-	printf 'kind=proofmark-signed-candidate-observation-v1\n'
+	printf 'kind=permitmark-signed-candidate-observation-v1\n'
 	printf 'binary_sha256=%s\n' "$binary_sha256"
 	printf 'identity_sha1=%s\n' "$observed_leaf_sha1"
 	printf 'identity_sha256=%s\n' "$observed_leaf_sha256"

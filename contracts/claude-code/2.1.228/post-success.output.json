@@ -1,1 +1,1 @@
-{"hookSpecificOutput":{"hookEventName":"PostToolUse","updatedToolOutput":{"stdout":"PROOFMARK_PROBE_REPLACED_OUTPUT","stderr":"","interrupted":false,"isImage":false,"noOutputExpected":false}}}
+{"hookSpecificOutput":{"hookEventName":"PostToolUse","updatedToolOutput":{"stdout":"PERMITMARK_PROBE_REPLACED_OUTPUT","stderr":"","interrupted":false,"isImage":false,"noOutputExpected":false}}}

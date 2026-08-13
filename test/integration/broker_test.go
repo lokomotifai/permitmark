@@ -16,11 +16,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/ipc"
-	"github.com/lokomotifai/proofmark/internal/policy"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/ipc"
+	"github.com/lokomotifai/permitmark/internal/policy"
 	_ "modernc.org/sqlite"
 )
 
@@ -333,7 +333,7 @@ func newBrokerEnvironmentAt(t *testing.T, failName, runtimePath string, evidence
 	if err != nil {
 		t.Fatal(err)
 	}
-	document := policy.Document{Policy: parsed, Path: "/synthetic/.proofmark/policy.yaml", Digest: core.DigestPolicy(content), Permissions: 0o600}
+	document := policy.Document{Policy: parsed, Path: "/synthetic/.permitmark/policy.yaml", Digest: core.DigestPolicy(content), Permissions: 0o600}
 	broker, err := execbroker.New(execbroker.BrokerConfig{Runtime: store, Evidence: evidenceStore, Policies: integrationPolicy{document}, Clock: clock, Random: bytes.NewReader(bytes.Repeat([]byte{0x33}, 4096))})
 	if err != nil {
 		t.Fatal(err)

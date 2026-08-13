@@ -8,6 +8,33 @@ purchase, or other external write was made.
 
 ## Outcome
 
+### Selected replacement: PermitMark
+
+The product owner selected `PermitMark` on 2026-08-14. The name is the direct
+combination of two ordinary English words: `permit` (authorization) and `mark`
+(a recorded sign). It is easy to pronounce and describes the product's governed
+authorization plus signed-evidence boundary.
+
+A preliminary exact-name screen observed:
+
+- no row for `PERMITMARK` in EUIPO-coordinated TMview;
+- no live or dead exact word-mark result in the USPTO search session;
+- no Madrid-System document in WIPO Madrid Monitor; and
+- no exact active product in the focused public-web search performed during
+  candidate selection.
+
+These no-result observations are only an engineering filter. They do not cover
+similar marks, unregistered/common-law use, company names, domains, every
+national office, translation/transliteration, Nice-class strategy, or
+registrability. TÜRKPATENT did not produce a stable result in the current
+session, and no qualified legal opinion was obtained. `PermitMark` is therefore
+selected for local implementation but is **not legally cleared or frozen for
+public launch**.
+
+The local rename invalidates the former-name exact signed-binary qualification.
+No GitHub repository rename, public write, trademark filing, purchase, owner
+contact, or release action was performed as part of this screen.
+
 `Proofmark` is **not cleared or frozen as a public product name**. The screening
 found live and registered marks plus active commercial uses in software,
 authentication, cybersecurity, evidence, and adjacent trust products. Keep the

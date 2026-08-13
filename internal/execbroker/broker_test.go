@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/evidence"
-	"github.com/lokomotifai/proofmark/internal/policy"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/evidence"
+	"github.com/lokomotifai/permitmark/internal/policy"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 type memoryPolicyLoader struct {
@@ -261,7 +261,7 @@ func TestRuntimeExpiryCleanupAndNoPersistedSyntheticValue(t *testing.T) {
 	}
 	if entries, readErr := os.ReadDir(os.TempDir()); readErr == nil {
 		for _, entry := range entries {
-			if entry.IsDir() && (strings.HasPrefix(entry.Name(), "proofmark-wp05") || strings.HasPrefix(entry.Name(), "pm-")) {
+			if entry.IsDir() && (strings.HasPrefix(entry.Name(), "permitmark-wp05") || strings.HasPrefix(entry.Name(), "pm-")) {
 				scanRoots = append(scanRoots, filepath.Join(os.TempDir(), entry.Name()))
 			}
 		}
@@ -413,7 +413,7 @@ func newBrokerWithStore(t *testing.T, store *RuntimeStore, evidenceStore *memory
 	if err != nil {
 		t.Fatal(err)
 	}
-	document := policy.Document{Policy: parsed, Path: "/synthetic/project/.proofmark/policy.yaml", Digest: core.DigestPolicy(content), Permissions: 0o600}
+	document := policy.Document{Policy: parsed, Path: "/synthetic/project/.permitmark/policy.yaml", Digest: core.DigestPolicy(content), Permissions: 0o600}
 	broker, err := New(BrokerConfig{Runtime: store, Evidence: evidenceStore, Policies: memoryPolicyLoader{document: document}, Clock: func() time.Time { return testNow }, Random: bytes.NewReader(bytes.Repeat([]byte{0x42}, 16000)), TicketTTL: DefaultTicketTTL})
 	if err != nil {
 		t.Fatal(err)

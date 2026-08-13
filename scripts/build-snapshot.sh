@@ -14,7 +14,7 @@ case "/$output_relative/" in
 	*'/../'*|*'/./'*|*'//'*) printf '%s\n' 'snapshot output contains an unsafe path segment' >&2; exit 2 ;;
 esac
 output_root="$repository_root/$output_relative"
-snapshot_version=${PROOFMARK_SNAPSHOT_VERSION:-0.1.0-preview.0}
+snapshot_version=${PERMITMARK_SNAPSHOT_VERSION:-0.1.0-preview.0}
 if ! printf '%s\n' "$snapshot_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.-]+$'; then
 	printf '%s\n' 'invalid snapshot version' >&2
 	exit 2
@@ -32,8 +32,8 @@ else
 	source_time=$(date -u -d "@$source_epoch" '+%Y-%m-%dT%H:%M:%SZ')
 fi
 go_version=$(go env GOVERSION)
-module_graph_file=$(mktemp "${TMPDIR:-/tmp}/proofmark-module-graph.XXXXXXXX")
-stage_root=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-snapshot-stage.XXXXXXXX")
+module_graph_file=$(mktemp "${TMPDIR:-/tmp}/permitmark-module-graph.XXXXXXXX")
+stage_root=$(mktemp -d "${TMPDIR:-/tmp}/permitmark-snapshot-stage.XXXXXXXX")
 trap 'rm -f "$module_graph_file"; rm -rf "$stage_root"' EXIT HUP INT TERM
 
 go mod graph >"$module_graph_file"
@@ -48,12 +48,12 @@ chmod 0700 "$output_root"
 for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; do
 	target_os=${target%/*}
 	target_arch=${target#*/}
-	target_name="proofmark_${snapshot_version}_${target_os}_${target_arch}"
-	binary_name=proofmark
+	target_name="permitmark_${snapshot_version}_${target_os}_${target_arch}"
+	binary_name=permitmark
 	archive_format=tar.gz
 	archive_name="$target_name.tar.gz"
 	if test "$target_os" = windows; then
-		binary_name=proofmark.exe
+		binary_name=permitmark.exe
 		archive_format=zip
 		archive_name="$target_name.zip"
 	fi
@@ -63,8 +63,8 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	chmod 0700 "$binary_root" "$stage"
 	CGO_ENABLED=0 GOOS="$target_os" GOARCH="$target_arch" GOAMD64=v1 GOARM64=v8.0 \
 		go build -trimpath -buildvcs=true \
-		-ldflags "-s -w -X github.com/lokomotifai/proofmark/internal/app.Version=$snapshot_version -X github.com/lokomotifai/proofmark/internal/app.Commit=$source_commit" \
-		-o "$binary_root/$binary_name" ./cmd/proofmark
+		-ldflags "-s -w -X github.com/lokomotifai/permitmark/internal/app.Version=$snapshot_version -X github.com/lokomotifai/permitmark/internal/app.Commit=$source_commit" \
+		-o "$binary_root/$binary_name" ./cmd/permitmark
 	chmod 0700 "$binary_root/$binary_name"
 	cp "$binary_root/$binary_name" "$stage/$binary_name"
 	cp LICENSE NOTICE README.md CHECKSUMS.md "$stage/"
@@ -78,7 +78,7 @@ support_digest=$(shasum -a 256 packaging/platform-support.json | awk '{print $1}
 {
 	printf '{\n'
 	printf '  "schema_version": 1,\n'
-	printf '  "kind": "proofmark-local-unpublished-snapshot",\n'
+	printf '  "kind": "permitmark-local-unpublished-snapshot",\n'
 	printf '  "version": "%s",\n' "$snapshot_version"
 	printf '  "commit": "%s",\n' "$source_commit"
 	printf '  "source_time": "%s",\n' "$source_time"
@@ -104,13 +104,13 @@ subject_files=$(find "$output_root" -maxdepth 1 -type f \( -name '*.tar.gz' -o -
 		printf '{"name":"%s","digest":{"sha256":"%s"}}' "$subject_name" "$subject_digest"
 	done
 	printf '],"predicateType":"https://slsa.dev/provenance/v1","predicate":{'
-	printf '"buildDefinition":{"buildType":"urn:proofmark:local-snapshot:v1","externalParameters":{"version":"%s","cgoEnabled":false,"trimpath":true},' "$snapshot_version"
+	printf '"buildDefinition":{"buildType":"urn:permitmark:local-snapshot:v1","externalParameters":{"version":"%s","cgoEnabled":false,"trimpath":true},' "$snapshot_version"
 	printf '"internalParameters":{"goVersion":"%s"},"resolvedDependencies":[' "$go_version"
-	printf '{"uri":"git+local:proofmark","digest":{"gitCommit":"%s"}},' "$source_commit"
+	printf '{"uri":"git+local:permitmark","digest":{"gitCommit":"%s"}},' "$source_commit"
 	printf '{"uri":"file:go.mod","digest":{"sha256":"%s"}},' "$go_mod_digest"
 	printf '{"uri":"file:go.sum","digest":{"sha256":"%s"}},' "$go_sum_digest"
-	printf '{"uri":"urn:proofmark:go-module-graph","digest":{"sha256":"%s"}}' "$module_graph_digest"
-	printf ']},"runDetails":{"builder":{"id":"urn:proofmark:builder:local-snapshot-v1"},'
+	printf '{"uri":"urn:permitmark:go-module-graph","digest":{"sha256":"%s"}}' "$module_graph_digest"
+	printf ']},"runDetails":{"builder":{"id":"urn:permitmark:builder:local-snapshot-v1"},'
 	printf '"metadata":{"invocationId":"%s","startedOn":"%s","finishedOn":"%s"}}}}\n' "$source_commit" "$source_time" "$source_time"
 } >"$output_root/provenance.intoto.jsonl"
 chmod 0600 "$output_root/provenance.intoto.jsonl"

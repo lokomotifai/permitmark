@@ -1,4 +1,4 @@
-// Package dashboard implements Proofmark's bounded, read-only loopback UI.
+// Package dashboard implements PermitMark's bounded, read-only loopback UI.
 package dashboard
 
 import (

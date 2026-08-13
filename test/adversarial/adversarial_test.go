@@ -7,10 +7,10 @@ import (
 	"io"
 	"testing"
 
-	"github.com/lokomotifai/proofmark/internal/core"
-	"github.com/lokomotifai/proofmark/internal/execbroker"
-	"github.com/lokomotifai/proofmark/internal/policy"
-	"github.com/lokomotifai/proofmark/test/fixtures"
+	"github.com/lokomotifai/permitmark/internal/core"
+	"github.com/lokomotifai/permitmark/internal/execbroker"
+	"github.com/lokomotifai/permitmark/internal/policy"
+	"github.com/lokomotifai/permitmark/test/fixtures"
 )
 
 type values map[string][]byte
@@ -78,7 +78,7 @@ EOF`,
 	if err != nil || execution.ExitCode != 0 {
 		t.Fatalf("execution=%#v err=%v", execution, err)
 	}
-	if bytes.Contains(output.Bytes(), value) || !bytes.Contains(output.Bytes(), []byte("[PROOFMARK_REDACTED:ALPHA_SECRET]")) {
+	if bytes.Contains(output.Bytes(), value) || !bytes.Contains(output.Bytes(), []byte("[PERMITMARK_REDACTED:ALPHA_SECRET]")) {
 		t.Fatalf("unsafe output=%q", output.String())
 	}
 }
