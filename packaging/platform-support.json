@@ -7,7 +7,7 @@
       "artifact": "preview",
       "build": "cross-built-and-native-exercised",
       "runtime": "native-observed-on-current-host",
-      "limitation": "ad-hoc signing only; update-stable Keychain identity unobserved"
+      "limitation": "exact local Developer ID candidate observed; notarization and public distribution unperformed"
     },
     {
       "target": "darwin/amd64",

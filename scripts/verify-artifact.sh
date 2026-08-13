@@ -7,8 +7,8 @@ cd "$repository_root"
 
 snapshot_relative=${1:-dist}
 case "$snapshot_relative" in
-	dist|artifacts/gates/WP-10/*) ;;
-	*) printf '%s\n' 'artifact root must be dist or artifacts/gates/WP-10/*' >&2; exit 2 ;;
+	dist|artifacts/gates/WP-10/*|artifacts/gates/WP-13/signed-release/*/release) ;;
+	*) printf '%s\n' 'artifact root must be dist or an approved WP-10/WP-13 gate path' >&2; exit 2 ;;
 esac
 case "/$snapshot_relative/" in
 	*'/../'*|*'/./'*|*'//'*) printf '%s\n' 'artifact root contains an unsafe path segment' >&2; exit 2 ;;
@@ -29,7 +29,12 @@ source_commit=$(jq -er '.commit' "$snapshot_root/snapshot.json")
 source_time=$(jq -er '.source_time' "$snapshot_root/snapshot.json")
 test "${#source_commit}" -eq 40
 test "$(jq -r '.published' "$snapshot_root/snapshot.json")" = false
-test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = false
+expect_signed_arm64=${PROOFMARK_EXPECT_SIGNED_ARM64:-0}
+case "$expect_signed_arm64" in
+	0) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = false ;;
+	1) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = true ;;
+	*) printf '%s\n' 'PROOFMARK_EXPECT_SIGNED_ARM64 must be 0 or 1' >&2; exit 2 ;;
+esac
 
 (
 	cd "$snapshot_root"
@@ -44,6 +49,20 @@ expected_contents=$(mktemp "${TMPDIR:-/tmp}/proofmark-archive-contents.XXXXXXXX"
 verification_root=$(mktemp -d "${TMPDIR:-/tmp}/proofmark-artifact-verify.XXXXXXXX")
 trap 'rm -f "$expected_contents"; rm -rf "$verification_root"' EXIT HUP INT TERM
 printf '%s\n' CHECKSUMS.md LICENSE NOTICE README.md proofmark >"$expected_contents"
+
+if test "$expect_signed_arm64" -eq 1; then
+	: "${PROOFMARK_SIGNED_CANDIDATE:?PROOFMARK_SIGNED_CANDIDATE is required for signed artifact verification}"
+	test "$(shasum -a 256 "$PROOFMARK_SIGNED_CANDIDATE" | awk '{print $1}')" = "$(jq -er '.signed_candidate_sha256' "$snapshot_root/snapshot.json")"
+	signed_verification="$verification_root/signed-verification"
+	mkdir -p "$signed_verification"
+	chmod 0700 "$signed_verification"
+	scripts/verify-signed-candidate.sh \
+		"$PROOFMARK_SIGNED_CANDIDATE" \
+		"$(jq -er '.identity_sha1' "$snapshot_root/snapshot.json")" \
+		"$(jq -er '.team_id' "$snapshot_root/snapshot.json")" \
+		"$(jq -er '.identity_sha256' "$snapshot_root/snapshot.json")" \
+		"$signed_verification"
+fi
 
 native_os=$(go env GOOS)
 native_arch=$(go env GOARCH)
@@ -85,6 +104,9 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	test "$(find "$destination/unpacked" -mindepth 1 -maxdepth 1 -type f | wc -l | tr -d ' ')" -eq 5
 	test "$(find "$destination/unpacked" -mindepth 1 -maxdepth 1 ! -type f | wc -l | tr -d ' ')" -eq 0
 	cmp "$destination/unpacked/$binary_name" "$snapshot_root/$target_name/$binary_name"
+	if test "$expect_signed_arm64" -eq 1 && test "$target" = darwin/arm64; then
+		cmp "$destination/unpacked/$binary_name" "$PROOFMARK_SIGNED_CANDIDATE"
+	fi
 	cmp "$destination/unpacked/LICENSE" LICENSE
 	cmp "$destination/unpacked/NOTICE" NOTICE
 	cmp "$destination/unpacked/README.md" README.md
@@ -139,6 +161,7 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 	fi
 
 	sbom="$archive.spdx.json"
+	binary_digest=$(shasum -a 256 "$binary" | awk '{print $1}')
 	jq -e --arg artifact "${archive##*/}" --arg commit "$source_commit" --arg created "$source_time" '
 		.spdxVersion == "SPDX-2.3" and
 		.dataLicense == "CC0-1.0" and
@@ -147,6 +170,10 @@ for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64 windows/amd64; d
 		(.creationInfo.created == $created) and
 		(.documentDescribes | length == 1) and
 		(.packages | length > 1)
+	' "$sbom" >/dev/null
+	jq -e --arg digest "$binary_digest" '
+		.documentDescribes[0] as $root |
+		any(.packages[]; .SPDXID == $root and any(.checksums[]?; .algorithm == "SHA256" and .checksumValue == $digest))
 	' "$sbom" >/dev/null
 	awk '$1=="dep" {print $2" "$3}' "$build_info" | sort >"$destination/build-dependencies.txt"
 	jq -r '.documentDescribes[0] as $root | .packages[] | select(.SPDXID != $root) | .name + " " + .versionInfo' "$sbom" | sort >"$destination/sbom-dependencies.txt"

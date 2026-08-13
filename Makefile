@@ -30,7 +30,7 @@ unexport GOEXPERIMENT
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
 	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
 	gate-wp10-signed-candidate test-wp12-ledger gate-wp12-rehearsal gate-wp12-synthetic gate-wp12-dogfood verify-nightly \
-	gate-release-candidate-local-prep gate-wp13-handoff-rehearsal \
+	gate-wp13-signed-release gate-release-candidate-local-prep gate-wp13-handoff-rehearsal \
 	gate-wp13-independent-install-rehearsal \
 	gate-release-candidate
 
@@ -250,6 +250,9 @@ verify-nightly: clean-test-cache test-invariants test-broker-kill-matrix test-re
 
 gate-release-candidate-local-prep:
 	scripts/gate-release-candidate-local-prep.sh
+
+gate-wp13-signed-release:
+	scripts/gate-wp13-signed-release.sh
 
 gate-wp13-handoff-rehearsal:
 	scripts/gate-wp13-handoff-rehearsal.sh

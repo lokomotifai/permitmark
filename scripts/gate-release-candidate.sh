@@ -104,6 +104,50 @@ grep -Fx 'signed_wp10=PASS' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'signed_wp11_independent=PASS' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'archives=5' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'sboms_spdx23=5' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'apple_signature_scope=darwin_arm64_exact_candidate_only;other_targets_unsigned_preview' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'wp12_synthetic_qualification=PASS' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'reproducible_cross_builds=PASS;targets=5;pre_sign_darwin_arm64_match=true' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'notarization=UNPERFORMED' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'publication=UNPERFORMED' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'verdict=WP-13 SIGNED RELEASE BUNDLE PASS; UNPUBLISHED; NOT NOTARIZED' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
+
+signed_release_packaging_commit=$(extract_one packaging_commit "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_wp10_digest=$(extract_one signed_wp10_manifest_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_wp11_digest=$(extract_one signed_wp11_independent_verdict_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_wp12_digest=$(extract_one wp12_synthetic_manifest_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_bundle_relative=$(extract_one release_bundle_relative_path "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_checksums_digest=$(extract_one release_checksums_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_provenance_digest=$(extract_one release_provenance_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+signed_release_metadata_digest=$(extract_one release_metadata_sha256 "$WP13_SIGNED_RELEASE_MANIFEST")
+test "$signed_release_wp10_digest" = "$(shasum -a 256 "$WP12_WP10_MANIFEST" | awk '{print $1}')"
+test "$signed_release_wp11_digest" = "$(shasum -a 256 "$WP12_WP11_VERDICT" | awk '{print $1}')"
+test "$signed_release_wp12_digest" = "$(shasum -a 256 "$WP12_SYNTHETIC_MANIFEST" | awk '{print $1}')"
+git cat-file -e "$signed_release_packaging_commit^{commit}"
+git diff --quiet "$candidate_commit".."$signed_release_packaging_commit" -- cmd internal go.mod go.sum
+case "$signed_release_bundle_relative" in
+	artifacts/gates/WP-13/signed-release/*/release) ;;
+	*) printf '%s\n' 'signed release bundle path is outside the private WP-13 artifact tree' >&2; exit 2 ;;
+esac
+signed_release_bundle="$repository_root/$signed_release_bundle_relative"
+test -d "$signed_release_bundle"
+test "$(stat -f '%Lp' "$signed_release_bundle")" = 700
+test "$signed_release_checksums_digest" = "$(shasum -a 256 "$signed_release_bundle/checksums.txt" | awk '{print $1}')"
+test "$signed_release_provenance_digest" = "$(shasum -a 256 "$signed_release_bundle/provenance.intoto.jsonl" | awk '{print $1}')"
+test "$signed_release_metadata_digest" = "$(shasum -a 256 "$signed_release_bundle/snapshot.json" | awk '{print $1}')"
+export PROOFMARK_EXPECT_SIGNED_ARM64=1
+export PROOFMARK_SIGNED_CANDIDATE="$WP12_CANDIDATE_BINARY"
+scripts/verify-artifact.sh "$signed_release_bundle_relative"
+unset PROOFMARK_EXPECT_SIGNED_ARM64 PROOFMARK_SIGNED_CANDIDATE
+
+WP13_RELEASE_CANDIDATE=$WP12_CANDIDATE_BINARY \
+WP13_RELEASE_WP10_MANIFEST=$WP12_WP10_MANIFEST \
+WP13_RELEASE_WP11_VERDICT=$WP12_WP11_VERDICT \
+WP13_RELEASE_WP12_MANIFEST=$WP12_SYNTHETIC_MANIFEST \
+	make gate-wp13-signed-release
+repeated_signed_release_root=$(ls -td artifacts/gates/WP-13/signed-release/run.* | head -1)
+grep -Fx "release_checksums_sha256=$signed_release_checksums_digest" "$repeated_signed_release_root/manifest.txt" >/dev/null
 
 WP12_SYNTHETIC_CANDIDATE=$WP12_CANDIDATE_BINARY \
 WP12_SYNTHETIC_WP10_MANIFEST=$WP12_WP10_MANIFEST \
@@ -131,6 +175,8 @@ trap 'rm -f "$temporary"' EXIT HUP INT TERM
 	printf -- '- Real-work dogfood: `UNPERFORMED; PERMANENTLY WAIVED BY PRODUCT OWNER`\n'
 	printf -- '- Accepted residual risk: no long-duration real-work usability, update, sleep, or reboot observation.\n'
 	printf -- '- Signed release manifest SHA-256: `%s`\n' "$signed_release_manifest_digest"
+	printf -- '- Signed release bundle checksums SHA-256: `%s`\n' "$signed_release_checksums_digest"
+	printf -- '- Signature scope: exact Developer ID macOS arm64 candidate only; the other four targets remain unsigned previews.\n'
 	printf -- '- WP-13 maker preparation manifest SHA-256: `%s`\n\n' "$preparation_manifest_digest"
 	printf '## Platform observations\n\n'
 	printf -- '- macOS arm64: native observed on the exact candidate.\n'
