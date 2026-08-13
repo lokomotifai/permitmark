@@ -108,11 +108,12 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'native_manifest_sha256=%s\n' "$native_manifest_digest"
 	printf 'gate_log_sha256=%s\n' "$gate_log_digest"
 	printf 'qualifying_hours=0\n'
-	printf 'official_wp12_status=BLOCKED;stable_apple_identity_and_real_dogfood_not_observed\n'
-	printf 'verdict=WP-12 REHEARSAL PASS; QUALIFYING_HOURS=0; NOT A DOGFOOD VERDICT\n'
+	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
+	printf 'official_wp12_status=REPLACED;use_exact_signed_gate-wp12-synthetic\n'
+	printf 'verdict=WP-12 LEGACY REHEARSAL PASS; NOT SYNTHETIC QUALIFICATION\n'
 } >"$manifest"
 chmod 0600 "$manifest"
 find "$run_root" -type d -exec chmod 0700 {} \;
 find "$run_root" -type f -exec chmod 0600 {} \;
 test -z "$(git status --porcelain --untracked-files=all)"
-printf 'WP-12 REHEARSAL PASS; QUALIFYING_HOURS=0; NOT A DOGFOOD VERDICT\nartifacts: %s\n' "$run_root"
+printf 'WP-12 LEGACY REHEARSAL PASS; NOT SYNTHETIC QUALIFICATION\nartifacts: %s\n' "$run_root"

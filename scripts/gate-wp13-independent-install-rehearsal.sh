@@ -56,7 +56,7 @@ handoff_manifest="$handoff_root/manifest.txt"
 commit=$(git rev-parse HEAD)
 grep -Fx 'kind=proofmark-wp13-handoff-rehearsal-v1' "$handoff_manifest" >/dev/null
 grep -Fx "commit=$commit" "$handoff_manifest" >/dev/null
-grep -Fx 'official_wp12=BLOCKED' "$handoff_manifest" >/dev/null
+grep -Fx 'official_wp12=UNPERFORMED;requires_exact_signed_synthetic_gate' "$handoff_manifest" >/dev/null
 grep -Fx 'official_wp13=BLOCKED' "$handoff_manifest" >/dev/null
 grep -Fx 'verdict=WP-13 HANDOFF REHEARSAL PASS; NOT A RELEASE CANDIDATE' "$handoff_manifest" >/dev/null
 candidate_digest=$(sed -n 's/^candidate_binary_sha256=//p' "$handoff_manifest")
@@ -109,7 +109,7 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'qualifying_hours=0\n'
 	printf 'live_claude=UNPERFORMED\n'
 	printf 'independent_verifier=UNPERFORMED;maker_rehearsal_only\n'
-	printf 'official_wp12=BLOCKED\n'
+	printf 'official_wp12=UNPERFORMED;requires_exact_signed_synthetic_gate\n'
 	printf 'official_wp13=BLOCKED\n'
 	printf 'verdict=WP-13 INDEPENDENT-INSTALL REHEARSAL PASS; NOT AN INDEPENDENT VERDICT\n'
 } >"$manifest"

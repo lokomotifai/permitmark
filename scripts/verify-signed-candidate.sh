@@ -70,7 +70,7 @@ test -n "$cdhash"
 	printf 'authority=Developer ID Application\n'
 	printf 'hardened_runtime=PASS\n'
 	printf 'signature_hash=sha256\n'
-	printf 'timestamp=none;local_dogfood_candidate\n'
+	printf 'timestamp=none;local_signed_candidate\n'
 	printf 'notarization=UNPERFORMED\n'
 	printf 'verdict=SIGNED CANDIDATE OBSERVATION PASS\n'
 } >"$output_directory/signed-candidate-observation.txt"

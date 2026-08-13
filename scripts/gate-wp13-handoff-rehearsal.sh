@@ -59,8 +59,8 @@ grep -Fx "commit=$commit" "$wp12_manifest" >/dev/null
 grep -Fx 'signing_observation=adhoc_no_team_identifier_preview' "$wp12_manifest" >/dev/null
 grep -Fx 'data_scope=synthetic_only' "$wp12_manifest" >/dev/null
 grep -Fx 'qualifying_hours=0' "$wp12_manifest" >/dev/null
-grep -Fx 'official_wp12_status=BLOCKED;stable_apple_identity_and_real_dogfood_not_observed' "$wp12_manifest" >/dev/null
-grep -Fx 'verdict=WP-12 REHEARSAL PASS; QUALIFYING_HOURS=0; NOT A DOGFOOD VERDICT' "$wp12_manifest" >/dev/null
+grep -Fx 'official_wp12_status=REPLACED;use_exact_signed_gate-wp12-synthetic' "$wp12_manifest" >/dev/null
+grep -Fx 'verdict=WP-12 LEGACY REHEARSAL PASS; NOT SYNTHETIC QUALIFICATION' "$wp12_manifest" >/dev/null
 wp12_candidate_digest=$(sed -n 's/^candidate_binary_sha256=//p' "$wp12_manifest")
 test -n "$wp12_candidate_digest"
 
@@ -72,8 +72,8 @@ grep -Fx "commit=$commit" "$preparation_manifest" >/dev/null
 grep -Fx "candidate_binary_sha256=$wp12_candidate_digest" "$preparation_manifest" >/dev/null
 grep -Fx 'signing_observation=adhoc_no_team_identifier_preview' "$preparation_manifest" >/dev/null
 grep -Fx 'invariants_passed=11' "$preparation_manifest" >/dev/null
-grep -Fx 'wp12=BLOCKED;stable_apple_identity_and_real_dogfood_not_observed' "$preparation_manifest" >/dev/null
-grep -Fx 'penetration_test=UNPERFORMED;checkpoint_D_not_actionable_before_WP12' "$preparation_manifest" >/dev/null
+grep -Fx 'wp12=EXTERNAL_INPUT_REQUIRED;revised_exact_signed_synthetic_qualification_not_bound_by_local_prep' "$preparation_manifest" >/dev/null
+grep -Fx 'penetration_test=UNPERFORMED;checkpoint_D_requires_separate_authorization_after_revised_WP12' "$preparation_manifest" >/dev/null
 grep -Fx 'verdict=WP-13 LOCAL PREPARATION PASS; NOT A RELEASE CANDIDATE' "$preparation_manifest" >/dev/null
 
 wp12_manifest_digest=$(shasum -a 256 "$wp12_manifest" | awk '{print $1}')
@@ -91,9 +91,9 @@ preparation_manifest_digest=$(shasum -a 256 "$preparation_manifest" | awk '{prin
 	printf -- '- Full local WP-10/WP-13 artifact, race, eleven-invariant, fuzz-smoke, zero-egress, and secret-artifact gates: PASS.\n'
 	printf -- '- Candidate digest binding across both rehearsals: PASS.\n\n'
 	printf '## Unperformed requirements and blockers\n\n'
-	printf -- '- Stable Apple signing identity and signed WP-10/WP-11 rerun: unperformed.\n'
-	printf -- '- Qualifying WP-12 real-work dogfood: unperformed; qualifying hours: 0.\n'
-	printf -- '- Independent WP-12 verdict and exact clean-user candidate install: unperformed.\n'
+	printf -- '- Exact signed WP-10/WP-11 inputs and revised WP-12 synthetic qualification: not supplied to this legacy rehearsal.\n'
+	printf -- '- Real-work dogfood: permanently waived by product owner and unperformed; qualifying hours: 0.\n'
+	printf -- '- Exact signed-candidate synthetic qualification and final clean-user candidate install: unperformed in this legacy rehearsal.\n'
 	printf -- '- Penetration test, notarization, publication, registries, trademark, disclosure operation, CLA approval, and Windows signing: unperformed.\n'
 	printf -- '- macOS arm64 is the only native-observed preview; the other four targets remain cross-built only.\n\n'
 	printf '## First maintenance commands\n\n```sh\nmake verify-change\nmake verify-nightly\nmake test-hook-contract-offline\n```\n\n'
@@ -119,7 +119,7 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'qualifying_hours=0\n'
 	printf 'independent_install=UNPERFORMED\n'
 	printf 'publication=UNPERFORMED\n'
-	printf 'official_wp12=BLOCKED\n'
+	printf 'official_wp12=UNPERFORMED;requires_exact_signed_synthetic_gate\n'
 	printf 'official_wp13=BLOCKED\n'
 	printf 'verdict=WP-13 HANDOFF REHEARSAL PASS; NOT A RELEASE CANDIDATE\n'
 } >"$manifest"

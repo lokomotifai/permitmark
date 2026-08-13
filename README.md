@@ -10,8 +10,10 @@ published repository, package, signed binary, compatibility claim, or supported
 installation yet. The local development CLI implements initialization, hidden
 stdin storage, governed direct execution, verification, and the Claude Code
 hook path. These capabilities have local milestone evidence; they are not a
-supported release or a substitute for the remaining independent,
-cross-platform, and dogfood gates.
+supported release or a substitute for the remaining independent and
+cross-platform gates. The product owner permanently waived real-work dogfooding
+and accepted the residual risk; revised WP-12 is exact-signed synthetic
+qualification and must never be described as real-use evidence.
 
 ## Security promise and boundary
 
@@ -220,7 +222,7 @@ With the required tools already installed:
     make verify-nightly
     # Exact approved values and prerequisites: docs/signing.md
     make gate-wp10-signed-candidate
-    make gate-wp12-rehearsal
+    make gate-wp12-synthetic
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
     make gate-wp13-independent-install-rehearsal
@@ -232,7 +234,8 @@ the cgo-free binary digest, and a final result under
 `artifacts/gates/WP-00/`. Build and gate artifacts are local and ignored by Git.
 The WP-13 local-preparation target is deliberately not a release-candidate
 verdict; the full target remains fail-closed until the same stable-signed
-candidate has qualifying independent WP-11/WP-12 evidence.
+candidate has independent signed-WP11 evidence and the revised WP-12 synthetic
+manifest. Real-work dogfood is permanently waived and unperformed.
 
 ## Repository and release status
 
@@ -246,10 +249,10 @@ or any external action.
 
 Implementation state and authorization checkpoints live in [PLAN.md](PLAN.md).
 The exact local Developer ID candidate passed signed WP-10 and independent
-signed-WP11 verification. The real dogfood clock has not started because its
-real project, policy/Keychain names, and UTC start still require explicit human
-selection. The synthetic WP-12 rehearsal has zero qualifying hours and is not
-real-work dogfood evidence.
+signed-WP11 verification. The product owner permanently waived the original
+336-hour real-work criterion and accepted the absence of long-duration
+real-project/update/sleep/reboot evidence. Revised WP-12 uses twenty exact-signed
+synthetic cycles and must remain labeled synthetic; real-work hours are zero.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md).

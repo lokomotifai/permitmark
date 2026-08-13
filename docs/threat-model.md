@@ -92,4 +92,7 @@ The current WP-00 binary has no enforcement behavior and must not handle real
 credentials. Each protected behavior becomes credible only after the matching
 milestone and independent invariant verdict in [PLAN.md](../PLAN.md). Native
 platform behavior, signing identity, upstream hook compatibility, penetration
-testing, and uninterrupted dogfooding remain unobserved.
+testing remains unobserved. Uninterrupted real-work dogfooding was permanently
+waived by the product owner and remains unperformed; revised WP-12 uses the
+explicitly synthetic qualification described in `docs/dogfood.md` and carries
+the resulting long-duration residual risk into every release handoff.

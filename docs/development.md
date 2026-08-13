@@ -92,6 +92,7 @@ With tools already available and the network disabled:
     make verify-release-artifacts
     make gate-wp10-local-core
     make verify-nightly
+    make gate-wp12-synthetic
     make gate-wp12-rehearsal
     make gate-release-candidate-local-prep
     make gate-wp13-handoff-rehearsal
@@ -109,10 +110,15 @@ observation, repeats the macOS native gate, and finishes with zero-egress and
 raw/four-Base64 artifact scans. It remains network-disabled and performs no
 publication.
 
-`make gate-wp12-rehearsal` is the synthetic pre-approval WP-12 exercise. It
-records zero qualifying dogfood hours, refuses stable Team IDs, and never uses a
-real project, real managed value, or live Claude session. It does not replace
-the stable-signed 336-hour `make gate-wp12-dogfood` requirement.
+`make gate-wp12-synthetic` is the official revised WP-12 gate under D-062. It
+binds the exact signed candidate and independent signed-WP11 verdict, then runs
+twenty native synthetic allow/ask/deny cycles for sixty anchored decisions.
+Real-work dogfood was permanently waived by the product owner, remains
+unperformed, and contributes zero hours. See `docs/dogfood.md` for exact inputs,
+counts, and residual-risk language.
+
+`make gate-wp12-rehearsal` is the older ad-hoc exercise. It refuses stable Team
+IDs and now reports a legacy-rehearsal verdict; it cannot satisfy revised WP-12.
 
 `make gate-wp13-handoff-rehearsal` composes that zero-hour rehearsal with the
 full local WP-13 preparation gate, requires both manifests to bind the same
@@ -134,9 +140,9 @@ clean remote-free tree, repeats the full WP-10 tool/artifact gate, race and all
 eleven invariants, dashboard and offline hook contracts, six bounded fuzz smoke
 targets, zero-egress, and the raw/four-Base64 artifact scan. Its verdict is
 explicitly not a release candidate. `make gate-release-candidate` additionally
-requires exact stable-signed WP-10/WP-11 evidence plus qualifying independent
-WP-12 evidence and therefore fails closed while Apple enrollment or dogfood is
-pending.
+requires exact stable-signed WP-10/WP-11 evidence, the revised WP-12 synthetic
+manifest, and the signed release manifest. It records the permanent real-
+dogfood waiver and accepted residual risk in the handoff.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,

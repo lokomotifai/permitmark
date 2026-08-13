@@ -1,113 +1,88 @@
-# Private dogfood protocol
+# Synthetic qualification and real-work waiver
 
-## Pre-approval rehearsal
+## Product-owner decision
 
-Before stable signing approval, `make gate-wp12-rehearsal` exercised the
-offline hook contract, synthetic allow/ask/deny decisions, broker restart
-recovery, simulated Keychain lock/retry behavior, and the native macOS
-Keychain/IPC/verify/cleanup path. It builds one unpublished ad-hoc candidate,
-checks that its digest remains unchanged during the run, and scans generated
-artifacts for synthetic managed-value representations.
+On 2026-08-13 the product owner permanently waived the original 336-hour
+real-work dogfood criterion and selected synthetic qualification as the revised
+WP-12 release acceptance rule. This is an explicit departure from the original
+corpus-derived plan, not evidence that dogfooding happened.
 
-The rehearsal refuses a dirty tree, a remote, non-Darwin/arm64 execution, or a
-candidate with an Apple Team ID. It never uses a real project, real managed
-value, or live Claude session. Its manifest always records
-`qualifying_hours=0` and is not WP-12 dogfood evidence. Once the stable signing
-identity is approved, repeat signed WP-10 and independent WP-11 and follow the
-private protocol below from a new UTC start time. The exact local signed WP-10
-gate and signed independent WP-11 have now passed. No qualifying clock has
-started because the human has not yet selected the real project, policy and
-existing Keychain entry names, or explicit UTC start time.
+Every technical handoff must retain these facts:
 
-## Qualifying private protocol
+- real project use: `UNPERFORMED`;
+- real managed values: `UNPERFORMED`;
+- qualifying real-work hours: `0`;
+- long-duration usability, update continuity, sleep, and reboot observation:
+  `UNPERFORMED`;
+- residual risk: accepted by the product owner;
+- notarization, publication, penetration testing, and non-arm64 native support:
+  governed by their separate checkpoints and never implied by WP-12.
 
-WP-12 starts only after a stable Apple signing identity is explicitly approved,
-the signed candidate repeats WP-10 and independent WP-11, and the human selects
-the real Lokomotif project, policy names, existing native-keychain entries, and
-UTC start time. An ad-hoc or newly re-signed prior candidate cannot start the
-clock because signing changes the binary digest and Keychain code identity.
+## Revised WP-12 qualification
 
-Keep the private ledger outside the repository in a mode-0700 directory with
-mode-0600 files. It contains aggregates only: exact signed commit/binary/Team ID
-and embedded leaf-certificate digests, interval timestamps, one entry per
-workday, allow/ask/deny counts, restart/recovery/contract-check counts, reset
-flags, and final chain summary. Never include a project, task, command, output,
-prompt, policy path, secret name, or value.
+The official gate is `make gate-wp12-synthetic`. It accepts only the frozen
+Developer ID candidate and its exact signed-WP10 and independent signed-WP11
+evidence:
 
-The strict v1 shape below is illustrative and deliberately non-qualifying;
-replace it only with observed aggregate facts in the private file:
+- candidate source commit:
+  `988e07d2a2ab25831becaaa86721942a65d706de`;
+- candidate binary SHA-256:
+  `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
+- embedded leaf SHA-256:
+  `97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a`;
+- Team ID: `FF83T227P2`;
+- signed-WP10 manifest SHA-256:
+  `6e311bb12ab8295039059841a94f34b263eea22f3f7d83e038091d82e4a19995`;
+- independent signed-WP11 verdict SHA-256:
+  `24be790a4f0e089b6b16cc7441ef4f06e8cd65483a91f99d61cda4f298fab21f`.
 
-```json
-{
-  "schema_version": 1,
-  "kind": "proofmark-sanitized-dogfood-ledger-v1",
-  "candidate": {
-    "commit": "40-lowercase-hex-characters",
-    "binary_sha256": "64-lowercase-hex-characters",
-    "team_id": "ABCDE12345",
-    "identity_sha256": "64-lowercase-hex-characters"
-  },
-  "interval": {
-    "started_utc": "YYYY-MM-DDThh:mm:ssZ",
-    "ended_utc": "YYYY-MM-DDThh:mm:ssZ",
-    "status": "completed"
-  },
-  "days": [{
-    "date": "YYYY-MM-DD",
-    "binary_sha256": "64-lowercase-hex-characters",
-    "start_verify": true,
-    "end_verify": true,
-    "decisions": {"allow": 0, "ask": 0, "deny": 0},
-    "broker_restarts": 0,
-    "keychain_lock_recoveries": 0,
-    "hook_contract_checks": 0,
-    "reset_trigger": false,
-    "incident_count": 0
-  }],
-  "final": {
-    "verify_pass": true,
-    "anchor_match": true,
-    "final_sequence": 0,
-    "chain_head": "64-lowercase-hex-characters",
-    "proofmark_artifact_scan_zero": true,
-    "secret_scan_log_sha256": "64-lowercase-hex-characters",
-    "wp11_candidate_verdict_pass": true
-  }
-}
+Run it outside filesystem sandboxing on native Darwin arm64 with network-disabled
+Go caches:
+
+```sh
+WP12_SYNTHETIC_CANDIDATE=/absolute/private/proofmark \
+WP12_SYNTHETIC_WP10_MANIFEST=/absolute/private/wp10-signed-manifest.txt \
+WP12_SYNTHETIC_WP11_VERDICT=/absolute/private/wp11-signed-independent-verdict.txt \
+GOMODCACHE=/absolute/reviewed/module-cache \
+GOCACHE=/absolute/private/fresh-go-cache \
+make gate-wp12-synthetic
 ```
 
-At each workday start and end, record successful `proofmark --version` and
-`proofmark verify --json` observations. Record reset-trigger incidents as a
-boolean plus an aggregate incident count in the private operational notes; the
-sanitized ledger has no narrative. A qualifying interval must remain unchanged
-for at least 336 hours, span ten distinct active workdays and fifty evidence
-decisions, include allow/ask/deny, one broker restart, one Keychain-lock
-recovery, and one current hook-contract check.
+The candidate is never re-signed or modified. The gate repeats strict Developer
+ID verification, the offline hook contract, and locked/no-fallback behavior. A
+test-only orchestrator then drives the exact signed binary through twenty
+synthetic cycles with unique hook identifiers. Each cycle produces one allow,
+one ask whose secret-free ticket is explicitly executed without live Claude UI,
+and one deny that starts no child. Acceptance requires:
 
-The UTC interval starts no earlier than the exact signed candidate's independent
-WP-11 verdict and ends no earlier than the final governed decision. The gate
-rejects future end times, duplicate workdays, unrecorded in-window decisions,
-and any evidence record after the declared end.
+- 20 cycles and 60 signed evidence decisions;
+- exactly 20 allow, 20 ask, and 20 deny decisions;
+- sequence and records equal to 60 with an anchor match;
+- name-specific redacted output and unchanged candidate bytes;
+- native Keychain, IPC, hooks, evidence, and IPv4-loopback dashboard behavior;
+- independent signed-WP11 bindings for all eleven invariants, broker recovery,
+  50-MiB streaming, zero egress, release artifacts, and zero unresolved findings;
+- raw plus standard/Base64URL padded/unpadded artifact scans with zero matches;
+- absence of the synthetic managed entry, signing seed, anchor, production
+  state, broker, helper, and temporary project after cleanup.
 
-For the final scan, build the test-only scanner from the same reviewed source.
-It reads catalog names and managed values through the native backend, derives
-raw plus standard/Base64URL padded/unpadded forms only in memory, scans only the
-explicit Proofmark state/private-ledger roots, and zeroes owned buffers:
+The manifest verdict is deliberately explicit:
 
-    scripts/scan-dogfood-artifacts.sh \
-      '/absolute/private-dogfood-ledger-root/final-secret-scan.log' \
-      '/absolute/Proofmark/catalog.json' \
-      '/absolute/Proofmark/state-root' \
-      '/absolute/private-dogfood-ledger-root'
+```text
+WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED
+```
 
-Then run `make gate-wp12-dogfood` with `DOGFOOD_LEDGER`,
-`DOGFOOD_CANDIDATE_BINARY`, `DOGFOOD_SECRET_SCAN_LOG`, and
-`DOGFOOD_WP11_VERDICT`. The ledger, scan log, and verdict must be mode-0600 in
-mode-0700 directories; the candidate must be owner-executable and not
-group/world-writable. An independent verifier must repeat the
-chain/count/digest and secret non-persistence checks before WP-12 may be marked
-complete. The gate re-verifies the candidate's Apple signature,
-extracts and hashes its embedded leaf certificate, runs a fresh `verify
---json`, and compares daily decision totals with a read-only sanitized export
-of the verified production evidence chain; ledger booleans alone cannot
-satisfy it.
+## Legacy exercises
+
+`make gate-wp12-rehearsal` remains a historical ad-hoc test and now reports
+`WP-12 LEGACY REHEARSAL PASS; NOT SYNTHETIC QUALIFICATION`. It cannot satisfy
+revised WP-12 because it does not bind the exact signed candidate.
+
+`make gate-wp12-dogfood` and the private ledger/scanner code remain available
+only to validate historical artifacts or a future voluntary experiment. They
+are not called by the release-candidate gate after D-062, and their output does
+not strengthen, replace, or change the revised synthetic acceptance claim.
+
+No document, manifest, release note, or user-facing statement may convert a
+synthetic cycle into elapsed hours, active workdays, real secrets, real project
+use, update continuity, or real-work usability evidence.

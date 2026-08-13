@@ -18,8 +18,7 @@ Changelog categories and Semantic Versioning compatibility rules.
   source-to-SBOM verification gates.
 - Independent conformance coverage for all eleven release invariants plus
   fail-closed private-ledger, exact signed-candidate, and release-candidate
-  preparation gates. These preparation gates do not waive real dogfood or
-  external authorization requirements.
+  preparation gates. External authorization requirements remain separate.
 - A synthetic, network-disabled pre-approval WP-12 rehearsal gate that records
   zero qualifying dogfood hours and cannot be mistaken for a signed dogfood
   verdict.
@@ -35,6 +34,10 @@ Changelog categories and Semantic Versioning compatibility rules.
 - Independent signed-candidate conformance binding that exact Developer ID
   binary to all eleven invariants, release/native/zero-egress gates, a clean-user
   native install, complete artifact scans, and post-run Keychain/state cleanup.
+- Revised WP-12 exact-signed synthetic qualification: twenty native cycles and
+  sixty anchored allow/ask/deny decisions. The product owner permanently waived
+  and did not perform the original 336-hour real-work criterion; release
+  handoffs must retain the accepted long-duration usability/update residual risk.
 
 ### Security
 

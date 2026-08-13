@@ -125,8 +125,9 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'fuzz_smoke=PASS;targets=6;each=%s\n' "$fuzz_time"
 	printf 'zero_egress=PASS\n'
 	printf 'secret_artifact_scan=PASS;raw_and_four_base64_forms\n'
-	printf 'wp12=BLOCKED;stable_apple_identity_and_real_dogfood_not_observed\n'
-	printf 'penetration_test=UNPERFORMED;checkpoint_D_not_actionable_before_WP12\n'
+	printf 'wp12=EXTERNAL_INPUT_REQUIRED;revised_exact_signed_synthetic_qualification_not_bound_by_local_prep\n'
+	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
+	printf 'penetration_test=UNPERFORMED;checkpoint_D_requires_separate_authorization_after_revised_WP12\n'
 	printf 'remote_release_registries=UNPERFORMED;not_authorized\n'
 	printf 'gate_log_sha256=%s\n' "$gate_log_digest"
 	printf 'verdict=WP-13 LOCAL PREPARATION PASS; NOT A RELEASE CANDIDATE\n'

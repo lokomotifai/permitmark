@@ -9,29 +9,89 @@ if test -n "$(git status --porcelain --untracked-files=all)"; then
 	exit 2
 fi
 
-: "${WP12_LEDGER:?WP12_LEDGER must name the qualifying private sanitized ledger}"
+: "${WP12_SYNTHETIC_MANIFEST:?WP12_SYNTHETIC_MANIFEST must name the revised synthetic WP-12 PASS manifest}"
 : "${WP12_CANDIDATE_BINARY:?WP12_CANDIDATE_BINARY must name the exact stable-signed candidate}"
-: "${WP12_SECRET_SCAN_LOG:?WP12_SECRET_SCAN_LOG must name the final native managed-value scan log}"
+: "${WP12_WP10_MANIFEST:?WP12_WP10_MANIFEST must name the signed WP-10 candidate manifest}"
 : "${WP12_WP11_VERDICT:?WP12_WP11_VERDICT must bind the exact stable-signed candidate}"
-: "${WP12_INDEPENDENT_VERDICT:?WP12_INDEPENDENT_VERDICT must name the independent WP-12 PASS verdict}"
 : "${WP13_SIGNED_RELEASE_MANIFEST:?WP13_SIGNED_RELEASE_MANIFEST must bind the exact signed release artifacts}"
 
-candidate_commit=$(jq -er '.candidate.commit' "$WP12_LEDGER")
-candidate_digest=$(jq -er '.candidate.binary_sha256' "$WP12_LEDGER")
-candidate_team_id=$(jq -er '.candidate.team_id' "$WP12_LEDGER")
-candidate_identity_digest=$(jq -er '.candidate.identity_sha256' "$WP12_LEDGER")
-chain_head=$(jq -er '.final.chain_head' "$WP12_LEDGER")
-test "$candidate_commit" = "$(git rev-parse HEAD)"
-test "$candidate_digest" = "$(shasum -a 256 "$WP12_CANDIDATE_BINARY" | awk '{print $1}')"
+extract_one() {
+	proofmark_key=$1
+	proofmark_file=$2
+	proofmark_count=$(awk -F= -v key="$proofmark_key" '$1 == key { count++ } END { print count + 0 }' "$proofmark_file")
+	test "$proofmark_count" -eq 1
+	proofmark_value=$(sed -n "s/^${proofmark_key}=//p" "$proofmark_file")
+	test -n "$proofmark_value"
+	printf '%s\n' "$proofmark_value"
+}
 
-test "$(stat -f '%Lp' "$WP12_INDEPENDENT_VERDICT")" = 600
-grep -Fx 'kind=proofmark-wp12-independent-verdict-v1' "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx 'verdict=PASS' "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx 'unresolved_findings=0' "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx "commit=$candidate_commit" "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx "chain_head=$chain_head" "$WP12_INDEPENDENT_VERDICT" >/dev/null
-grep -Fx 'secret_non_persistence=PASS' "$WP12_INDEPENDENT_VERDICT" >/dev/null
+test "$(stat -f '%Lp' "$WP12_SYNTHETIC_MANIFEST")" = 600
+grep -Fx 'kind=proofmark-wp12-synthetic-qualification-v1' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'verdict=WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'qualifying_real_work_hours=0;not_required_by_revised_acceptance' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'synthetic_cycles=20' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'synthetic_decisions=60;allow=20;ask=20;deny=20' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'tracked_and_untracked_tree=clean' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'network=disabled' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'production_source_diff_from_candidate=clean;cmd_internal_go_mod_go_sum' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'broker_recovery=PASS;bound_to_independent_signed_wp11_kill_matrix' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'keychain_locked_behavior=PASS;simulated_fail_closed;no_fallback' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'redaction_50mib=PASS;bound_to_independent_signed_wp11' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'hook_contract=PASS;offline' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'native_exact_signed_candidate=PASS;keychain_ipc_hooks_evidence_dashboard_cleanup' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+grep -Fx 'secret_artifact_scan=PASS;raw_and_four_base64_forms' "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+
+candidate_commit=$(extract_one candidate_source_commit "$WP12_SYNTHETIC_MANIFEST")
+candidate_digest=$(extract_one candidate_binary_sha256 "$WP12_SYNTHETIC_MANIFEST")
+candidate_team_id=$(extract_one team_id "$WP12_SYNTHETIC_MANIFEST")
+candidate_identity_digest=$(extract_one identity_sha256 "$WP12_SYNTHETIC_MANIFEST")
+chain_head=$(extract_one synthetic_chain_head "$WP12_SYNTHETIC_MANIFEST")
+gate_source_commit=$(extract_one gate_source_commit "$WP12_SYNTHETIC_MANIFEST")
+wp10_manifest_digest=$(extract_one signed_wp10_manifest_sha256 "$WP12_SYNTHETIC_MANIFEST")
+wp11_manifest_digest=$(extract_one signed_wp11_independent_verdict_sha256 "$WP12_SYNTHETIC_MANIFEST")
+signature_observation_digest=$(extract_one signed_candidate_observation_sha256 "$WP12_SYNTHETIC_MANIFEST")
+install_observation_digest=$(extract_one install_observation_sha256 "$WP12_SYNTHETIC_MANIFEST")
+gate_log_digest=$(extract_one gate_log_sha256 "$WP12_SYNTHETIC_MANIFEST")
+grep -Fx "synthetic_evidence_chain=PASS;sequence=60;anchor_match=true;chain_head=$chain_head" "$WP12_SYNTHETIC_MANIFEST" >/dev/null
+test "$candidate_digest" = "$(shasum -a 256 "$WP12_CANDIDATE_BINARY" | awk '{print $1}')"
+test "$wp10_manifest_digest" = "$(shasum -a 256 "$WP12_WP10_MANIFEST" | awk '{print $1}')"
+test "$wp11_manifest_digest" = "$(shasum -a 256 "$WP12_WP11_VERDICT" | awk '{print $1}')"
+git cat-file -e "$gate_source_commit^{commit}"
+git diff --quiet "$candidate_commit"..HEAD -- cmd internal go.mod go.sum
+
+wp12_artifact_root=$(dirname -- "$WP12_SYNTHETIC_MANIFEST")
+wp12_signature_observation="$wp12_artifact_root/verification/signed-candidate-observation.txt"
+wp12_install_observation="$wp12_artifact_root/install/install-observation.json"
+wp12_gate_log="$wp12_artifact_root/gate.log"
+test "$(stat -f '%Lp' "$wp12_artifact_root")" = 700
+test "$(stat -f '%Lp' "$wp12_signature_observation")" = 600
+test "$(stat -f '%Lp' "$wp12_install_observation")" = 600
+test "$(stat -f '%Lp' "$wp12_gate_log")" = 600
+test "$signature_observation_digest" = "$(shasum -a 256 "$wp12_signature_observation" | awk '{print $1}')"
+test "$install_observation_digest" = "$(shasum -a 256 "$wp12_install_observation" | awk '{print $1}')"
+test "$gate_log_digest" = "$(shasum -a 256 "$wp12_gate_log" | awk '{print $1}')"
+test "$(jq -er '.candidate_sha256' "$wp12_install_observation")" = "$candidate_digest"
+test "$(jq -er '.synthetic_cycles' "$wp12_install_observation")" -eq 20
+test "$(jq -er '.allow_decisions' "$wp12_install_observation")" -eq 20
+test "$(jq -er '.ask_decisions' "$wp12_install_observation")" -eq 20
+test "$(jq -er '.deny_decisions' "$wp12_install_observation")" -eq 20
+test "$(jq -er '.final_sequence' "$wp12_install_observation")" -eq 60
+test "$(jq -er '.chain_head' "$wp12_install_observation")" = "$chain_head"
+test "$(jq -er '.anchor_match' "$wp12_install_observation")" = true
+test "$(jq -er '.keychain_cleanup' "$wp12_install_observation")" = 'PASS;managed_value_signing_seed_anchor_absent'
+test "$(jq -er '.state_cleanup' "$wp12_install_observation")" = 'PASS;ownership_marked_state_absent'
+
+test "$(stat -f '%Lp' "$WP12_WP10_MANIFEST")" = 600
+test "$(stat -f '%Lp' "$WP12_WP11_VERDICT")" = 600
+grep -Fx 'kind=proofmark-wp11-signed-independent-verdict-v1' "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx 'verdict=PASS' "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx 'unresolved_findings=0' "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx "commit=$candidate_commit" "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx "identity_sha256=$candidate_identity_digest" "$WP12_WP11_VERDICT" >/dev/null
+grep -Fx "team_id=$candidate_team_id" "$WP12_WP11_VERDICT" >/dev/null
 
 test "$(stat -f '%Lp' "$WP13_SIGNED_RELEASE_MANIFEST")" = 600
 grep -Fx 'kind=proofmark-signed-release-candidate-v1' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
@@ -45,16 +105,15 @@ grep -Fx 'signed_wp11_independent=PASS' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/nu
 grep -Fx 'archives=5' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'sboms_spdx23=5' "$WP13_SIGNED_RELEASE_MANIFEST" >/dev/null
 
-DOGFOOD_LEDGER=$WP12_LEDGER \
-DOGFOOD_CANDIDATE_BINARY=$WP12_CANDIDATE_BINARY \
-DOGFOOD_SECRET_SCAN_LOG=$WP12_SECRET_SCAN_LOG \
-DOGFOOD_WP11_VERDICT=$WP12_WP11_VERDICT \
-	make gate-wp12-dogfood
+WP12_SYNTHETIC_CANDIDATE=$WP12_CANDIDATE_BINARY \
+WP12_SYNTHETIC_WP10_MANIFEST=$WP12_WP10_MANIFEST \
+WP12_SYNTHETIC_WP11_VERDICT=$WP12_WP11_VERDICT \
+	make gate-wp12-synthetic
 
 make gate-release-candidate-local-prep
 preparation_root=$(ls -td artifacts/gates/WP-13/preparation/run.* | head -1)
 preparation_manifest_digest=$(shasum -a 256 "$preparation_root/manifest.txt" | awk '{print $1}')
-wp12_verdict_digest=$(shasum -a 256 "$WP12_INDEPENDENT_VERDICT" | awk '{print $1}')
+wp12_manifest_digest=$(shasum -a 256 "$WP12_SYNTHETIC_MANIFEST" | awk '{print $1}')
 wp11_verdict_digest=$(shasum -a 256 "$WP12_WP11_VERDICT" | awk '{print $1}')
 signed_release_manifest_digest=$(shasum -a 256 "$WP13_SIGNED_RELEASE_MANIFEST" | awk '{print $1}')
 
@@ -66,9 +125,11 @@ trap 'rm -f "$temporary"' EXIT HUP INT TERM
 	printf '# Proofmark WP-13 technical handoff\n\n'
 	printf -- '- Candidate commit: `%s`\n' "$candidate_commit"
 	printf -- '- Candidate binary SHA-256: `%s`\n' "$candidate_digest"
-	printf -- '- Dogfood chain head: `%s`\n' "$chain_head"
+	printf -- '- Synthetic qualification chain head: `%s`\n' "$chain_head"
 	printf -- '- WP-11 independent verdict SHA-256: `%s`\n' "$wp11_verdict_digest"
-	printf -- '- WP-12 independent verdict SHA-256: `%s`\n' "$wp12_verdict_digest"
+	printf -- '- WP-12 synthetic qualification manifest SHA-256: `%s`\n' "$wp12_manifest_digest"
+	printf -- '- Real-work dogfood: `UNPERFORMED; PERMANENTLY WAIVED BY PRODUCT OWNER`\n'
+	printf -- '- Accepted residual risk: no long-duration real-work usability, update, sleep, or reboot observation.\n'
 	printf -- '- Signed release manifest SHA-256: `%s`\n' "$signed_release_manifest_digest"
 	printf -- '- WP-13 maker preparation manifest SHA-256: `%s`\n\n' "$preparation_manifest_digest"
 	printf '## Platform observations\n\n'

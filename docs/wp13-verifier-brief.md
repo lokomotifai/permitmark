@@ -1,14 +1,16 @@
 # WP-13 independent verifier brief
 
 The verifier receives only the exact candidate archive/checksum, this brief,
-the WP-11 and WP-12 independent verdicts, and the commands named in PLAN.md. It
-must not receive maker reasoning, real managed values, project identifiers, or
-private task content.
+the independent signed-WP11 verdict, revised WP-12 synthetic manifest, and the
+commands named in PLAN.md. It must not receive maker reasoning, real managed
+values, project identifiers, or private task content.
 
 Before execution, create a fresh remote-free detached checkout and private Go
 caches, verify the candidate commit and archive digest, and keep module/checksum
-networking disabled. Require the WP-12 verdict to bind the same commit, binary
-digest, chain head, and a zero managed-value persistence result. Require the
+networking disabled. Require the revised WP-12 manifest to bind the same commit,
+binary digest, synthetic chain head, twenty cycles/sixty decisions, native
+cleanup, zero managed-value persistence, permanent real-dogfood waiver, zero
+real-work hours, and accepted residual risk. Require the
 signed-release manifest to bind that commit/digest plus the observed Team ID,
 leaf-certificate digest, five archives, five SPDX documents, and the signed
 WP-10/WP-11 verdicts. A source-only ad-hoc rebuild is preparation evidence, not
@@ -30,8 +32,9 @@ pre-existing state or enumerate unrelated Keychain items.
 
 The independent verdict is `PASS` only when all commands pass, the install and
 cleanup are native-observed, every digest binds the same candidate, all scans
-report zero, and findings are empty. Record platform-native versus cross-built
-observations separately. Publication, registry submission, notarization,
+report zero, findings are empty, and the handoff never implies real-work
+dogfooding. Record platform-native versus cross-built observations separately.
+Publication, registry submission, notarization,
 trademark clearance, disclosure operation, CLA approval, Windows signing, and a
 third-party penetration test remain `unperformed` unless directly evidenced;
 never infer them from a technical gate.

@@ -178,9 +178,10 @@ Native backend errors are reduced to `not_found`, `locked`, `unavailable`,
 macOS Keychain items are associated with the creating binary's code identity.
 The native gate proves an in-process set/get/delete round trip for the exact
 unsigned local test binary and records its signing observation. Rebuilding an
-unsigned or ad-hoc binary can change its identity, so dogfood and release
-binaries require one stable Apple Team ID. Proofmark deliberately does not use
-the native dependency's alternate command-line behavior to work around this.
+unsigned or ad-hoc binary can change its identity, so revised WP-12 synthetic
+qualification and release binaries require one stable Apple Team ID. Proofmark
+deliberately does not use the native dependency's alternate command-line
+behavior to work around this.
 
 Linux needs a user session bus, a Secret Service provider, a default collection,
 and noninteractive access to an unlocked collection. Missing D-Bus/provider or

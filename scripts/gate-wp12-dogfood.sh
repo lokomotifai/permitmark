@@ -46,4 +46,4 @@ go run ./test/dogfoodledger \
 	-evidence-observation-json "$evidence_observation" \
 	-observed-team-id "$team_id" \
 	-observed-identity-sha256 "$identity_sha256"
-printf '%s\n' 'WP-12 DOGFOOD MAKER PASS'
+printf '%s\n' 'WP-12 LEGACY REAL-DOGFOOD VALIDATOR PASS; NOT RELEASE ACCEPTANCE'

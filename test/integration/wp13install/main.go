@@ -78,6 +78,10 @@ type observation struct {
 	LiveClaude             string `json:"live_claude"`
 	IndependentVerifier    string `json:"independent_verifier"`
 	QualifyingDogfoodHours int    `json:"qualifying_dogfood_hours"`
+	SyntheticCycles        int    `json:"synthetic_cycles"`
+	AllowDecisions         int    `json:"allow_decisions"`
+	AskDecisions           int    `json:"ask_decisions"`
+	DenyDecisions          int    `json:"deny_decisions"`
 }
 
 type nativeOwnership struct {
@@ -92,19 +96,24 @@ type nativeOwnership struct {
 
 func main() {
 	var candidate, expectedDigest, artifactRoot string
+	var cycles int
 	flag.StringVar(&candidate, "candidate", "", "absolute candidate binary path")
 	flag.StringVar(&expectedDigest, "expected-sha256", "", "expected candidate SHA-256")
 	flag.StringVar(&artifactRoot, "artifact-root", "", "private absolute observation directory")
+	flag.IntVar(&cycles, "cycles", 1, "bounded synthetic allow/ask/deny cycles")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		fatal(errors.New("wp13install: positional arguments are not accepted"))
 	}
-	if err := run(candidate, expectedDigest, artifactRoot); err != nil {
+	if err := run(candidate, expectedDigest, artifactRoot, cycles); err != nil {
 		fatal(err)
 	}
 }
 
-func run(candidate, expectedDigest, artifactRoot string) (resultErr error) {
+func run(candidate, expectedDigest, artifactRoot string, cycles int) (resultErr error) {
+	if cycles < 1 || cycles > 20 {
+		return errors.New("wp13install: cycles must be between 1 and 20")
+	}
 	candidate, artifactRoot, validationErr := validateInputs(candidate, expectedDigest, artifactRoot)
 	if validationErr != nil {
 		return validationErr
@@ -197,13 +206,16 @@ func run(candidate, expectedDigest, artifactRoot string) (resultErr error) {
 		claudecode.Ask:   "printf 'install-ask:%s' {{pm:" + name + "}}",
 		claudecode.Deny:  "printf 'install-deny:%s' {{pm:" + name + "}}",
 	}
-	for _, decision := range []claudecode.Decision{claudecode.Allow, claudecode.Ask, claudecode.Deny} {
-		if err := govern(installed, project, root, commands[decision], decision, name); err != nil {
-			return err
+	for cycle := 1; cycle <= cycles; cycle++ {
+		for _, decision := range []claudecode.Decision{claudecode.Allow, claudecode.Ask, claudecode.Deny} {
+			if err := govern(installed, project, root, commands[decision], decision, name, cycle); err != nil {
+				return err
+			}
 		}
 	}
 	final, verifyErr := verifyCandidate(installed, project)
-	if verifyErr != nil || final.ChainID != initial.ChainID || final.FinalSequence != 3 || final.RecordsChecked != 3 || !final.AnchorMatch {
+	expectedSequence := uint64(cycles * 3)
+	if verifyErr != nil || final.ChainID != initial.ChainID || final.FinalSequence != expectedSequence || final.RecordsChecked != expectedSequence || !final.AnchorMatch {
 		return errors.New("wp13install: final verification failed")
 	}
 	port, dashboardErr := dashboard(installed, project, paths)
@@ -242,6 +254,10 @@ func run(candidate, expectedDigest, artifactRoot string) (resultErr error) {
 		LiveClaude:             "UNPERFORMED",
 		IndependentVerifier:    "UNPERFORMED;maker_rehearsal_only",
 		QualifyingDogfoodHours: 0,
+		SyntheticCycles:        cycles,
+		AllowDecisions:         cycles,
+		AskDecisions:           cycles,
+		DenyDecisions:          cycles,
 	}
 	encoded, encodeErr := json.MarshalIndent(result, "", "  ")
 	if encodeErr != nil {
@@ -255,7 +271,7 @@ func run(candidate, expectedDigest, artifactRoot string) (resultErr error) {
 	if err := scanTrees(value, root, artifactRoot); err != nil {
 		return err
 	}
-	_, printErr := fmt.Fprintf(os.Stdout, "WP-13 CLEAN-USER REHEARSAL PASS sequence=3 dashboard=tcp4 keychain_cleanup=PASS state_cleanup=PASS qualifying_hours=0\n")
+	_, printErr := fmt.Fprintf(os.Stdout, "WP-13 CLEAN-USER REHEARSAL PASS sequence=%d cycles=%d dashboard=tcp4 keychain_cleanup=PASS state_cleanup=PASS qualifying_hours=0\n", expectedSequence, cycles)
 	return printErr
 }
 
@@ -287,8 +303,8 @@ func policyDocument(name string) string {
 		"  - id: install-deny\n    command: \"printf 'install-deny:%s' {{pm:" + name + "}}\"\n    secrets: [" + name + "]\n    decision: deny\n    reason: Synthetic clean-user deny.\n"
 }
 
-func govern(binary, project, root, original string, want claudecode.Decision, name string) error {
-	suffix := string(want)
+func govern(binary, project, root, original string, want claudecode.Decision, name string, cycle int) error {
+	suffix := fmt.Sprintf("%s-%02d", want, cycle)
 	input := claudecode.Input{
 		SessionID:      "wp13-install-session-" + suffix,
 		TranscriptPath: filepath.Join(root, "transcript-"+suffix+".jsonl"),
@@ -326,7 +342,7 @@ func govern(binary, project, root, original string, want claudecode.Decision, na
 		return err
 	}
 	childStdout, childStderr, childCode, err := command(binary, project, nil, "__exec", "--ticket", ticketID)
-	wantOutput := "install-" + suffix + ":[PROOFMARK_REDACTED:" + name + "]"
+	wantOutput := "install-" + string(want) + ":[PROOFMARK_REDACTED:" + name + "]"
 	if err != nil || childCode != 0 || len(childStderr) != 0 || string(childStdout) != wantOutput {
 		return fmt.Errorf("wp13install: %s governed execution failed: code=%d err=%v", want, childCode, err)
 	}

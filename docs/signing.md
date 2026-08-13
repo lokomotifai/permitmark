@@ -1,6 +1,6 @@
 # Local Developer ID candidate signing
 
-Proofmark's local dogfood candidate uses the exact explicitly approved
+Proofmark's frozen local signed candidate uses the exact explicitly approved
 Developer ID Application identity, selected by its SHA-1 identity hash because
 the login Keychain currently contains two certificates with the same display
 name. The gate additionally binds the embedded leaf certificate's SHA-256 and
@@ -34,5 +34,6 @@ unresolved findings. Its mode-0600 verdict is retained privately at
 `/private/tmp/proofmark-wp11-independent.KtUYneVl/verdict/wp11-signed-independent-verdict.txt`;
 SHA-256 is
 `24be790a4f0e089b6b16cc7441ef4f06e8cd65483a91f99d61cda4f298fab21f`.
-This still starts zero WP-12 hours: the human must separately select the real
-project, policy and existing Keychain entry names, and UTC start time.
+The product owner subsequently removed the real-work clock under D-062. Revised
+WP-12 binds this exact candidate to twenty native synthetic cycles; real-work
+dogfood remains permanently waived and unperformed with zero qualifying hours.
