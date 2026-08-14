@@ -368,10 +368,23 @@ func evaluateIPC(t *testing.T, endpoint string, body execbroker.EvaluateRequest)
 }
 func shutdownProcessBroker(t *testing.T, endpoint string) {
 	t.Helper()
-	request, _ := ipc.NewRequest("shutdown", execbroker.MethodShutdownTest, struct{}{})
-	var response struct{}
-	if err := ipc.NewClient(endpoint).Call(context.Background(), request, &response); err != nil {
-		t.Fatal(err)
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		request, _ := ipc.NewRequest("shutdown", execbroker.MethodShutdownTest, struct{}{})
+		callContext, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
+		var response struct{}
+		err := ipc.NewClient(endpoint).Call(callContext, request, &response)
+		cancel()
+		if err == nil {
+			return
+		}
+		if _, statErr := os.Lstat(endpoint); errors.Is(statErr, os.ErrNotExist) {
+			return
+		}
+		if !errors.Is(err, ipc.ErrUnavailable) || time.Now().After(deadline) {
+			t.Fatal(err)
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 func shortTemp(t *testing.T, prefix string) string {
