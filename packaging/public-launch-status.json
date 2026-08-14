@@ -38,6 +38,34 @@
       "observed_at": "2026-08-14T06:56:55Z"
     }
   },
+  "private_draft_release": {
+    "status": "created-private-unpublished",
+    "repository": "lokomotifai/permitmark",
+    "release_id": 370570260,
+    "tag": "v0.1.0-preview.0",
+    "tag_target": "6210186e73794e306d990b7b66fffdf728e40410",
+    "draft": true,
+    "prerelease": true,
+    "published": false,
+    "asset_count": 5,
+    "scope": "macos-arm64-private-technical-preview",
+    "evidence": {
+      "digest": "79aafdbaf1730f31e2630badc84f20a663803b13ec93f473cbc6fdd6835154d5",
+      "observed_at": "2026-08-14T12:49:26Z"
+    }
+  },
+  "private_repository_security": {
+    "status": "dependabot-enabled-no-open-alerts",
+    "vulnerability_alerts": true,
+    "automated_security_fixes": true,
+    "open_dependabot_alerts": 0,
+    "private_vulnerability_reporting": "unavailable-for-private-repository",
+    "disclosure_route_checkpoint_satisfied": false,
+    "evidence": {
+      "digest": "56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512",
+      "observed_at": "2026-08-14T12:52:25Z"
+    }
+  },
   "preliminary_trademark_screening": {
     "status": "permitmark-exact-name-no-results-not-clearance",
     "selected_name": "PermitMark",
@@ -144,10 +172,13 @@
     },
     {
       "id": "windows_signing_decision",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "f39977caf656357d981bef175c45c2deb8186e20016bfb224019330b4eb36cfc",
+        "observed_at": "2026-08-14T12:49:26Z"
+      },
       "requires_user": true,
-      "next_action": "Choose whether Windows is withheld, preview-only, or signed after a native Windows qualification."
+      "next_action": "Windows is withheld and signing is not applicable for the selected macOS-arm64-only private preview; reopen only after native Windows qualification and a new explicit scope decision."
     },
     {
       "id": "github_release",
@@ -165,10 +196,13 @@
     },
     {
       "id": "winget_submission",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2",
+        "observed_at": "2026-08-14T12:49:26Z"
+      },
       "requires_user": true,
-      "next_action": "Authorize real coordinates and submission only after Windows scope and signing are decided."
+      "next_action": "Winget is not applicable while Windows remains outside the selected scope; keep invalid placeholders and reopen only after native Windows qualification, signing, public coordinates, and new approval."
     }
   ]
 }

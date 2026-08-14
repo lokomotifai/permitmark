@@ -128,6 +128,24 @@ not authorize a public release.
 3. Update `CLA.md`, `SECURITY.md`, `TRADEMARKS.md`, and the structured ledger
    only from inspected approvals and observations.
 
+Private-repository hardening observed 2026-08-14T12:52:25Z: GitHub vulnerability
+alerts and automated Dependabot security fixes are enabled, and the repository
+reported zero open Dependabot alerts. GitHub private vulnerability reporting is
+unavailable while this repository is private, so this hardening does not satisfy
+the disclosure-route checkpoint. Evidence is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T12:52:25Z
+    repository=lokomotifai/permitmark
+    visibility=private
+    vulnerability_alerts=enabled
+    automated_security_fixes=enabled
+    open_dependabot_alerts=0
+    private_vulnerability_reporting=unavailable-for-private-repository
+    disclosure_route_checkpoint_satisfied=false
+
+Digest: `56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512`.
+
 The repository may remain private or absent while this phase is prepared. Do
 not invent a legal identity, mailbox, SLA, supported-version line, or acceptance
 mechanism.
@@ -173,6 +191,37 @@ verdict SHA-256 is
 3. Decide Windows scope and signing only after a native Windows Git Bash,
    Credential Manager, named-pipe/ACL, dashboard, install, and cleanup run.
 
+The already approved macOS-arm64-only private-preview scope resolves that
+decision for this preview: Windows is withheld, remains an unsupported unsigned
+cross-built preview, and neither Windows signing nor winget submission applies.
+Both checkpoints must be reopened if the product owner later widens scope. The
+Windows decision evidence is SHA-256 over these exact newline-terminated lines:
+
+    observed_at=2026-08-14T12:49:26Z
+    checkpoint=windows-signing-decision
+    selected_scope=macos-arm64-private-technical-preview
+    decision=withheld
+    windows_amd64=unsupported-unsigned-cross-built-preview
+    native_windows_qualification=unperformed
+    windows_signing=not-applicable-for-selected-scope
+    future_scope_change_requires_explicit_product-owner-decision=true
+    user_approved=true
+
+Digest: `f39977caf656357d981bef175c45c2deb8186e20016bfb224019330b4eb36cfc`.
+The corresponding winget evidence is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T12:49:26Z
+    checkpoint=winget-submission
+    selected_scope=macos-arm64-private-technical-preview
+    decision=not-applicable-for-selected-scope
+    public_submission=false
+    manifest_coordinates=deliberate-invalid-placeholder
+    future_windows_scope_requires_native-qualification-signing-and-new-approval=true
+    user_approved=true
+
+Digest: `1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2`.
+
 ## Phase 5 — Publish in dependency order
 
 1. Resolve the current private-repository protection entitlement before any
@@ -188,6 +237,36 @@ verdict SHA-256 is
 5. Replace the deliberately invalid Homebrew/winget draft coordinates only
    after the release URL and digests exist; authorize and observe each registry
    submission separately.
+
+Private preparation observed 2026-08-14T12:49:26Z: CI run `31801465711`
+passed source/tests and all five cgo-free cross-builds. Annotated tag
+`v0.1.0-preview.0` resolves to exact candidate source commit `6210186e...`.
+Private draft prerelease `370570260` contains exactly five uploaded assets: the
+qualified notarized macOS arm64 archive, its SPDX SBOM, and exact bundle
+checksums/provenance/snapshot. GitHub's reported SHA-256 digests matched the
+local qualified bytes. The release remains draft, prerelease, private, and
+unpublished; this does not satisfy the public `github_release` checkpoint.
+The evidence digest is SHA-256 over these exact newline-terminated lines:
+
+    observed_at=2026-08-14T12:49:26Z
+    repository=lokomotifai/permitmark
+    visibility=private
+    release_id=370570260
+    tag=v0.1.0-preview.0
+    tag_target=6210186e73794e306d990b7b66fffdf728e40410
+    draft=true
+    prerelease=true
+    published=false
+    asset_count=5
+    checksums.txt=f6bc6813784e2888aa4865ab6fa425a9d415043af2c9d65385efa72b76679cbf
+    permitmark_0.1.0-preview.0_darwin_arm64.tar.gz=2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6
+    permitmark_0.1.0-preview.0_darwin_arm64.tar.gz.spdx.json=5b0472fcdab186e8c91462bdc0da520e19b509e27e092da450ab187b38e4553e
+    provenance.intoto.jsonl=21b9235c95df9076f56be392377e872d193610789623a0664a492c011c36e430
+    snapshot.json=f9bc88ded53ae29fa43a25c96628fb7740d09b75811df070776e55f9abb2062c
+    ci_run_id=31801465711
+    ci_conclusion=success
+
+Digest: `79aafdbaf1730f31e2630badc84f20a663803b13ec93f473cbc6fdd6835154d5`.
 
 ## Evidence rule
 

@@ -42,6 +42,26 @@ jq -e '
   .private_repository_bootstrap.local_head_at_observation == "44fc2ba6468698f3525a7259dddf73ac1d9923cb" and
   .private_repository_bootstrap.evidence.digest == "36f59cfbb1c7f260dfafc9f5e42838a0e3d8daafd9b4edb3d98898d69b16bd98" and
   .private_repository_bootstrap.evidence.observed_at == "2026-08-14T06:56:55Z" and
+  .private_draft_release.status == "created-private-unpublished" and
+  .private_draft_release.repository == "lokomotifai/permitmark" and
+  .private_draft_release.release_id == 370570260 and
+  .private_draft_release.tag == "v0.1.0-preview.0" and
+  .private_draft_release.tag_target == "6210186e73794e306d990b7b66fffdf728e40410" and
+  .private_draft_release.draft == true and
+  .private_draft_release.prerelease == true and
+  .private_draft_release.published == false and
+  .private_draft_release.asset_count == 5 and
+  .private_draft_release.scope == "macos-arm64-private-technical-preview" and
+  .private_draft_release.evidence.digest == "79aafdbaf1730f31e2630badc84f20a663803b13ec93f473cbc6fdd6835154d5" and
+  .private_draft_release.evidence.observed_at == "2026-08-14T12:49:26Z" and
+  .private_repository_security.status == "dependabot-enabled-no-open-alerts" and
+  .private_repository_security.vulnerability_alerts == true and
+  .private_repository_security.automated_security_fixes == true and
+  .private_repository_security.open_dependabot_alerts == 0 and
+  .private_repository_security.private_vulnerability_reporting == "unavailable-for-private-repository" and
+  .private_repository_security.disclosure_route_checkpoint_satisfied == false and
+  .private_repository_security.evidence.digest == "56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512" and
+  .private_repository_security.evidence.observed_at == "2026-08-14T12:52:25Z" and
   .preliminary_trademark_screening.status == "permitmark-exact-name-no-results-not-clearance" and
   .preliminary_trademark_screening.selected_name == "PermitMark" and
   .preliminary_trademark_screening.former_name == "Proofmark" and
@@ -68,6 +88,14 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560" and
     .evidence.observed_at == "2026-08-14T10:39:26Z") and
+  (.checkpoints[] | select(.id == "windows_signing_decision") |
+    .status == "observed" and
+    .evidence.digest == "f39977caf656357d981bef175c45c2deb8186e20016bfb224019330b4eb36cfc" and
+    .evidence.observed_at == "2026-08-14T12:49:26Z") and
+  (.checkpoints[] | select(.id == "winget_submission") |
+    .status == "observed" and
+    .evidence.digest == "1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2" and
+    .evidence.observed_at == "2026-08-14T12:49:26Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([
