@@ -199,13 +199,16 @@ func TestConcurrentAppend(t *testing.T) {
 	anchors := newMemoryAnchors()
 	directory := t.TempDir()
 	path := filepath.Join(directory, "evidence.db")
-	first, err := Open(context.Background(), path, testConfig(anchors))
+	concurrentConfig := testConfig(anchors)
+	concurrentConfig.BusyTimeout = time.Second
+	concurrentConfig.MaxRetries = 10
+	first, err := Open(context.Background(), path, concurrentConfig)
 	if err != nil {
 		t.Fatal(err)
 	}
 	stores := []*Store{first}
 	for range 3 {
-		store, openErr := Open(context.Background(), path, Config{Signer: testConfig(anchors).Signer, Anchors: anchors, Random: rand.Reader, BusyTimeout: time.Second, MaxRetries: 10})
+		store, openErr := Open(context.Background(), path, concurrentConfig)
 		if openErr != nil {
 			t.Fatal(openErr)
 		}
