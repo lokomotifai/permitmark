@@ -31,6 +31,7 @@ unexport GOEXPERIMENT
 	test-direct-run test-recovery-matrix test-readme-quickstart gate-wp08 \
 	clean-test-cache verify-no-egress verify-no-secret-artifacts gate-wp11-independent \
 	gate-wp10-signed-candidate test-wp12-ledger gate-wp12-rehearsal gate-wp12-synthetic gate-wp12-dogfood verify-nightly \
+	gate-wp10-notarized-candidate \
 	gate-wp13-signed-release gate-release-candidate-local-prep gate-wp13-handoff-rehearsal \
 	gate-wp13-clean-user-install gate-wp13-independent-install-rehearsal \
 	gate-wp13-live-claude gate-release-candidate check-public-launch-readiness test-public-launch-ledger
@@ -215,6 +216,9 @@ gate-platform-native:
 
 gate-wp10-signed-candidate:
 	scripts/gate-wp10-signed-candidate.sh
+
+gate-wp10-notarized-candidate:
+	scripts/gate-wp10-notarized-candidate.sh
 
 gate-wp10-local-core:
 	WP10_REQUIRE_RELEASE_TOOLS=0 scripts/gate-wp10-snapshot.sh
