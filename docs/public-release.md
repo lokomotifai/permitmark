@@ -128,11 +128,12 @@ not authorize a public release.
    closed-contribution model. No CLA or acceptance mechanism applies while
    external contributions remain closed; reopen this checkpoint before any
    outside contribution can be accepted.
-2. GitHub Private Vulnerability Reporting is enabled at
+2. Completed 2026-08-14: GitHub Private Vulnerability Reporting is enabled at
    `https://github.com/lokomotifai/permitmark/security/advisories/new`.
-   Complete an end-to-end synthetic report, maintainer response, and closure
-   from an account that is not a repository administrator during the approved
-   penetration test.
+   The non-collaborator account `komunite-dev` submitted an explicitly synthetic
+   no-vulnerability report. Maintainer `fatihguner` acknowledged it privately
+   and closed it without publication, CVE, severity, package, affected version,
+   secret, exploit, or live data.
 3. Update `CLA.md`, `SECURITY.md`, `TRADEMARKS.md`, and the structured ledger
    only from inspected approvals and observations.
 
@@ -244,17 +245,60 @@ newline-terminated lines:
 
 Digest: `2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3`.
 
-The repository administrator's deliberately synthetic attempt to self-report
-through Private Vulnerability Reporting returned HTTP 403 and created no
-advisory. GitHub does not allow that administrator to stand in for an outside
-reporter. The separate-account submission, maintainer response, and closure
-therefore remain unperformed and the `disclosure_route` checkpoint remains
-open for the independent penetration test.
+The repository administrator's earlier synthetic attempt to self-report through
+Private Vulnerability Reporting returned HTTP 403 and created no advisory.
+GitHub did not allow that administrator to stand in for an outside reporter.
+The completed separate-account observation is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T13:58:46Z
+    repository=lokomotifai/permitmark
+    route=https://github.com/lokomotifai/permitmark/security/advisories/new
+    reporter=komunite-dev
+    reporter_direct_collaborator=false
+    reporter_permission=public-read-only
+    test_token=PVR-20260814-PERMITMARK-SYNTHETIC-01
+    ghsa_id=GHSA-xj8q-rcm4-hh69
+    submitted_at=2026-08-14T13:57:03Z
+    maintainer=fatihguner
+    maintainer_acknowledgment=observed
+    maintainer_comment_id=273590
+    state=closed
+    closed_at=2026-08-14T13:58:05Z
+    published=false
+    cve_id=none
+    severity=none
+    package=none
+    affected_versions=none
+    secret_exploit_or_live_data=false
+
+Digest: `b37586b1d9069a82106d40e298c5e84f2c21455ca47691e8a24df4ddd9190142`.
 
 The source repository is public. Do not invent a legal identity, mailbox, SLA,
 supported-version line, or acceptance mechanism.
 
 ## Phase 3 — Independent security review
+
+The product owner temporarily deferred the independent penetration test on
+2026-08-14 and authorized the macOS-arm64 preview publication sequence to
+continue with the unperformed test stated as residual risk. This is not a
+pentest pass and does not apply to a stable release or broader support claim.
+The deferral evidence is SHA-256 over these exact newline-terminated lines:
+
+    observed_at=2026-08-14T13:58:46Z
+    attestation_source=product-owner
+    penetration_test=temporarily-deferred
+    test_performed=false
+    retest_performed=false
+    release_scope=v0.1.0-preview.0-macos-arm64
+    public_preview_release_may_proceed=true
+    stable_release_requires_reopen=true
+    residual_security_risk=accepted-for-preview
+    user_approved=true
+
+Digest: `fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12`.
+
+Future stable-release work must:
 
 1. Review `docs/pentest-scope.md` and select a vendor.
 2. Approve the exact artifact, scope, data-sharing terms, cost, schedule, report

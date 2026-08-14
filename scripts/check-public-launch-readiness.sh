@@ -104,6 +104,29 @@ jq -e '
   .public_repository_observation.draft_release.asset_count == 5 and
   .public_repository_observation.evidence.digest == "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3" and
   .public_repository_observation.evidence.observed_at == "2026-08-14T13:35:43Z" and
+  .private_vulnerability_reporting_e2e.status == "synthetic-external-report-acknowledged-and-closed" and
+  .private_vulnerability_reporting_e2e.repository == "lokomotifai/permitmark" and
+  .private_vulnerability_reporting_e2e.reporter == "komunite-dev" and
+  .private_vulnerability_reporting_e2e.reporter_direct_collaborator == false and
+  .private_vulnerability_reporting_e2e.test_token == "PVR-20260814-PERMITMARK-SYNTHETIC-01" and
+  .private_vulnerability_reporting_e2e.ghsa_id == "GHSA-xj8q-rcm4-hh69" and
+  .private_vulnerability_reporting_e2e.maintainer == "fatihguner" and
+  .private_vulnerability_reporting_e2e.maintainer_comment_id == 273590 and
+  .private_vulnerability_reporting_e2e.state == "closed" and
+  .private_vulnerability_reporting_e2e.published == false and
+  .private_vulnerability_reporting_e2e.cve == false and
+  .private_vulnerability_reporting_e2e.secret_exploit_or_live_data == false and
+  .private_vulnerability_reporting_e2e.evidence.digest == "b37586b1d9069a82106d40e298c5e84f2c21455ca47691e8a24df4ddd9190142" and
+  .private_vulnerability_reporting_e2e.evidence.observed_at == "2026-08-14T13:58:46Z" and
+  .penetration_test_decision.status == "temporarily-deferred-by-product-owner" and
+  .penetration_test_decision.test_performed == false and
+  .penetration_test_decision.retest_performed == false and
+  .penetration_test_decision.release_scope == "v0.1.0-preview.0-macos-arm64" and
+  .penetration_test_decision.public_preview_release_may_proceed == true and
+  .penetration_test_decision.stable_release_requires_reopen == true and
+  .penetration_test_decision.residual_security_risk == "accepted-for-preview" and
+  .penetration_test_decision.evidence.digest == "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12" and
+  .penetration_test_decision.evidence.observed_at == "2026-08-14T13:58:46Z" and
   .preliminary_trademark_screening.status == "permitmark-owner-attested-cleared-for-current-public-use" and
   .preliminary_trademark_screening.selected_name == "PermitMark" and
   .preliminary_trademark_screening.former_name == "Proofmark" and
@@ -150,6 +173,14 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3" and
     .evidence.observed_at == "2026-08-14T13:35:43Z") and
+  (.checkpoints[] | select(.id == "disclosure_route") |
+    .status == "observed" and
+    .evidence.digest == "b37586b1d9069a82106d40e298c5e84f2c21455ca47691e8a24df4ddd9190142" and
+    .evidence.observed_at == "2026-08-14T13:58:46Z") and
+  (.checkpoints[] | select(.id == "penetration_test") |
+    .status == "observed" and
+    .evidence.digest == "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12" and
+    .evidence.observed_at == "2026-08-14T13:58:46Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([

@@ -13,16 +13,14 @@ approved private route is GitHub Private Vulnerability Reporting:
 
 <https://github.com/lokomotifai/permitmark/security/advisories/new>
 
-Use synthetic data wherever possible. GitHub repository administrators cannot
-act as an outside reporter through this route, so its external-report and
-maintainer-close path remains scheduled for the independent penetration test.
-Private Vulnerability Reporting is enabled; that pending end-to-end observation
-is recorded separately and is not represented here as completed.
+Use synthetic data wherever possible. Private Vulnerability Reporting is
+enabled. Its outside-reporter, private maintainer acknowledgment, and unpublicized
+closure path was tested end to end with a synthetic no-vulnerability report;
+the immutable observation is recorded in the launch-readiness ledger.
 
-Public binary release remains blocked until the reporting path is tested end to
-end by a separate reporter and recorded in the
-[launch-readiness ledger](packaging/public-launch-status.json), alongside the
-remaining release checkpoints.
+The [launch-readiness ledger](packaging/public-launch-status.json) records the
+remaining release checkpoints and the exact scope of any product-owner risk
+decision.
 
 ## Coordinated handling process
 

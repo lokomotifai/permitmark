@@ -123,6 +123,37 @@
       "observed_at": "2026-08-14T13:35:43Z"
     }
   },
+  "private_vulnerability_reporting_e2e": {
+    "status": "synthetic-external-report-acknowledged-and-closed",
+    "repository": "lokomotifai/permitmark",
+    "reporter": "komunite-dev",
+    "reporter_direct_collaborator": false,
+    "test_token": "PVR-20260814-PERMITMARK-SYNTHETIC-01",
+    "ghsa_id": "GHSA-xj8q-rcm4-hh69",
+    "maintainer": "fatihguner",
+    "maintainer_comment_id": 273590,
+    "state": "closed",
+    "published": false,
+    "cve": false,
+    "secret_exploit_or_live_data": false,
+    "evidence": {
+      "digest": "b37586b1d9069a82106d40e298c5e84f2c21455ca47691e8a24df4ddd9190142",
+      "observed_at": "2026-08-14T13:58:46Z"
+    }
+  },
+  "penetration_test_decision": {
+    "status": "temporarily-deferred-by-product-owner",
+    "test_performed": false,
+    "retest_performed": false,
+    "release_scope": "v0.1.0-preview.0-macos-arm64",
+    "public_preview_release_may_proceed": true,
+    "stable_release_requires_reopen": true,
+    "residual_security_risk": "accepted-for-preview",
+    "evidence": {
+      "digest": "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12",
+      "observed_at": "2026-08-14T13:58:46Z"
+    }
+  },
   "preliminary_trademark_screening": {
     "status": "permitmark-owner-attested-cleared-for-current-public-use",
     "selected_name": "PermitMark",
@@ -204,10 +235,13 @@
     },
     {
       "id": "disclosure_route",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "b37586b1d9069a82106d40e298c5e84f2c21455ca47691e8a24df4ddd9190142",
+        "observed_at": "2026-08-14T13:58:46Z"
+      },
       "requires_user": true,
-      "next_action": "GitHub Private Vulnerability Reporting is enabled; complete a synthetic submission, maintainer response, and closure from a separate external/pentest account."
+      "next_action": "Reopen if Private Vulnerability Reporting is disabled, repository ownership changes, or the external reporter/maintainer workflow changes."
     },
     {
       "id": "cla_legal_approval",
@@ -221,10 +255,13 @@
     },
     {
       "id": "penetration_test",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12",
+        "observed_at": "2026-08-14T13:58:46Z"
+      },
       "requires_user": true,
-      "next_action": "Approve vendor, scope, artifact, data terms, spend, schedule, report handling, and retest."
+      "next_action": "The product owner temporarily deferred the unperformed pentest and accepted preview residual risk; reopen before any stable release or broader support claim."
     },
     {
       "id": "apple_notarization",
