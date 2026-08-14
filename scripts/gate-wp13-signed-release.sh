@@ -11,19 +11,20 @@ fi
 test "$(go env GOOS)" = darwin
 test "$(go env GOARCH)" = arm64
 test -z "$(git remote)"
-: "${WP13_RELEASE_CANDIDATE:?WP13_RELEASE_CANDIDATE must name the exact signed candidate}"
-: "${WP13_RELEASE_WP10_MANIFEST:?WP13_RELEASE_WP10_MANIFEST must name the signed WP-10 manifest}"
-: "${WP13_RELEASE_WP11_VERDICT:?WP13_RELEASE_WP11_VERDICT must name the independent signed WP-11 verdict}"
+: "${WP13_RELEASE_CANDIDATE:?WP13_RELEASE_CANDIDATE must name the exact notarized candidate}"
+: "${WP13_RELEASE_WP10_MANIFEST:?WP13_RELEASE_WP10_MANIFEST must name the notarized WP-10 manifest}"
+: "${WP13_RELEASE_WP11_VERDICT:?WP13_RELEASE_WP11_VERDICT must name the independent notarized WP-11 verdict}"
 : "${WP13_RELEASE_WP12_MANIFEST:?WP13_RELEASE_WP12_MANIFEST must name the revised WP-12 synthetic manifest}"
 
 candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
-candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
+candidate_digest=0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad
 identity_sha1=BEF889F43627EB304DB1ACCD2508CDDB3BE3D7D9
 identity_sha256=97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a
 team_id=FF83T227P2
-wp10_manifest_digest=318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810
-wp11_verdict_digest=f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2
-wp12_manifest_digest=cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638
+wp10_manifest_digest=313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560
+wp11_verdict_digest=397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de
+wp12_manifest_digest=4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70
+submission_id=8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92
 version=0.1.0-preview.0
 
 for permitmark_input in \
@@ -44,15 +45,21 @@ test "$(shasum -a 256 "$WP13_RELEASE_CANDIDATE" | awk '{print $1}')" = "$candida
 test "$(shasum -a 256 "$WP13_RELEASE_WP10_MANIFEST" | awk '{print $1}')" = "$wp10_manifest_digest"
 test "$(shasum -a 256 "$WP13_RELEASE_WP11_VERDICT" | awk '{print $1}')" = "$wp11_verdict_digest"
 test "$(shasum -a 256 "$WP13_RELEASE_WP12_MANIFEST" | awk '{print $1}')" = "$wp12_manifest_digest"
-grep -Fx "commit=$candidate_commit" "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-wp10-notarized-candidate-v1' "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
+grep -Fx "candidate_source_commit=$candidate_commit" "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
-grep -Fx 'verdict=WP-10 SIGNED CANDIDATE PASS; LOCAL DOGFOOD ONLY; NOT NOTARIZED' "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
-grep -Fx "commit=$candidate_commit" "$WP13_RELEASE_WP11_VERDICT" >/dev/null
+grep -Fx "submission_id=$submission_id" "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
+grep -Fx 'notarization=PASS;Accepted' "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
+grep -Fx 'verdict=WP-10 NOTARIZED CANDIDATE PASS; PRIVATE; UNPUBLISHED' "$WP13_RELEASE_WP10_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-wp11-notarized-independent-verdict-v1' "$WP13_RELEASE_WP11_VERDICT" >/dev/null
+grep -Fx "candidate_source_commit=$candidate_commit" "$WP13_RELEASE_WP11_VERDICT" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_RELEASE_WP11_VERDICT" >/dev/null
+grep -Fx 'notarization=PASS;Accepted;statusCode=0;issues=null' "$WP13_RELEASE_WP11_VERDICT" >/dev/null
 grep -Fx 'unresolved_findings=0' "$WP13_RELEASE_WP11_VERDICT" >/dev/null
 grep -Fx 'verdict=PASS' "$WP13_RELEASE_WP11_VERDICT" >/dev/null
 grep -Fx "candidate_source_commit=$candidate_commit" "$WP13_RELEASE_WP12_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_RELEASE_WP12_MANIFEST" >/dev/null
+grep -Fx "notarization=PASS;Accepted;submission_id=$submission_id" "$WP13_RELEASE_WP12_MANIFEST" >/dev/null
 grep -Fx 'verdict=WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED' "$WP13_RELEASE_WP12_MANIFEST" >/dev/null
 git diff --quiet "$candidate_commit"..HEAD -- cmd internal go.mod go.sum
 
@@ -139,7 +146,16 @@ done
 signed_target_root="$primary_root/permitmark_${version}_darwin_arm64"
 cp "$WP13_RELEASE_CANDIDATE" "$signed_target_root/permitmark"
 chmod 0500 "$signed_target_root/permitmark"
-run scripts/verify-signed-candidate.sh "$signed_target_root/permitmark" "$identity_sha1" "$team_id" "$identity_sha256" "$verification_root"
+wp10_root=$(dirname -- "$WP13_RELEASE_WP10_MANIFEST")
+wp10_archive="$wp10_root/permitmark-notarization.zip"
+wp10_submission_info="$wp10_root/submission-info.json"
+wp10_notary_log="$wp10_root/notary-log.json"
+test "$(stat -f '%Lp' "$wp10_archive")" = 600
+test "$(stat -f '%Lp' "$wp10_submission_info")" = 600
+test "$(stat -f '%Lp' "$wp10_notary_log")" = 600
+run scripts/verify-notarized-candidate.sh \
+	"$signed_target_root/permitmark" "$wp10_archive" "$wp10_submission_info" "$wp10_notary_log" \
+	"$identity_sha1" "$team_id" "$identity_sha256" "$verification_root"
 test "$(shasum -a 256 "$signed_target_root/permitmark" | awk '{print $1}')" = "$candidate_digest"
 test "$("$signed_target_root/permitmark" --version)" = "permitmark $version ($candidate_commit, $(go env GOVERSION), darwin/arm64)"
 
@@ -181,7 +197,8 @@ jq -n \
 	--arg identity_sha1 "$identity_sha1" \
 	--arg identity_sha256 "$identity_sha256" \
 	--arg team_id "$team_id" \
-	'{schema_version:1, kind:"permitmark-local-unpublished-signed-candidate-release-bundle", version:$version, commit:$candidate_commit, packaging_commit:$packaging_commit, source_time:$source_time, go_version:$go_version, cgo_enabled:false, trimpath:true, published:false, signed:true, notarized:false, platform_support_sha256:$platform_support_sha256, signed_candidate_sha256:$candidate_sha256, identity_sha1:$identity_sha1, identity_sha256:$identity_sha256, team_id:$team_id, signature_scope:"darwin_arm64_exact_candidate_only", other_targets:"unsigned_cross_built_preview", real_work_dogfood:"UNPERFORMED;PERMANENTLY_WAIVED", residual_risk:"ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation"}' \
+	--arg submission_id "$submission_id" \
+	'{schema_version:1, kind:"permitmark-local-unpublished-notarized-candidate-release-bundle", version:$version, commit:$candidate_commit, packaging_commit:$packaging_commit, source_time:$source_time, go_version:$go_version, cgo_enabled:false, trimpath:true, published:false, signed:true, notarized:true, notarization_submission_id:$submission_id, platform_support_sha256:$platform_support_sha256, signed_candidate_sha256:$candidate_sha256, identity_sha1:$identity_sha1, identity_sha256:$identity_sha256, team_id:$team_id, signature_scope:"darwin_arm64_exact_notarized_candidate_only", other_targets:"unsigned_cross_built_preview", real_work_dogfood:"UNPERFORMED;PERMANENTLY_WAIVED", residual_risk:"ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation"}' \
 	>"$release_root/snapshot.json"
 chmod 0600 "$release_root/snapshot.json"
 
@@ -209,7 +226,7 @@ jq -n \
 	--arg go_mod_digest "$go_mod_digest" \
 	--arg go_sum_digest "$go_sum_digest" \
 	--arg module_graph_digest "$module_graph_digest" \
-	'{_type:"https://in-toto.io/Statement/v1", subject:$subjects[0], predicateType:"https://slsa.dev/provenance/v1", predicate:{buildDefinition:{buildType:"urn:permitmark:local-signed-candidate-release-bundle:v1", externalParameters:{version:$version,cgoEnabled:false,trimpath:true,published:false}, internalParameters:{goVersion:$go_version,signatureScope:"darwin_arm64_exact_candidate_only"}, resolvedDependencies:[{uri:"git+local:permitmark-candidate",digest:{gitCommit:$candidate_commit}},{uri:"git+local:permitmark-packaging",digest:{gitCommit:$packaging_commit}},{uri:"file:go.mod",digest:{sha256:$go_mod_digest}},{uri:"file:go.sum",digest:{sha256:$go_sum_digest}},{uri:"urn:permitmark:go-module-graph",digest:{sha256:$module_graph_digest}}]},runDetails:{builder:{id:"urn:permitmark:builder:local-signed-release-v1"},metadata:{invocationId:$packaging_commit,startedOn:$source_time,finishedOn:$source_time}}}}' \
+	'{_type:"https://in-toto.io/Statement/v1", subject:$subjects[0], predicateType:"https://slsa.dev/provenance/v1", predicate:{buildDefinition:{buildType:"urn:permitmark:local-notarized-candidate-release-bundle:v1", externalParameters:{version:$version,cgoEnabled:false,trimpath:true,published:false}, internalParameters:{goVersion:$go_version,signatureScope:"darwin_arm64_exact_notarized_candidate_only"}, resolvedDependencies:[{uri:"git+local:permitmark-candidate",digest:{gitCommit:$candidate_commit}},{uri:"git+local:permitmark-packaging",digest:{gitCommit:$packaging_commit}},{uri:"file:go.mod",digest:{sha256:$go_mod_digest}},{uri:"file:go.sum",digest:{sha256:$go_sum_digest}},{uri:"urn:permitmark:go-module-graph",digest:{sha256:$module_graph_digest}}]},runDetails:{builder:{id:"urn:permitmark:builder:local-notarized-release-v1"},metadata:{invocationId:$packaging_commit,startedOn:$source_time,finishedOn:$source_time}}}}' \
 	>"$release_root/provenance.intoto.jsonl"
 chmod 0600 "$release_root/provenance.intoto.jsonl"
 (
@@ -222,9 +239,14 @@ chmod 0600 "$release_root/provenance.intoto.jsonl"
 
 release_relative=${release_root#"$repository_root/"}
 export PERMITMARK_EXPECT_SIGNED_ARM64=1
+export PERMITMARK_EXPECT_NOTARIZED_ARM64=1
 export PERMITMARK_SIGNED_CANDIDATE="$WP13_RELEASE_CANDIDATE"
+export PERMITMARK_NOTARIZATION_ARCHIVE="$wp10_archive"
+export PERMITMARK_NOTARIZATION_INFO="$wp10_submission_info"
+export PERMITMARK_NOTARIZATION_LOG="$wp10_notary_log"
 run scripts/verify-artifact.sh "$release_relative"
-unset PERMITMARK_EXPECT_SIGNED_ARM64 PERMITMARK_SIGNED_CANDIDATE
+unset PERMITMARK_EXPECT_SIGNED_ARM64 PERMITMARK_EXPECT_NOTARIZED_ARM64 PERMITMARK_SIGNED_CANDIDATE
+unset PERMITMARK_NOTARIZATION_ARCHIVE PERMITMARK_NOTARIZATION_INFO PERMITMARK_NOTARIZATION_LOG
 permitmark_scan_roots=$run_root_relative
 for permitmark_optional_root in artifacts/gates/WP-10 artifacts/gates/WP-12; do
 	if test -d "$permitmark_optional_root"; then
@@ -238,10 +260,10 @@ run scripts/verify-no-secret-artifacts.sh $permitmark_scan_roots
 checksums_digest=$(shasum -a 256 "$release_root/checksums.txt" | awk '{print $1}')
 provenance_digest=$(shasum -a 256 "$release_root/provenance.intoto.jsonl" | awk '{print $1}')
 metadata_digest=$(shasum -a 256 "$release_root/snapshot.json" | awk '{print $1}')
-signature_observation_digest=$(shasum -a 256 "$verification_root/signed-candidate-observation.txt" | awk '{print $1}')
+signature_observation_digest=$(shasum -a 256 "$verification_root/notarized-candidate-observation.txt" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 {
-	printf 'kind=permitmark-signed-release-candidate-v1\n'
+	printf 'kind=permitmark-notarized-release-candidate-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'commit=%s\n' "$candidate_commit"
 	printf 'packaging_commit=%s\n' "$packaging_commit"
@@ -251,13 +273,13 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'tracked_and_untracked_tree=clean\n'
 	printf 'network=disabled\n'
 	printf 'production_source_diff_from_candidate=clean;cmd_internal_go_mod_go_sum\n'
-	printf 'apple_signature=PASS\n'
-	printf 'apple_signature_scope=darwin_arm64_exact_candidate_only;other_targets_unsigned_preview\n'
-	printf 'signed_candidate_observation_sha256=%s\n' "$signature_observation_digest"
-	printf 'signed_wp10=PASS\n'
-	printf 'signed_wp10_manifest_sha256=%s\n' "$wp10_manifest_digest"
-	printf 'signed_wp11_independent=PASS\n'
-	printf 'signed_wp11_independent_verdict_sha256=%s\n' "$wp11_verdict_digest"
+	printf 'apple_signature=PASS;secure_timestamp\n'
+	printf 'apple_signature_scope=darwin_arm64_exact_notarized_candidate_only;other_targets_unsigned_preview\n'
+	printf 'notarized_candidate_observation_sha256=%s\n' "$signature_observation_digest"
+	printf 'notarized_wp10=PASS\n'
+	printf 'notarized_wp10_manifest_sha256=%s\n' "$wp10_manifest_digest"
+	printf 'notarized_wp11_independent=PASS\n'
+	printf 'notarized_wp11_independent_verdict_sha256=%s\n' "$wp11_verdict_digest"
 	printf 'wp12_synthetic_qualification=PASS\n'
 	printf 'wp12_synthetic_manifest_sha256=%s\n' "$wp12_manifest_digest"
 	printf 'archives=5\n'
@@ -267,18 +289,21 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'release_checksums_sha256=%s\n' "$checksums_digest"
 	printf 'release_provenance_sha256=%s\n' "$provenance_digest"
 	printf 'release_metadata_sha256=%s\n' "$metadata_digest"
-	printf 'darwin_arm64=preview_native_observed_exact_developer_id_candidate_not_notarized\n'
+	printf 'darwin_arm64=preview_native_observed_exact_developer_id_candidate_notarized\n'
 	printf 'darwin_amd64=preview_cross_built_unsigned_native_unperformed\n'
 	printf 'linux_amd64=preview_cross_built_unsigned_native_unperformed\n'
 	printf 'linux_arm64=preview_cross_built_unsigned_native_unperformed\n'
 	printf 'windows_amd64=preview_cross_built_unsigned_native_unperformed\n'
 	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
 	printf 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation\n'
-	printf 'notarization=UNPERFORMED\n'
+	printf 'notarization=PASS;Accepted;submission_id=%s\n' "$submission_id"
+	printf 'notary_ticket_binding=PASS;exact_binary_cdhash_and_arm64\n'
+	printf 'gatekeeper_assessment=NOT_APPLICABLE;standalone_Mach-O_is_not_an_app\n'
+	printf 'stapling=NOT_APPLICABLE;standalone_binary_ticket_cannot_be_stapled\n'
 	printf 'publication=UNPERFORMED\n'
 	printf 'penetration_test=UNPERFORMED;checkpoint_D_requires_separate_authorization\n'
 	printf 'gate_log_sha256=%s\n' "$gate_log_digest"
-	printf 'verdict=WP-13 SIGNED RELEASE BUNDLE PASS; UNPUBLISHED; NOT NOTARIZED\n'
+	printf 'verdict=WP-13 NOTARIZED RELEASE BUNDLE PASS; UNPUBLISHED\n'
 } >"$manifest"
 chmod 0600 "$manifest"
 rm -rf "$stage_root" "$repro_root"
@@ -287,4 +312,4 @@ find "$run_root" -type f -exec chmod 0600 {} \;
 find "$primary_root" -type f -name permitmark -exec chmod 0500 {} \;
 find "$primary_root" -type f -name permitmark.exe -exec chmod 0500 {} \;
 test -z "$(git status --porcelain --untracked-files=all)"
-printf 'WP-13 SIGNED RELEASE BUNDLE PASS; UNPUBLISHED; NOT NOTARIZED\nartifacts: %s\n' "$run_root_relative"
+printf 'WP-13 NOTARIZED RELEASE BUNDLE PASS; UNPUBLISHED\nartifacts: %s\n' "$run_root_relative"
