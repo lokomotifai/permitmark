@@ -11,17 +11,18 @@ fi
 test "$(go env GOOS)" = darwin
 test "$(go env GOARCH)" = arm64
 test -z "$(git remote)"
-: "${WP12_SYNTHETIC_CANDIDATE:?WP12_SYNTHETIC_CANDIDATE must name the exact signed candidate}"
-: "${WP12_SYNTHETIC_WP10_MANIFEST:?WP12_SYNTHETIC_WP10_MANIFEST must name the signed WP-10 manifest}"
-: "${WP12_SYNTHETIC_WP11_VERDICT:?WP12_SYNTHETIC_WP11_VERDICT must name the independent signed WP-11 verdict}"
+: "${WP12_SYNTHETIC_CANDIDATE:?WP12_SYNTHETIC_CANDIDATE must name the exact notarized candidate}"
+: "${WP12_SYNTHETIC_WP10_MANIFEST:?WP12_SYNTHETIC_WP10_MANIFEST must name the notarized WP-10 manifest}"
+: "${WP12_SYNTHETIC_WP11_VERDICT:?WP12_SYNTHETIC_WP11_VERDICT must name the independent notarized WP-11 verdict}"
 
 candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
-candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
+candidate_digest=0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad
 identity_sha1=BEF889F43627EB304DB1ACCD2508CDDB3BE3D7D9
 identity_sha256=97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a
 team_id=FF83T227P2
-wp10_manifest_digest=318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810
-wp11_verdict_digest=f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2
+wp10_manifest_digest=313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560
+wp11_verdict_digest=397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de
+submission_id=8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92
 synthetic_cycles=20
 synthetic_decisions=60
 
@@ -36,26 +37,30 @@ test "$(shasum -a 256 "$WP12_SYNTHETIC_CANDIDATE" | awk '{print $1}')" = "$candi
 test "$(shasum -a 256 "$WP12_SYNTHETIC_WP10_MANIFEST" | awk '{print $1}')" = "$wp10_manifest_digest"
 test "$(shasum -a 256 "$WP12_SYNTHETIC_WP11_VERDICT" | awk '{print $1}')" = "$wp11_verdict_digest"
 
-grep -Fx "commit=$candidate_commit" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-wp10-notarized-candidate-v1' "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
+grep -Fx "candidate_source_commit=$candidate_commit" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 grep -Fx "identity_sha256=$identity_sha256" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 grep -Fx "team_id=$team_id" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
-grep -Fx 'verdict=WP-10 SIGNED CANDIDATE PASS; LOCAL DOGFOOD ONLY; NOT NOTARIZED' "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
+grep -Fx "submission_id=$submission_id" "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
+grep -Fx 'notarization=PASS;Accepted' "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
+grep -Fx 'verdict=WP-10 NOTARIZED CANDIDATE PASS; PRIVATE; UNPUBLISHED' "$WP12_SYNTHETIC_WP10_MANIFEST" >/dev/null
 
-grep -Fx 'kind=permitmark-wp11-signed-independent-verdict-v1' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -Fx "commit=$candidate_commit" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'kind=permitmark-wp11-notarized-independent-verdict-v1' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx "candidate_source_commit=$candidate_commit" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "identity_sha256=$identity_sha256" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx "team_id=$team_id" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -Fx 'source_gate_commands=PASS;19_of_19_status_zero' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'source_gate_commands=PASS;count=19;status_zero=19' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 for number in 001 002 003 004 005 006 007 008 009 010 011; do
 	grep -Fx "INV-$number=PASS" "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 done
-grep -Fx 'broker_kill_matrix=PASS;issued_unclaimed;claimed;expired_unclaimed;completed;evidence_blocked' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -F 'redaction_50mib=PASS;input_bytes=52428800;' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'kill_matrix=PASS;issued_unclaimed,claimed,expired_unclaimed,completed,evidence_blocked' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -F 'redaction_50MiB=PASS;bytes=52428800;' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'zero_egress=PASS;static_client_surface_absent;sandbox_network_deny;native_ipv4_loopback_only' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -Fx 'cleanup_keychain_service_items=PASS;ai.lokomotif.permitmark_absent_without_reading_values' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
-grep -Fx 'cleanup_broker_process=PASS;absent' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'notarization=PASS;Accepted;statusCode=0;issues=null' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -F 'notary_ticket_binding=PASS;cdhash=' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
+grep -Fx 'native_exact_candidate_cleanup=PASS;state_absent;keychain_service_absent_without_values;broker_absent' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'unresolved_findings=0' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 grep -Fx 'verdict=PASS' "$WP12_SYNTHETIC_WP11_VERDICT" >/dev/null
 
@@ -98,7 +103,19 @@ run() {
 run test "$GOPROXY" = off
 run test "$GOSUMDB" = off
 run test "$CGO_ENABLED" = 0
-run scripts/verify-signed-candidate.sh "$WP12_SYNTHETIC_CANDIDATE" "$identity_sha1" "$team_id" "$identity_sha256" "$verification"
+wp10_root=$(dirname -- "$WP12_SYNTHETIC_WP10_MANIFEST")
+wp10_candidate="$wp10_root/permitmark"
+wp10_archive="$wp10_root/permitmark-notarization.zip"
+wp10_submission_info="$wp10_root/submission-info.json"
+wp10_notary_log="$wp10_root/notary-log.json"
+test "$(stat -f '%Lp' "$wp10_candidate")" = 500
+test "$(stat -f '%Lp' "$wp10_archive")" = 600
+test "$(stat -f '%Lp' "$wp10_submission_info")" = 600
+test "$(stat -f '%Lp' "$wp10_notary_log")" = 600
+run cmp "$WP12_SYNTHETIC_CANDIDATE" "$wp10_candidate"
+run scripts/verify-notarized-candidate.sh \
+	"$WP12_SYNTHETIC_CANDIDATE" "$wp10_archive" "$wp10_submission_info" "$wp10_notary_log" \
+	"$identity_sha1" "$team_id" "$identity_sha256" "$verification"
 run make test-hook-contract-offline
 run go test ./internal/secret -run '^(TestLockedFailsClosed|TestNoFallback)$' -count=1 -v
 
@@ -156,7 +173,7 @@ fi
 # Paths are constrained repository-relative artifact roots and contain no spaces.
 # shellcheck disable=SC2086
 run scripts/verify-no-secret-artifacts.sh $permitmark_scan_roots
-signature_observation_digest=$(shasum -a 256 "$verification/signed-candidate-observation.txt" | awk '{print $1}')
+signature_observation_digest=$(shasum -a 256 "$verification/notarized-candidate-observation.txt" | awk '{print $1}')
 install_observation_digest=$(shasum -a 256 "$observation" | awk '{print $1}')
 gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 chain_head=$(jq -er '.chain_head' "$observation")
@@ -171,18 +188,18 @@ chain_head=$(jq -er '.chain_head' "$observation")
 	printf 'tracked_and_untracked_tree=clean\n'
 	printf 'network=disabled\n'
 	printf 'production_source_diff_from_candidate=clean;cmd_internal_go_mod_go_sum\n'
-	printf 'signed_wp10_manifest_sha256=%s\n' "$wp10_manifest_digest"
-	printf 'signed_wp11_independent_verdict_sha256=%s\n' "$wp11_verdict_digest"
-	printf 'signed_candidate_observation_sha256=%s\n' "$signature_observation_digest"
+	printf 'notarized_wp10_manifest_sha256=%s\n' "$wp10_manifest_digest"
+	printf 'notarized_wp11_independent_verdict_sha256=%s\n' "$wp11_verdict_digest"
+	printf 'notarized_candidate_observation_sha256=%s\n' "$signature_observation_digest"
 	printf 'synthetic_cycles=%s\n' "$synthetic_cycles"
 	printf 'synthetic_decisions=%s;allow=20;ask=20;deny=20\n' "$synthetic_decisions"
 	printf 'synthetic_evidence_chain=PASS;sequence=%s;anchor_match=true;chain_head=%s\n' "$synthetic_decisions" "$chain_head"
 	printf 'synthetic_chain_head=%s\n' "$chain_head"
-	printf 'broker_recovery=PASS;bound_to_independent_signed_wp11_kill_matrix\n'
+	printf 'broker_recovery=PASS;bound_to_independent_notarized_wp11_kill_matrix\n'
 	printf 'keychain_locked_behavior=PASS;simulated_fail_closed;no_fallback\n'
-	printf 'redaction_50mib=PASS;bound_to_independent_signed_wp11\n'
+	printf 'redaction_50mib=PASS;bound_to_independent_notarized_wp11\n'
 	printf 'hook_contract=PASS;offline\n'
-	printf 'native_exact_signed_candidate=PASS;keychain_ipc_hooks_evidence_dashboard_cleanup\n'
+	printf 'native_exact_notarized_candidate=PASS;keychain_ipc_hooks_evidence_dashboard_cleanup\n'
 	printf 'secret_artifact_scan=PASS;raw_and_four_base64_forms\n'
 	printf 'helper_binary_sha256=%s\n' "$helper_digest"
 	printf 'install_observation_sha256=%s\n' "$install_observation_digest"
@@ -190,7 +207,10 @@ chain_head=$(jq -er '.chain_head' "$observation")
 	printf 'real_work_dogfood=UNPERFORMED;PERMANENTLY_WAIVED_BY_PRODUCT_OWNER_2026-08-13\n'
 	printf 'qualifying_real_work_hours=0;not_required_by_revised_acceptance\n'
 	printf 'residual_risk=ACCEPTED;no_long_duration_real_work_usability_update_or_sleep_reboot_observation\n'
-	printf 'notarization=UNPERFORMED\n'
+	printf 'notarization=PASS;Accepted;submission_id=%s\n' "$submission_id"
+	printf 'notary_ticket_binding=PASS;exact_binary_cdhash_and_arm64\n'
+	printf 'gatekeeper_assessment=NOT_APPLICABLE;standalone_Mach-O_is_not_an_app\n'
+	printf 'stapling=NOT_APPLICABLE;standalone_binary_ticket_cannot_be_stapled\n'
 	printf 'publication=UNPERFORMED\n'
 	printf 'verdict=WP-12 SYNTHETIC QUALIFICATION PASS; REAL-WORK DOGFOOD WAIVED AND UNPERFORMED\n'
 } >"$manifest"

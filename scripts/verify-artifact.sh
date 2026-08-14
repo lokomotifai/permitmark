@@ -30,10 +30,19 @@ source_time=$(jq -er '.source_time' "$snapshot_root/snapshot.json")
 test "${#source_commit}" -eq 40
 test "$(jq -r '.published' "$snapshot_root/snapshot.json")" = false
 expect_signed_arm64=${PERMITMARK_EXPECT_SIGNED_ARM64:-0}
+expect_notarized_arm64=${PERMITMARK_EXPECT_NOTARIZED_ARM64:-0}
 case "$expect_signed_arm64" in
 	0) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = false ;;
 	1) test "$(jq -r '.signed' "$snapshot_root/snapshot.json")" = true ;;
 	*) printf '%s\n' 'PERMITMARK_EXPECT_SIGNED_ARM64 must be 0 or 1' >&2; exit 2 ;;
+esac
+case "$expect_notarized_arm64" in
+	0) ;;
+	1)
+		test "$expect_signed_arm64" -eq 1
+		test "$(jq -r '.notarized' "$snapshot_root/snapshot.json")" = true
+		;;
+	*) printf '%s\n' 'PERMITMARK_EXPECT_NOTARIZED_ARM64 must be 0 or 1' >&2; exit 2 ;;
 esac
 
 (
@@ -56,12 +65,27 @@ if test "$expect_signed_arm64" -eq 1; then
 	signed_verification="$verification_root/signed-verification"
 	mkdir -p "$signed_verification"
 	chmod 0700 "$signed_verification"
-	scripts/verify-signed-candidate.sh \
-		"$PERMITMARK_SIGNED_CANDIDATE" \
-		"$(jq -er '.identity_sha1' "$snapshot_root/snapshot.json")" \
-		"$(jq -er '.team_id' "$snapshot_root/snapshot.json")" \
-		"$(jq -er '.identity_sha256' "$snapshot_root/snapshot.json")" \
-		"$signed_verification"
+	if test "$expect_notarized_arm64" -eq 1; then
+		: "${PERMITMARK_NOTARIZATION_ARCHIVE:?PERMITMARK_NOTARIZATION_ARCHIVE is required for notarized artifact verification}"
+		: "${PERMITMARK_NOTARIZATION_INFO:?PERMITMARK_NOTARIZATION_INFO is required for notarized artifact verification}"
+		: "${PERMITMARK_NOTARIZATION_LOG:?PERMITMARK_NOTARIZATION_LOG is required for notarized artifact verification}"
+		scripts/verify-notarized-candidate.sh \
+			"$PERMITMARK_SIGNED_CANDIDATE" \
+			"$PERMITMARK_NOTARIZATION_ARCHIVE" \
+			"$PERMITMARK_NOTARIZATION_INFO" \
+			"$PERMITMARK_NOTARIZATION_LOG" \
+			"$(jq -er '.identity_sha1' "$snapshot_root/snapshot.json")" \
+			"$(jq -er '.team_id' "$snapshot_root/snapshot.json")" \
+			"$(jq -er '.identity_sha256' "$snapshot_root/snapshot.json")" \
+			"$signed_verification"
+	else
+		scripts/verify-signed-candidate.sh \
+			"$PERMITMARK_SIGNED_CANDIDATE" \
+			"$(jq -er '.identity_sha1' "$snapshot_root/snapshot.json")" \
+			"$(jq -er '.team_id' "$snapshot_root/snapshot.json")" \
+			"$(jq -er '.identity_sha256' "$snapshot_root/snapshot.json")" \
+			"$signed_verification"
+	fi
 fi
 
 native_os=$(go env GOOS)
