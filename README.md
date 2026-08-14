@@ -9,9 +9,9 @@ PermitMark is the 2026-08-14 rename of the locally developed Proofmark working
 tree. The pre-rename implementation passed independent local technical gates,
 but those exact source and binary verdicts remain historical Proofmark evidence:
 they do not qualify the renamed PermitMark binary. PermitMark source is now in a
-private repository, and exact commit `44fc2ba6468698f3525a7259dddf73ac1d9923cb`
+private repository, and exact commit `6210186e73794e306d990b7b66fffdf728e40410`
 has a local Developer ID signed macOS arm64 maker candidate with SHA-256
-`e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a`.
+`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`.
 Independent signed-WP11, revised synthetic WP-12, and independent WP-13 remain
 required. There is still no public release, notarized binary, compatibility
 claim, supported installation, or published package.
@@ -184,7 +184,7 @@ remain unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | renamed source; fresh archive pending | Pre-rename Proofmark Keychain/IPC/hook/dashboard behavior was observed; PermitMark requalification is pending | Selected private technical-preview target, not yet qualified under the new name |
+| macOS arm64 | Developer ID maker candidate; final archive pending | PermitMark Keychain/IPC/hook/dashboard behavior passed the exact signed maker harness; independent requalification is pending | Selected private technical-preview target, not yet independently qualified |
 | macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Unsupported cross-built preview |
 | Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
 | Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |

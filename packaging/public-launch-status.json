@@ -5,13 +5,14 @@
     "status": "maker-wp10-pass-pending-independent",
     "product_name_at_observation": "PermitMark",
     "former_product_name": "Proofmark",
-    "gate_source_commit": "44fc2ba6468698f3525a7259dddf73ac1d9923cb",
-    "candidate_source_commit": "44fc2ba6468698f3525a7259dddf73ac1d9923cb",
-    "candidate_sha256": "e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a",
-    "wp10_manifest_sha256": "665585f9cd75ed136ff963dd43f88dd4a009968f6425104510a43876d585e24e",
-    "signature_observation_sha256": "5f7bf6fc29990ce9bb3554383d51de1307a1dd080e2f9dcbbedf25a2bc0d0335",
+    "gate_source_commit": "6210186e73794e306d990b7b66fffdf728e40410",
+    "candidate_source_commit": "6210186e73794e306d990b7b66fffdf728e40410",
+    "candidate_sha256": "ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc",
+    "wp10_manifest_sha256": "318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810",
+    "signature_observation_sha256": "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14",
+    "native_exact_candidate_install_sha256": "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530",
     "independent_verdict_sha256": null,
-    "observed_at": "2026-08-14T06:32:29Z"
+    "observed_at": "2026-08-14T07:38:21Z"
   },
   "private_repository_bootstrap": {
     "status": "pushed-private",
@@ -56,14 +57,14 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Run an independent signed-WP11 verification against exact candidate e77a6bee..., then bind revised synthetic WP-12 and independent WP-13 before restoring a technical-candidate claim."
+      "next_action": "Run an independent signed-WP11 verification against exact candidate ab5ff78d..., then bind revised synthetic WP-12 and independent WP-13 before restoring a technical-candidate claim."
     },
     {
       "id": "exact_candidate_live_claude_walkthrough",
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Repeat the bounded live Claude walkthrough on exact PermitMark candidate e77a6bee...; historical Proofmark live evidence is not transferable."
+      "next_action": "Repeat the bounded live Claude walkthrough on exact PermitMark candidate ab5ff78d...; historical Proofmark live evidence is not transferable."
     },
     {
       "id": "public_support_scope",

@@ -7,7 +7,7 @@
       "artifact": "preview",
       "build": "cross-built-and-native-exercised",
       "runtime": "native-observed-on-current-host",
-      "limitation": "pre-rename Proofmark candidate observed; PermitMark signed/native requalification, notarization, and public distribution unperformed"
+      "limitation": "PermitMark Developer ID maker candidate observed natively; independent requalification, notarization, and public distribution unperformed"
     },
     {
       "target": "darwin/amd64",

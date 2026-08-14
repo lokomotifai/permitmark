@@ -1,11 +1,11 @@
 # Local Developer ID candidate signing
 
-The first post-rename PermitMark maker candidate passed on 2026-08-14 at exact
-source commit `44fc2ba6468698f3525a7259dddf73ac1d9923cb`. Its hardened-runtime
+The current post-rename PermitMark maker candidate passed on 2026-08-14 at exact
+source commit `6210186e73794e306d990b7b66fffdf728e40410`. Its hardened-runtime
 Developer ID macOS arm64 binary SHA-256 is
-`e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a`;
+`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
 the private WP-10 manifest SHA-256 is
-`665585f9cd75ed136ff963dd43f88dd4a009968f6425104510a43876d585e24e`.
+`318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810`.
 This is maker evidence, not an independent verdict, public release, or
 notarized artifact.
 

@@ -147,6 +147,12 @@ Developer ID Application chain, hardened runtime, and Team ID `FF83T227P2`.
 That binary is not a PermitMark candidate. This is tool/signature readiness only. It does not select a submission
 container, create credentials, contact Apple, notarize, or staple anything.
 
+The current PermitMark Developer ID maker candidate is commit
+`6210186e73794e306d990b7b66fffdf728e40410`, binary SHA-256
+`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`.
+Its strict signature and exact native harness passed, but independent
+requalification and notarization remain unperformed.
+
 1. Authorize Apple notarization for the exact approved macOS artifact.
 2. Submit, wait for success, staple where applicable, and independently verify
    the stapled artifact without changing its release identity unexpectedly.

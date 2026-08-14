@@ -14,11 +14,12 @@ jq -e '
   .technical_candidate.status == "maker-wp10-pass-pending-independent" and
   .technical_candidate.product_name_at_observation == "PermitMark" and
   .technical_candidate.former_product_name == "Proofmark" and
-  .technical_candidate.gate_source_commit == "44fc2ba6468698f3525a7259dddf73ac1d9923cb" and
-  .technical_candidate.candidate_source_commit == "44fc2ba6468698f3525a7259dddf73ac1d9923cb" and
-  .technical_candidate.candidate_sha256 == "e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a" and
-  .technical_candidate.wp10_manifest_sha256 == "665585f9cd75ed136ff963dd43f88dd4a009968f6425104510a43876d585e24e" and
-  .technical_candidate.signature_observation_sha256 == "5f7bf6fc29990ce9bb3554383d51de1307a1dd080e2f9dcbbedf25a2bc0d0335" and
+  .technical_candidate.gate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
+  .technical_candidate.candidate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
+  .technical_candidate.candidate_sha256 == "ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc" and
+  .technical_candidate.wp10_manifest_sha256 == "318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810" and
+  .technical_candidate.signature_observation_sha256 == "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14" and
+  .technical_candidate.native_exact_candidate_install_sha256 == "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530" and
   .technical_candidate.independent_verdict_sha256 == null and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
   .private_repository_bootstrap.status == "pushed-private" and
