@@ -1,10 +1,13 @@
 # Local Developer ID candidate signing
 
-> The exact commits, binary digest, manifests, and verdicts recorded below are
-> historical **Proofmark** observations. The 2026-08-14 PermitMark rename
-> changes source and binary identity, so none of these digests qualifies a
-> PermitMark candidate. The command shape remains the recipe for producing a
-> fresh candidate after the rename commit.
+The first post-rename PermitMark maker candidate passed on 2026-08-14 at exact
+source commit `44fc2ba6468698f3525a7259dddf73ac1d9923cb`. Its hardened-runtime
+Developer ID macOS arm64 binary SHA-256 is
+`e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a`;
+the private WP-10 manifest SHA-256 is
+`665585f9cd75ed136ff963dd43f88dd4a009968f6425104510a43876d585e24e`.
+This is maker evidence, not an independent verdict, public release, or
+notarized artifact.
 
 The signing gate uses the exact explicitly approved
 Developer ID Application identity, selected by its SHA-1 identity hash because
@@ -30,6 +33,8 @@ Keychain/IPC/hook/verify/dashboard/cleanup harness. The ordinary five-target
 snapshot remains an unsigned/ad-hoc local preview; final signed archives and
 notarization remain separate release operations.
 
+## Historical Proofmark evidence
+
 The former Proofmark exact clean-commit observation passed at commit
 `988e07d2a2ab25831becaaa86721942a65d706de`. The signed binary SHA-256 is
 `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`
@@ -44,7 +49,7 @@ The product owner subsequently removed the real-work clock under D-062. Revised
 WP-12 binds this exact candidate to twenty native synthetic cycles; real-work
 dogfood remains permanently waived and unperformed with zero qualifying hours.
 
-## WP-13 technical-candidate replay
+## Historical WP-13 technical-candidate replay
 
 The independent WP-13 verdict passed at gate-source commit
 `eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6`. A cold replay requires five

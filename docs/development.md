@@ -105,6 +105,13 @@ With tools already available and the network disabled:
     make gate-wp13-handoff-rehearsal
     make gate-wp13-independent-install-rehearsal
 
+The active GitHub `ci` workflow is deliberately narrower than native release
+qualification. It runs on private `main` pushes and pull requests with
+`contents: read`, bootstraps only the pinned module graph and
+golangci-lint 2.12.2, then switches to the repository's offline
+`make verify-change` and five-target cgo-free cross-build. Scheduled, native,
+signing, release, and publishing workflows remain disabled.
+
 `make verify-change` composes the per-change subset. `make gate-wp00` repeats
 those checks, checks module identity and license inputs, builds with cgo disabled,
 executes help/version, verifies there is no Git remote, and records a nonempty

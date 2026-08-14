@@ -1,10 +1,11 @@
 # Public release runbook
 
-PermitMark does not yet have an independently verified signed technical
-candidate. The predecessor Proofmark candidate passed the historical gates,
-but the rename invalidated its exact source/binary binding. Nothing has been
-publicly launched. This runbook orders the remaining external work without
-granting authority to perform any of it. The machine-readable state is
+PermitMark has a post-rename signed WP-10 maker candidate but not yet an
+independently verified technical candidate. The predecessor Proofmark candidate
+passed the historical gates, but the rename invalidated its exact source/binary
+binding. Nothing has been publicly launched. This runbook orders the remaining
+external work without granting authority to perform any of it. The
+machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
 to list every unresolved checkpoint. A blocked exit is expected until every
 entry has inspected evidence.
@@ -63,18 +64,14 @@ entry has inspected evidence.
    2026-08-13T21:58:45Z, after the local PermitMark rename passed its source,
    policy, evidence, broker, redaction, Keychain, and CLI gates, GitHub reported
    the same empty private repository successfully renamed to
-   `lokomotifai/permitmark`. It remains size zero, zero branches, and
-   viewer permission `ADMIN`; the local checkout still has zero remotes and no
-   push occurred. The rename observation fact-line digest is
+   `lokomotifai/permitmark`. At that observation it remained size zero with no
+   branches. The rename observation fact-line digest is
    `961cfe6ddb79939eff7f36209d632e060a3a0766b42fe67121f7aa35f1a27532`.
 
    The original bootstrap observation reported
    `lokomotifai/proofmark` as private, empty, size zero, zero branches, and
-   viewer permission `ADMIN`. The local checkout still had zero remotes and no
-   push occurred. A read-only ruleset lookup returned HTTP 403 with GitHub's
-   requirement to upgrade to Pro or make the repository public. The repository
-   therefore remains empty; do not make a first push without separately
-   resolving protection entitlement and authorizing the remote/push.
+   viewer permission `ADMIN`. A read-only ruleset lookup returned HTTP 403 with GitHub's
+   requirement to upgrade to Pro or make the repository public.
 
    The private-bootstrap evidence digest is SHA-256 over these exact
    newline-terminated fact lines, in order:
@@ -93,6 +90,13 @@ entry has inspected evidence.
        local_head=97b149e2e68179e7e275ce87c78fca63f8da2494
 
    Digest: `215fcef9ddb4fce9d979740fbf07c061ced0586696839a407641d8cfdd615782`.
+
+   On 2026-08-14 the owner authorized a private first push. The four owner-only
+   planning paths were removed from every reachable commit and Git object ref,
+   restored only as ignored mode-0600 local files, and independently checked as
+   absent from `git archive`. Remote `main` was then observed at
+   `44fc2ba6468698f3525a7259dddf73ac1d9923cb`; repository observation digest:
+   `36f59cfbb1c7f260dfafc9f5e42838a0e3d8daafd9b4edb3d98898d69b16bd98`.
 4. Preliminary screening completed 2026-08-13T20:50:44Z and found material
    conflicts in the former Proofmark name. The product owner selected PermitMark
    on 2026-08-14 after exact-name EUIPO/USPTO/WIPO observations returned no
@@ -106,8 +110,8 @@ entry has inspected evidence.
    similarity/common-law/territory/class/registrability recommendation for
    PermitMark before any public-name decision.
 
-Do not create a remote, release, registry entry, or public name claim before
-these decisions are recorded. The selected macOS-arm64-only private preview
+Do not create a release, registry entry, or public name claim before these
+decisions are recorded. The selected macOS-arm64-only private preview
 keeps every other target visibly unsupported and outside distribution; it does
 not authorize a public release.
 

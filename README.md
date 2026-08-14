@@ -8,11 +8,13 @@ a signed locally verifiable evidence link for each policy decision.
 PermitMark is the 2026-08-14 rename of the locally developed Proofmark working
 tree. The pre-rename implementation passed independent local technical gates,
 but those exact source and binary verdicts remain historical Proofmark evidence:
-they do not qualify the renamed PermitMark binary. PermitMark currently has no
-public release, published repository, package, notarized binary, compatibility
-claim, supported installation, or signed release candidate. Clean source gates,
-a fresh Developer ID candidate, and all invalidated independent release/security
-gates must pass again before those claims can be restored.
+they do not qualify the renamed PermitMark binary. PermitMark source is now in a
+private repository, and exact commit `44fc2ba6468698f3525a7259dddf73ac1d9923cb`
+has a local Developer ID signed macOS arm64 maker candidate with SHA-256
+`e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a`.
+Independent signed-WP11, revised synthetic WP-12, and independent WP-13 remain
+required. There is still no public release, notarized binary, compatibility
+claim, supported installation, or published package.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the
@@ -253,22 +255,22 @@ manifest. Real-work dogfood is permanently waived and unperformed.
 
 ## Repository and release status
 
-The canonical namespace is intended to be `github.com/lokomotifai/permitmark`.
-The organization has an empty private `lokomotifai/permitmark` bootstrap,
-renamed from `lokomotifai/proofmark` on 2026-08-13T21:58:45Z. This local
-repository has no remote. No
-push, CI dispatch, package upload, notarization, disclosure-address publication,
-or third-party data transfer is authorized by this source tree. One exact local
-Developer ID Application identity was separately approved and used for the
-private signed-candidate gate; that approval does not extend to release signing
-or any external action.
+The canonical namespace is `github.com/lokomotifai/permitmark`. Its private
+`main` branch was initialized from the history-redacted commit `44fc2ba` on
+2026-08-14. The four owner-only planning documents named in `.gitignore` are
+absent from the entire pushed history and remain local only. Pull-request and
+`main` source verification runs with read-only GitHub permissions; scheduled,
+release, and publishing workflows remain disabled. No package upload,
+notarization, disclosure-address publication, or third-party security transfer
+has occurred.
 
 Public implementation and authorization state lives in the
 [launch-readiness ledger](packaging/public-launch-status.json).
 The exact historical Proofmark Developer ID candidate passed signed WP-10,
 independent signed-WP11, revised synthetic WP-12, and independent WP-13. The
-rename invalidates those candidate-specific claims for PermitMark. The permanent
-real-work waiver and its accepted residual risk remain unchanged.
+rename invalidated those candidate-specific claims. The new PermitMark maker
+candidate passed signed WP-10; later independent stages remain pending. The
+permanent real-work waiver and its accepted residual risk remain unchanged.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md). The ordered external work and

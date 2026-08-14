@@ -2,32 +2,34 @@
   "schema_version": 1,
   "public_launch_status": "blocked",
   "technical_candidate": {
-    "status": "historical-invalidated-by-name-migration",
-    "product_name_at_observation": "Proofmark",
-    "replacement_product_name": "PermitMark",
-    "gate_source_commit": "eceb4ec7c7361e3efadd130b2f2e6b3a1e0ea1c6",
-    "candidate_source_commit": "988e07d2a2ab25831becaaa86721942a65d706de",
-    "candidate_sha256": "febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60",
-    "independent_verdict_sha256": "68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93",
-    "observed_at": "2026-08-13T17:23:25Z"
+    "status": "maker-wp10-pass-pending-independent",
+    "product_name_at_observation": "PermitMark",
+    "former_product_name": "Proofmark",
+    "gate_source_commit": "44fc2ba6468698f3525a7259dddf73ac1d9923cb",
+    "candidate_source_commit": "44fc2ba6468698f3525a7259dddf73ac1d9923cb",
+    "candidate_sha256": "e77a6bee66e5f8da83489586b1b4ddff2619f1123d4bfa0417a286a4d72fe40a",
+    "wp10_manifest_sha256": "665585f9cd75ed136ff963dd43f88dd4a009968f6425104510a43876d585e24e",
+    "signature_observation_sha256": "5f7bf6fc29990ce9bb3554383d51de1307a1dd080e2f9dcbbedf25a2bc0d0335",
+    "independent_verdict_sha256": null,
+    "observed_at": "2026-08-14T06:32:29Z"
   },
   "private_repository_bootstrap": {
-    "status": "observed",
+    "status": "pushed-private",
     "repository": "lokomotifai/permitmark",
     "url": "https://github.com/lokomotifai/permitmark",
     "renamed_from": "lokomotifai/proofmark",
     "rename_target": "lokomotifai/permitmark",
     "rename_status": "observed",
     "visibility": "private",
-    "empty": true,
-    "branch_count": 0,
-    "local_remote_configured": false,
-    "push_performed": false,
+    "empty": false,
+    "branch_count": 1,
+    "local_remote_configured": true,
+    "push_performed": true,
     "ruleset_status": "unavailable-http-403-upgrade-pro-or-public-required",
-    "local_head_at_observation": "df36db1d01fee289265a202c60ad70c50f18972f",
+    "local_head_at_observation": "44fc2ba6468698f3525a7259dddf73ac1d9923cb",
     "evidence": {
-      "digest": "961cfe6ddb79939eff7f36209d632e060a3a0766b42fe67121f7aa35f1a27532",
-      "observed_at": "2026-08-13T21:58:45Z"
+      "digest": "36f59cfbb1c7f260dfafc9f5e42838a0e3d8daafd9b4edb3d98898d69b16bd98",
+      "observed_at": "2026-08-14T06:56:55Z"
     }
   },
   "preliminary_trademark_screening": {
@@ -54,17 +56,14 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Commit the rename, produce a fresh PermitMark Developer ID candidate, and repeat every invalidated independent security and release gate before restoring a technical-candidate claim."
+      "next_action": "Run an independent signed-WP11 verification against exact candidate e77a6bee..., then bind revised synthetic WP-12 and independent WP-13 before restoring a technical-candidate claim."
     },
     {
       "id": "exact_candidate_live_claude_walkthrough",
-      "status": "observed",
-      "evidence": {
-        "digest": "d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e",
-        "observed_at": "2026-08-13T19:59:25Z"
-      },
+      "status": "unperformed",
+      "evidence": null,
       "requires_user": true,
-      "next_action": "Repeat only after an approved candidate change or reviewed Claude Code compatibility drift."
+      "next_action": "Repeat the bounded live Claude walkthrough on exact PermitMark candidate e77a6bee...; historical Proofmark live evidence is not transferable."
     },
     {
       "id": "public_support_scope",
@@ -91,7 +90,7 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Resolve private branch-protection entitlement or later public visibility, then separately authorize remote configuration, protected first push, and any public conversion."
+      "next_action": "The private source repository is pushed; resolve branch-protection entitlement and later authorize any public visibility conversion before calling it a public repository."
     },
     {
       "id": "trademark_clearance",

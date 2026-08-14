@@ -91,10 +91,11 @@ clipboard, remote service, unredacted stream, or original placeholder command.
 The exact pre-rename Proofmark Developer ID macOS arm64 technical candidate
 passed WP-13 and its historical verification is recorded in the
 [launch-readiness ledger](../packaging/public-launch-status.json).
-The rename changes the binary and identity domains, so PermitMark has not yet
-passed signed-candidate or independent release conformance. It is not a public
-or notarized release. The selected target remains macOS arm64 private technical
-preview only after requalification. Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
+The rename changes the binary and identity domains. PermitMark now has a signed
+WP-10 maker candidate, but it has not yet passed independent signed-WP11 or
+release conformance. It is not a public or notarized release. The selected
+target remains macOS arm64 private technical preview only after requalification.
+Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
 unsupported unsigned cross-built previews outside that scope and lack native
 WP-13 observations; third-party penetration testing also remains unperformed.
 Uninterrupted real-work
