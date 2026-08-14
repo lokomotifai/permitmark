@@ -173,9 +173,11 @@ passed independent notarized-WP11 plus revised synthetic WP-12. Package-specific
 independent WP-13 then passed at exact gate/packaging commit
 `593c39a0e00332d042342b6fb6aea628c9bc38c5`; verdict SHA-256 is
 `27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad`.
-The result remains a private technical candidate only: publication, registries,
-penetration testing, disclosure operation, legal approval, Windows signing,
-and non-arm64 native runs remain unperformed.
+The result remains a private technical candidate only: the source repository is
+public, while binary publication, registries, penetration testing, end-to-end
+external disclosure operation, Windows signing, and non-arm64 native runs
+remain unperformed. Current trademark and closed-contribution decisions are
+recorded separately in the launch ledger.
 
 With explicit authenticated-network approval, `make gate-wp13-live-claude`
 will pin both a fresh exact Developer ID PermitMark candidate and one reviewed Claude

@@ -1,11 +1,12 @@
 # Public release runbook
 
-PermitMark has an exact timestamped Developer ID macOS arm64 private technical
-candidate accepted by Apple's notarization service. Independent notarized-WP11,
-revised synthetic WP-12, and package-specific independent WP-13 passed against
-the same bytes and exact packaging commit. Nothing has been publicly launched,
-supported, or published. This runbook orders the remaining external
-work without granting authority to perform any of it. The
+PermitMark has a public source repository and an exact timestamped Developer ID
+macOS arm64 private technical candidate accepted by Apple's notarization
+service. Independent notarized-WP11, revised synthetic WP-12, and
+package-specific independent WP-13 passed against the same bytes and exact
+packaging commit. No binary release, supported installation, or package has
+been published. This runbook orders the remaining external work without
+granting authority to perform any of it. The
 machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
 to list every unresolved checkpoint. A blocked exit is expected until every
@@ -127,7 +128,11 @@ not authorize a public release.
    closed-contribution model. No CLA or acceptance mechanism applies while
    external contributions remain closed; reopen this checkpoint before any
    outside contribution can be accepted.
-2. Provide a private vulnerability-reporting route and test it end to end.
+2. GitHub Private Vulnerability Reporting is enabled at
+   `https://github.com/lokomotifai/permitmark/security/advisories/new`.
+   Complete an end-to-end synthetic report, maintainer response, and closure
+   from an account that is not a repository administrator during the approved
+   penetration test.
 3. Update `CLA.md`, `SECURITY.md`, `TRADEMARKS.md`, and the structured ledger
    only from inspected approvals and observations.
 
@@ -179,9 +184,75 @@ newline-terminated lines:
 
 Digest: `56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512`.
 
-The repository may remain private or absent while this phase is prepared. Do
-not invent a legal identity, mailbox, SLA, supported-version line, or acceptance
-mechanism.
+Public-repository conversion and hardening were observed after explicit
+product-owner approval on 2026-08-14. `main` has strict required `verify`, one
+approving review, stale-review dismissal, last-push approval, linear history,
+conversation resolution, and force-push/deletion denial. Actions defaults to
+read-only and cannot approve pull requests. Private Vulnerability Reporting,
+secret scanning, push protection, Dependabot security updates, and CodeQL for
+Go and Actions are enabled. The CodeQL flows and dismissals are documented in
+[`docs/codeql-triage.md`](codeql-triage.md). Administrator enforcement is
+intentionally false for the controlled launch sequence and is recorded rather
+than overstated.
+
+The public-repository evidence digest is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T13:35:43Z
+    repository=lokomotifai/permitmark
+    url=https://github.com/lokomotifai/permitmark
+    visibility=public
+    repository_http=200
+    default_branch=main
+    branch_protection_required_status=verify
+    branch_protection_strict=true
+    required_approving_reviews=1
+    dismiss_stale_reviews=true
+    require_last_push_approval=true
+    required_linear_history=true
+    allow_force_pushes=false
+    allow_deletions=false
+    required_conversation_resolution=true
+    admins_enforced=false-controlled-launch-bypass
+    workflow_default_permissions=read
+    workflow_can_approve_pull_requests=false
+    private_vulnerability_reporting=enabled
+    private_vulnerability_reporting_route_http=200-authenticated-or-login
+    private_vulnerability_reporting_admin_self_report=http-403-no-advisory-created
+    private_vulnerability_reporting_external_e2e=unperformed
+    secret_scanning=enabled
+    secret_scanning_push_protection=enabled
+    dependabot_security_updates=enabled
+    open_secret_scanning_alerts=0
+    open_dependabot_alerts=0
+    codeql_default_setup=configured
+    codeql_languages=actions,go
+    codeql_query_suite=extended
+    codeql_threat_model=remote_and_local
+    codeql_run_id=31804284725
+    codeql_run_conclusion=success
+    codeql_initial_open_alerts=75
+    codeql_dismissed_false_positive=51
+    codeql_dismissed_used_in_tests=24
+    codeql_open_alerts=0
+    draft_release_id=370570260
+    draft_release=true
+    draft_release_prerelease=true
+    draft_release_published=false
+    draft_release_asset_count=5
+    user_approved_public_visibility=true
+
+Digest: `2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3`.
+
+The repository administrator's deliberately synthetic attempt to self-report
+through Private Vulnerability Reporting returned HTTP 403 and created no
+advisory. GitHub does not allow that administrator to stand in for an outside
+reporter. The separate-account submission, maintainer response, and closure
+therefore remain unperformed and the `disclosure_route` checkpoint remains
+open for the independent penetration test.
+
+The source repository is public. Do not invent a legal identity, mailbox, SLA,
+supported-version line, or acceptance mechanism.
 
 ## Phase 3 — Independent security review
 
@@ -257,12 +328,17 @@ Digest: `1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2`.
 
 ## Phase 5 — Publish in dependency order
 
-1. Resolve the current private-repository protection entitlement before any
-   push: GitHub currently requires an organization-plan upgrade or later public
-   visibility for repository rulesets. Any public conversion still requires
-   explicit public-write approval. Separately authorize remote configuration,
-   default branch, protections, and the first push.
-2. Inspect the pushed commit and enable only the approved CI workflows.
+1. Completed after explicit product-owner approval: convert
+   `lokomotifai/permitmark` to public visibility, preserve `main`, and inspect
+   the public source surface.
+2. Completed: protect `main` with strict required `verify`, one approving
+   review, stale-review dismissal, last-push approval, linear history,
+   conversation resolution, and force-push/deletion denial. GitHub Actions has
+   read-only default permissions and cannot approve pull requests. Secret
+   scanning, push protection, Dependabot security updates, Private
+   Vulnerability Reporting, and CodeQL default setup for Go and Actions are
+   enabled. Administrator bypass remains available only for the controlled
+   launch sequence and must not be mistaken for universal enforcement.
 3. Create the GitHub release from the exact approved archive set with checksums,
    SPDX SBOMs, provenance, limitations, and residual-risk wording.
 4. Install the published artifact through the documented path and re-observe

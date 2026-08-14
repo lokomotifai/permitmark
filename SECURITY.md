@@ -1,23 +1,28 @@
 # Security policy
 
-PermitMark is a security-sensitive project under local development. It has no
-public release, supported-version line, public repository, or approved public
-security mailbox. Do not treat this source snapshot as a security control for
-production credentials.
+PermitMark is a security-sensitive project under local development. Its source
+repository is public, but it has no public binary release, supported-version
+line, or supported installation. Do not treat this source snapshot as a
+security control for production credentials.
 
-## Reporting before public launch
+## Reporting a vulnerability
 
 Do not place a suspected vulnerability, secret, exploit transcript, private
 project content, or proof-of-concept containing live data in a public issue. The
-repository owner should preserve the report locally and coordinate through an
-already established private channel with an authorized maintainer. This file
-does not invent or imply a public contact route.
+approved private route is GitHub Private Vulnerability Reporting:
 
-Publication remains blocked until a disclosure address or private reporting
-mechanism is explicitly approved, tested end to end, and recorded in the
-[launch-readiness ledger](packaging/public-launch-status.json).
-After that checkpoint, this section must name the observed route and supported
-versions before public contributions or releases are enabled.
+<https://github.com/lokomotifai/permitmark/security/advisories/new>
+
+Use synthetic data wherever possible. GitHub repository administrators cannot
+act as an outside reporter through this route, so its external-report and
+maintainer-close path remains scheduled for the independent penetration test.
+Private Vulnerability Reporting is enabled; that pending end-to-end observation
+is recorded separately and is not represented here as completed.
+
+Public binary release remains blocked until the reporting path is tested end to
+end by a separate reporter and recorded in the
+[launch-readiness ledger](packaging/public-launch-status.json), alongside the
+remaining release checkpoints.
 
 ## Coordinated handling process
 

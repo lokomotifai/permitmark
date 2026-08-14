@@ -17,8 +17,9 @@ bytes. Candidate-specific release evidence is recorded in the checked-in
 launch-readiness ledger; this README does not itself grant publication or
 support status.
 
-PermitMark therefore has a notarized macOS arm64 private technical candidate.
-There is still no public release, supported installation, or published package.
+PermitMark therefore has a public source repository and a notarized macOS
+arm64 private technical candidate. There is still no public binary release,
+supported installation, or published package.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. Notarization does not turn that scope into
@@ -190,7 +191,7 @@ remain unpublished previews until their native requirements are observed:
 
 | Target | Local artifact | Native observation | Current label |
 |---|---|---|---|
-| macOS arm64 | Developer ID maker candidate; final archive pending | PermitMark Keychain/IPC/hook/dashboard behavior passed the exact signed maker harness; independent requalification is pending | Selected private technical-preview target, not yet independently qualified |
+| macOS arm64 | Timestamped Developer ID and Apple-notarized archive held in an unpublished draft | Exact candidate passed PermitMark Keychain/IPC/hook/dashboard behavior plus independent notarized WP-11 and package-specific WP-13 | Selected independently qualified private technical-preview target; not publicly released or supported |
 | macOS amd64 | cgo-free cross-build and archive | Unperformed on native amd64 | Unsupported cross-built preview |
 | Linux amd64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |
 | Linux arm64 | cgo-free cross-build and archive | GNOME/alternative Secret Service unperformed | Unsupported cross-built preview |

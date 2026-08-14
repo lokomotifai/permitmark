@@ -66,6 +66,63 @@
       "observed_at": "2026-08-14T12:52:25Z"
     }
   },
+  "public_repository_observation": {
+    "status": "public-hardened-source-repository",
+    "repository": "lokomotifai/permitmark",
+    "url": "https://github.com/lokomotifai/permitmark",
+    "visibility": "public",
+    "repository_http": 200,
+    "default_branch": "main",
+    "branch_protection": {
+      "required_status": "verify",
+      "strict": true,
+      "required_approving_reviews": 1,
+      "dismiss_stale_reviews": true,
+      "require_last_push_approval": true,
+      "required_linear_history": true,
+      "allow_force_pushes": false,
+      "allow_deletions": false,
+      "required_conversation_resolution": true,
+      "admins_enforced": false
+    },
+    "actions": {
+      "default_workflow_permissions": "read",
+      "can_approve_pull_requests": false
+    },
+    "security": {
+      "private_vulnerability_reporting": true,
+      "external_disclosure_e2e": "unperformed",
+      "secret_scanning": true,
+      "push_protection": true,
+      "dependabot_security_updates": true,
+      "open_secret_scanning_alerts": 0,
+      "open_dependabot_alerts": 0,
+      "codeql_default_setup": "configured",
+      "codeql_languages": [
+        "actions",
+        "go"
+      ],
+      "codeql_query_suite": "extended",
+      "codeql_threat_model": "remote_and_local",
+      "codeql_run_id": 31804284725,
+      "codeql_run_conclusion": "success",
+      "codeql_initial_open_alerts": 75,
+      "codeql_dismissed_false_positive": 51,
+      "codeql_dismissed_used_in_tests": 24,
+      "codeql_open_alerts": 0
+    },
+    "draft_release": {
+      "id": 370570260,
+      "draft": true,
+      "prerelease": true,
+      "published": false,
+      "asset_count": 5
+    },
+    "evidence": {
+      "digest": "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3",
+      "observed_at": "2026-08-14T13:35:43Z"
+    }
+  },
   "preliminary_trademark_screening": {
     "status": "permitmark-owner-attested-cleared-for-current-public-use",
     "selected_name": "PermitMark",
@@ -127,10 +184,13 @@
     },
     {
       "id": "public_repository",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3",
+        "observed_at": "2026-08-14T13:35:43Z"
+      },
       "requires_user": true,
-      "next_action": "The private source repository is pushed; resolve branch-protection entitlement and later authorize any public visibility conversion before calling it a public repository."
+      "next_action": "Reopen if visibility, default branch, protection rules, security settings, repository ownership, or external-contribution policy changes."
     },
     {
       "id": "trademark_clearance",
@@ -147,7 +207,7 @@
       "status": "unperformed",
       "evidence": null,
       "requires_user": true,
-      "next_action": "Provide and test an approved private vulnerability-reporting route."
+      "next_action": "GitHub Private Vulnerability Reporting is enabled; complete a synthetic submission, maintainer response, and closure from a separate external/pentest account."
     },
     {
       "id": "cla_legal_approval",

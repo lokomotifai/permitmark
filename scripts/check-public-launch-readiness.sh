@@ -62,6 +62,48 @@ jq -e '
   .private_repository_security.disclosure_route_checkpoint_satisfied == false and
   .private_repository_security.evidence.digest == "56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512" and
   .private_repository_security.evidence.observed_at == "2026-08-14T12:52:25Z" and
+  .public_repository_observation.status == "public-hardened-source-repository" and
+  .public_repository_observation.repository == "lokomotifai/permitmark" and
+  .public_repository_observation.url == "https://github.com/lokomotifai/permitmark" and
+  .public_repository_observation.visibility == "public" and
+  .public_repository_observation.repository_http == 200 and
+  .public_repository_observation.default_branch == "main" and
+  .public_repository_observation.branch_protection.required_status == "verify" and
+  .public_repository_observation.branch_protection.strict == true and
+  .public_repository_observation.branch_protection.required_approving_reviews == 1 and
+  .public_repository_observation.branch_protection.dismiss_stale_reviews == true and
+  .public_repository_observation.branch_protection.require_last_push_approval == true and
+  .public_repository_observation.branch_protection.required_linear_history == true and
+  .public_repository_observation.branch_protection.allow_force_pushes == false and
+  .public_repository_observation.branch_protection.allow_deletions == false and
+  .public_repository_observation.branch_protection.required_conversation_resolution == true and
+  .public_repository_observation.branch_protection.admins_enforced == false and
+  .public_repository_observation.actions.default_workflow_permissions == "read" and
+  .public_repository_observation.actions.can_approve_pull_requests == false and
+  .public_repository_observation.security.private_vulnerability_reporting == true and
+  .public_repository_observation.security.external_disclosure_e2e == "unperformed" and
+  .public_repository_observation.security.secret_scanning == true and
+  .public_repository_observation.security.push_protection == true and
+  .public_repository_observation.security.dependabot_security_updates == true and
+  .public_repository_observation.security.open_secret_scanning_alerts == 0 and
+  .public_repository_observation.security.open_dependabot_alerts == 0 and
+  .public_repository_observation.security.codeql_default_setup == "configured" and
+  .public_repository_observation.security.codeql_languages == ["actions", "go"] and
+  .public_repository_observation.security.codeql_query_suite == "extended" and
+  .public_repository_observation.security.codeql_threat_model == "remote_and_local" and
+  .public_repository_observation.security.codeql_run_id == 31804284725 and
+  .public_repository_observation.security.codeql_run_conclusion == "success" and
+  .public_repository_observation.security.codeql_initial_open_alerts == 75 and
+  .public_repository_observation.security.codeql_dismissed_false_positive == 51 and
+  .public_repository_observation.security.codeql_dismissed_used_in_tests == 24 and
+  .public_repository_observation.security.codeql_open_alerts == 0 and
+  .public_repository_observation.draft_release.id == 370570260 and
+  .public_repository_observation.draft_release.draft == true and
+  .public_repository_observation.draft_release.prerelease == true and
+  .public_repository_observation.draft_release.published == false and
+  .public_repository_observation.draft_release.asset_count == 5 and
+  .public_repository_observation.evidence.digest == "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3" and
+  .public_repository_observation.evidence.observed_at == "2026-08-14T13:35:43Z" and
   .preliminary_trademark_screening.status == "permitmark-owner-attested-cleared-for-current-public-use" and
   .preliminary_trademark_screening.selected_name == "PermitMark" and
   .preliminary_trademark_screening.former_name == "Proofmark" and
@@ -104,6 +146,10 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "e3a0252be025d53c090651b30f835d8372f1ff24cf8737aeb677ee0bd6251499" and
     .evidence.observed_at == "2026-08-14T13:05:07Z") and
+  (.checkpoints[] | select(.id == "public_repository") |
+    .status == "observed" and
+    .evidence.digest == "2b309badb9081cb34776d32f40a1c53e84b14b7293f8fcc58985211d010cf5e3" and
+    .evidence.observed_at == "2026-08-14T13:35:43Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([
