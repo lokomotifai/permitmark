@@ -12,9 +12,15 @@ they do not qualify the renamed PermitMark binary. PermitMark source is now in a
 private repository, and exact commit `6210186e73794e306d990b7b66fffdf728e40410`
 has a local Developer ID signed macOS arm64 maker candidate with SHA-256
 `ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`.
-Independent signed-WP11, revised synthetic WP-12, and independent WP-13 remain
-required. There is still no public release, notarized binary, compatibility
-claim, supported installation, or published package.
+That exact candidate also passed the bounded synthetic authenticated Claude Code
+`2.1.231` allow/ask/deny walkthrough; its private manifest SHA-256 is
+`bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
+Independent signed-WP11 passed with zero unresolved findings; its private
+verdict SHA-256 is
+`f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
+Revised synthetic WP-12 and independent WP-13 remain required. There is still
+no public release, notarized binary, supported installation, or published
+package.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the

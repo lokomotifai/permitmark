@@ -16,8 +16,8 @@ test -z "$(git remote)"
 : "${WP13_INSTALL_MAKER_MANIFEST:?WP13_INSTALL_MAKER_MANIFEST must name the WP-13 maker manifest}"
 : "${WP13_INSTALL_WP12_MANIFEST:?WP13_INSTALL_WP12_MANIFEST must name the revised WP-12 manifest}"
 
-candidate_commit=988e07d2a2ab25831becaaa86721942a65d706de
-candidate_digest=febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60
+candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
+candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
 wp12_manifest_digest=868f3aa796be370e2ee879d8e63366ccf0f147bf0cf91e3462cb88a39ea59731
 for permitmark_input in \
 	"$WP13_INSTALL_CANDIDATE" \

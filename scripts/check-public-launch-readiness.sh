@@ -11,7 +11,7 @@ command -v jq >/dev/null 2>&1
 jq -e '
   .schema_version == 1 and
   (.public_launch_status == "blocked" or .public_launch_status == "ready") and
-  .technical_candidate.status == "maker-wp10-pass-pending-independent" and
+  .technical_candidate.status == "independent-wp11-pass-pending-wp12-wp13" and
   .technical_candidate.product_name_at_observation == "PermitMark" and
   .technical_candidate.former_product_name == "Proofmark" and
   .technical_candidate.gate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
@@ -20,7 +20,7 @@ jq -e '
   .technical_candidate.wp10_manifest_sha256 == "318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810" and
   .technical_candidate.signature_observation_sha256 == "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14" and
   .technical_candidate.native_exact_candidate_install_sha256 == "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530" and
-  .technical_candidate.independent_verdict_sha256 == null and
+  .technical_candidate.independent_verdict_sha256 == "f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2" and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
   .private_repository_bootstrap.status == "pushed-private" and
   .private_repository_bootstrap.repository == "lokomotifai/permitmark" and
@@ -51,6 +51,10 @@ jq -e '
   .preliminary_trademark_screening.report == "docs/trademark-screening.md" and
   .preliminary_trademark_screening.evidence.digest == null and
   .preliminary_trademark_screening.evidence.observed_at == "2026-08-14" and
+  (.checkpoints[] | select(.id == "exact_candidate_live_claude_walkthrough") |
+    .status == "observed" and
+    .evidence.digest == "bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765" and
+    .evidence.observed_at == "2026-08-14T08:01:16Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([

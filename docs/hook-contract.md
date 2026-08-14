@@ -29,9 +29,15 @@ and cleanup. Manifest SHA-256 is
 `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
 This supplementary maker observation does not rewrite D-059 or claim general
 forward compatibility. The PermitMark rename changes the command and hook
-outputs, so these live observations are historical and must be repeated before
-a PermitMark compatibility claim; later Claude drift must also be reviewed and
-repinned.
+outputs, so the observation was not transferable. The explicitly approved
+PermitMark rerun passed on 2026-08-14 against exact signed candidate SHA-256
+`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`
+with the same pinned Claude Code binary. Its private manifest SHA-256 is
+`bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
+It observed allow, one UI-approved ask, deny-without-child, sequence 3 with
+anchor match, IPv4 loopback, five-form zero leakage, and owned cleanup. This is
+exact-candidate maker compatibility evidence only; later Claude drift must be
+reviewed and repinned.
 
 The repository contains a non-production synthetic observer at
 `test/integration/hookprobe` and a preparation-only launcher at

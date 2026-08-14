@@ -20,28 +20,26 @@ Every technical handoff must retain these facts:
 
 ## Revised WP-12 qualification
 
-The official gate is `make gate-wp12-synthetic`. The exact values below are the
-historical Proofmark qualification. They do not qualify the renamed PermitMark
-binary and must be replaced by fresh signed-WP10 and independent signed-WP11
-evidence:
+The official gate is `make gate-wp12-synthetic`. The current PermitMark inputs
+are:
 
 - candidate source commit:
-  `988e07d2a2ab25831becaaa86721942a65d706de`;
+  `6210186e73794e306d990b7b66fffdf728e40410`;
 - candidate binary SHA-256:
-  `febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
+  `ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
 - embedded leaf SHA-256:
   `97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a`;
 - Team ID: `FF83T227P2`;
 - signed-WP10 manifest SHA-256:
-  `6e311bb12ab8295039059841a94f34b263eea22f3f7d83e038091d82e4a19995`;
+  `318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810`;
 - independent signed-WP11 verdict SHA-256:
-  `24be790a4f0e089b6b16cc7441ef4f06e8cd65483a91f99d61cda4f298fab21f`.
+  `f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
 
 Run it outside filesystem sandboxing on native Darwin arm64 with network-disabled
 Go caches:
 
 ```sh
-WP12_SYNTHETIC_CANDIDATE=/absolute/private/proofmark \
+WP12_SYNTHETIC_CANDIDATE=/absolute/private/permitmark \
 WP12_SYNTHETIC_WP10_MANIFEST=/absolute/private/wp10-signed-manifest.txt \
 WP12_SYNTHETIC_WP11_VERDICT=/absolute/private/wp11-signed-independent-verdict.txt \
 GOMODCACHE=/absolute/reviewed/module-cache \
@@ -80,7 +78,8 @@ the observed chain head is
 `66f1a12f2c5cce1639f9d87f0e1e7f407eddad6053ad0c0f4c4819207b22820d`.
 The run recorded 20 allow, 20 ask, 20 deny, sequence 60, anchor match, unchanged
 candidate bytes, zero artifact matches, and complete Keychain/state/broker
-cleanup. PermitMark WP-12 is pending requalification.
+cleanup. PermitMark WP-12 is pending requalification against the current inputs
+listed above.
 
 ## Legacy exercises
 

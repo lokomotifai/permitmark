@@ -9,6 +9,16 @@ the private WP-10 manifest SHA-256 is
 This is maker evidence, not an independent verdict, public release, or
 notarized artifact.
 
+Independent signed-WP11 requalification passed on 2026-08-14 with zero
+unresolved findings. Its private mode-0600 verdict SHA-256 is
+`f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
+The independent source-gate manifest SHA-256 is
+`6d2cdbb8ecdebae17a524766d4e1bed945619339530f39c7e187274d57ba4194`;
+the exact signed clean-user install observation SHA-256 is
+`e4443ab9ccaa1dbd6f8fd05f1c851e72701c4e81ed98e9cb674219efafb20ec2`.
+This qualifies WP-11 only; WP-12, WP-13, notarization, and publication remain
+separate gates.
+
 The signing gate uses the exact explicitly approved
 Developer ID Application identity, selected by its SHA-1 identity hash because
 the login Keychain currently contains two certificates with the same display

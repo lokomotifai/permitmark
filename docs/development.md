@@ -181,9 +181,15 @@ dashboard, scans raw and four Base64 forms, and removes only its owned
 Keychain/state/process/transcript resources. The 2026-08-13 maker run passed on
 Claude Code `2.1.231`; manifest SHA-256 is
 `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
-It is not an independent verifier verdict. The recorded run used the former
-Proofmark candidate and cannot satisfy the PermitMark gate; it must be
-reapproved and repeated after the new candidate exists.
+That historical run used the former Proofmark candidate. The separately
+approved PermitMark rerun passed on 2026-08-14 against exact candidate SHA-256
+`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
+its private manifest SHA-256 is
+`bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
+It observed one allow, one UI-approved ask, deny-without-child, sequence 3 with
+anchor match, an IPv4-loopback dashboard, five-form zero leakage, and complete
+owned Keychain/state/process/transcript cleanup. It remains maker evidence, not
+an independent WP-11 or WP-13 verdict.
 
 The WP-09 gate runs with Go module access disabled, starts a real IPv4 loopback
 listener, exercises the complete GET/HEAD and write-method rejection matrix,
