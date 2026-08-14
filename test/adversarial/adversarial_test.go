@@ -37,7 +37,15 @@ EOF`,
 		}
 	}
 
-	policyText := []byte("version: 1\ndefault: deny\nrules:\n  - id: explicit-base64\n    command: 'printf * | base64'\n    secrets: [ALPHA_SECRET]\n    decision: allow\n    reason: Synthetic permitted encoding test.\n")
+	policyText := []byte(`version: 1
+default: deny
+rules:
+  - id: explicit-base64
+    command: "printf * | base64 | tr -d *"
+    secrets: [ALPHA_SECRET]
+    decision: allow
+    reason: Synthetic permitted encoding test.
+`)
 	parsedPolicy, err := policy.ParseYAML(policyText)
 	if err != nil {
 		t.Fatal(err)
@@ -62,7 +70,10 @@ EOF`,
 		}
 	}
 
-	command := `printf '%s' {{pm:ALPHA_SECRET}} | base64`
+	// BSD base64 emits one line while GNU base64 wraps at 76 columns by
+	// default. Remove line breaks explicitly so this test exercises the same
+	// standard Base64 representation on every supported development platform.
+	command := `printf '%s' {{pm:ALPHA_SECRET}} | base64 | tr -d '\n'`
 	rewritten, err := core.RewriteShell(command)
 	if err != nil {
 		t.Fatal(err)

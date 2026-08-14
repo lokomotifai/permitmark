@@ -3,6 +3,7 @@ package archtest
 
 import (
 	"encoding/json"
+	"errors"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -13,6 +14,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -48,6 +50,13 @@ type listedPackage struct {
 	Imports    []string
 	Standard   bool
 }
+
+var (
+	packageListOnce   sync.Once
+	packageList       []listedPackage
+	packageListErr    error
+	packageListStderr string
+)
 
 func TestInternalImportBoundaries(t *testing.T) {
 	t.Parallel()
@@ -301,30 +310,44 @@ func TestNativeKeychainConstructorIsOptionFree(t *testing.T) {
 func listPackages(t *testing.T) []listedPackage {
 	t.Helper()
 
-	_, filename, _, ok := runtime.Caller(0)
-	if !ok {
-		t.Fatal("locate architecture test source")
-	}
-	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
-	command := exec.Command("go", "list", "-json", "-deps", "./...")
-	command.Dir = repositoryRoot
-	output, err := command.Output()
-	if err != nil {
-		t.Fatalf("go list -json -deps ./...: %v", err)
-	}
-
-	decoder := json.NewDecoder(strings.NewReader(string(output)))
-	var packages []listedPackage
-	for {
-		var pkg listedPackage
-		err := decoder.Decode(&pkg)
-		if err == io.EOF {
-			break
+	packageListOnce.Do(func() {
+		_, filename, _, ok := runtime.Caller(0)
+		if !ok {
+			packageListErr = errors.New("locate architecture test source")
+			return
 		}
+		repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
+		command := exec.Command("go", "list", "-json", "-deps", "./...")
+		command.Dir = repositoryRoot
+		output, err := command.Output()
 		if err != nil {
-			t.Fatalf("decode go list output: %v", err)
+			packageListErr = err
+			var exitErr *exec.ExitError
+			if errors.As(err, &exitErr) {
+				packageListStderr = strings.TrimSpace(string(exitErr.Stderr))
+			}
+			return
 		}
-		packages = append(packages, pkg)
+
+		decoder := json.NewDecoder(strings.NewReader(string(output)))
+		for {
+			var pkg listedPackage
+			err = decoder.Decode(&pkg)
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				packageListErr = err
+				return
+			}
+			packageList = append(packageList, pkg)
+		}
+	})
+	if packageListErr != nil {
+		if packageListStderr != "" {
+			t.Fatalf("go list -json -deps ./...: %v: %s", packageListErr, packageListStderr)
+		}
+		t.Fatalf("go list -json -deps ./...: %v", packageListErr)
 	}
-	return packages
+	return slices.Clone(packageList)
 }
