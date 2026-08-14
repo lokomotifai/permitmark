@@ -11,14 +11,15 @@ fi
 test "$(go env GOOS)" = darwin
 test "$(go env GOARCH)" = arm64
 test -z "$(git remote)"
-: "${WP13_INSTALL_CANDIDATE:?WP13_INSTALL_CANDIDATE must name the exact signed candidate}"
-: "${WP13_INSTALL_SIGNED_RELEASE_MANIFEST:?WP13_INSTALL_SIGNED_RELEASE_MANIFEST must name the signed release manifest}"
+: "${WP13_INSTALL_CANDIDATE:?WP13_INSTALL_CANDIDATE must name the exact notarized candidate}"
+: "${WP13_INSTALL_SIGNED_RELEASE_MANIFEST:?WP13_INSTALL_SIGNED_RELEASE_MANIFEST must name the notarized release manifest}"
 : "${WP13_INSTALL_MAKER_MANIFEST:?WP13_INSTALL_MAKER_MANIFEST must name the WP-13 maker manifest}"
 : "${WP13_INSTALL_WP12_MANIFEST:?WP13_INSTALL_WP12_MANIFEST must name the revised WP-12 manifest}"
 
 candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
-candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
-wp12_manifest_digest=cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638
+candidate_digest=0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad
+wp12_manifest_digest=4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70
+submission_id=8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92
 for permitmark_input in \
 	"$WP13_INSTALL_CANDIDATE" \
 	"$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" \
@@ -32,10 +33,11 @@ test "$(stat -f '%Lp' "$WP13_INSTALL_MAKER_MANIFEST")" = 600
 test "$(stat -f '%Lp' "$WP13_INSTALL_WP12_MANIFEST")" = 600
 test "$(shasum -a 256 "$WP13_INSTALL_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
 test "$(shasum -a 256 "$WP13_INSTALL_WP12_MANIFEST" | awk '{print $1}')" = "$wp12_manifest_digest"
-grep -Fx 'kind=permitmark-signed-release-candidate-v1' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'kind=permitmark-notarized-release-candidate-v1' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "commit=$candidate_commit" "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
-grep -Fx 'verdict=WP-13 SIGNED RELEASE BUNDLE PASS; UNPUBLISHED; NOT NOTARIZED' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx "notarization=PASS;Accepted;submission_id=$submission_id" "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
+grep -Fx 'verdict=WP-13 NOTARIZED RELEASE BUNDLE PASS; UNPUBLISHED' "$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" >/dev/null
 grep -Fx 'kind=permitmark-wp13-release-candidate-maker-v1' "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
 grep -Fx "candidate_source_commit=$candidate_commit" "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
 grep -Fx "candidate_binary_sha256=$candidate_digest" "$WP13_INSTALL_MAKER_MANIFEST" >/dev/null
@@ -157,15 +159,17 @@ gate_log_digest=$(shasum -a 256 "$log" | awk '{print $1}')
 	printf 'candidate_binary_sha256=%s\n' "$candidate_digest"
 	printf 'tracked_and_untracked_tree=clean\n'
 	printf 'network=disabled\n'
-	printf 'signed_release_manifest_sha256=%s\n' "$signed_release_manifest_digest"
+	printf 'notarized_release_manifest_sha256=%s\n' "$signed_release_manifest_digest"
 	printf 'maker_manifest_sha256=%s\n' "$maker_manifest_digest"
 	printf 'wp12_synthetic_manifest_sha256=%s\n' "$wp12_manifest_digest"
 	printf 'handoff_sha256=%s\n' "$handoff_digest"
-	printf 'install=PASS;private_copy_exact_signed_binary\n'
+	printf 'install=PASS;private_copy_exact_notarized_binary\n'
 	printf 'allow_ask_deny=PASS;production_hooks;ask_ticket_explicitly_executed_without_live_claude_ui\n'
 	printf 'verify=PASS;sequence=3;anchor_match=true\n'
 	printf 'dashboard=PASS;native_ipv4_loopback\n'
 	printf 'artifact_scan=PASS;raw_and_four_base64_forms\n'
+	printf 'notarization=PASS;Accepted;submission_id=%s\n' "$submission_id"
+	printf 'stapling=NOT_APPLICABLE;standalone_binary_ticket_cannot_be_stapled\n'
 	printf 'keychain_state_process_cleanup=PASS\n'
 	printf 'helper_binary_sha256=%s\n' "$helper_digest"
 	printf 'install_observation_sha256=%s\n' "$observation_digest"
