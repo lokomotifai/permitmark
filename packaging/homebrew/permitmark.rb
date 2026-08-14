@@ -1,27 +1,19 @@
-# Local unpublished metadata draft. The .invalid URLs and zero digests are
-# deliberate non-installable placeholders until Checkpoint C authorizes real
-# release coordinates and checksums.
-class PermitMark < Formula
-  desc "Local governed secret access with verifiable evidence"
-  homepage "https://example.invalid/lokomotifai/permitmark"
+cask "permitmark" do
   version "0.1.0-preview.0"
-  license "Apache-2.0"
+  sha256 "2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6"
 
-  on_arm do
-    url "https://example.invalid/lokomotifai/permitmark/releases/download/v0.1.0-preview.0/permitmark_0.1.0-preview.0_darwin_arm64.tar.gz"
-    sha256 "0000000000000000000000000000000000000000000000000000000000000000"
-  end
+  url "https://github.com/lokomotifai/permitmark/releases/download/v#{version}/permitmark_#{version}_darwin_arm64.tar.gz"
+  name "PermitMark"
+  desc "Local governed secret access with verifiable evidence"
+  homepage "https://github.com/lokomotifai/permitmark"
 
-  on_intel do
-    url "https://example.invalid/lokomotifai/permitmark/releases/download/v0.1.0-preview.0/permitmark_0.1.0-preview.0_darwin_amd64.tar.gz"
-    sha256 "0000000000000000000000000000000000000000000000000000000000000000"
-  end
+  depends_on arch: :arm64
 
-  def install
-    odie "unpublished PermitMark preview metadata cannot install"
-  end
+  binary "permitmark"
 
-  test do
-    assert false, "unpublished PermitMark preview metadata cannot test an install"
-  end
+  caveats <<~EOS
+    PermitMark #{version} is a macOS arm64 technical preview, not a stable
+    release. The independent penetration test is temporarily deferred; use
+    synthetic or non-critical workloads and review the release notes before use.
+  EOS
 end

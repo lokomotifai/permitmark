@@ -97,6 +97,25 @@ There is deliberately no command that prints or exports a managed value. Hook,
 executor, and broker subcommands are integration surfaces and remain hidden from
 short public help.
 
+## Install the macOS arm64 technical preview
+
+PermitMark `v0.1.0-preview.0` is signed, Apple-notarized, and available through
+the organization-owned public Homebrew tap:
+
+    brew install --cask lokomotifai/tap/permitmark
+    permitmark --version
+
+The Cask pins the exact published archive SHA-256. This is not a stable release
+or a stable-support claim. The independent penetration test is temporarily
+deferred; use synthetic or non-critical workloads and review the
+[release notes](https://github.com/lokomotifai/permitmark/releases/tag/v0.1.0-preview.0)
+before use. Windows, Linux, and macOS amd64 binaries are not distributed by this
+preview.
+
+Uninstall with:
+
+    brew uninstall --cask permitmark
+
 ## Install-independent quick start
 
 This walkthrough builds the current source tree and uses only a generated

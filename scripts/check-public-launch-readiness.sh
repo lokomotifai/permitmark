@@ -127,6 +127,51 @@ jq -e '
   .penetration_test_decision.residual_security_risk == "accepted-for-preview" and
   .penetration_test_decision.evidence.digest == "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12" and
   .penetration_test_decision.evidence.observed_at == "2026-08-14T13:58:46Z" and
+  .public_github_release.status == "published-prerelease-macos-arm64" and
+  .public_github_release.repository == "lokomotifai/permitmark" and
+  .public_github_release.release_id == 370570260 and
+  .public_github_release.url == "https://github.com/lokomotifai/permitmark/releases/tag/v0.1.0-preview.0" and
+  .public_github_release.tag == "v0.1.0-preview.0" and
+  .public_github_release.tag_target == "6210186e73794e306d990b7b66fffdf728e40410" and
+  .public_github_release.draft == false and
+  .public_github_release.prerelease == true and
+  .public_github_release.published_at == "2026-08-14T14:06:31Z" and
+  .public_github_release.asset_count == 5 and
+  .public_github_release.archive_sha256 == "2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6" and
+  .public_github_release.candidate_sha256 == "0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad" and
+  .public_github_release.anonymous_download_http == 200 and
+  .public_github_release.strict_codesign == true and
+  .public_github_release.clean_user_install == "PASS;allow_ask_deny;sequence=3;anchor_match=true;cleanup=PASS" and
+  .public_github_release.evidence.digest == "a027705f021afad1512c5e9fd8533279c35aebea7071cd6b3c3a7dabec4c429b" and
+  .public_github_release.evidence.observed_at == "2026-08-14T14:11:58Z" and
+  .homebrew_submission_observation.status == "public-custom-tap-install-cycle-pass" and
+  .homebrew_submission_observation.repository == "lokomotifai/homebrew-tap" and
+  .homebrew_submission_observation.url == "https://github.com/lokomotifai/homebrew-tap" and
+  .homebrew_submission_observation.visibility == "public" and
+  .homebrew_submission_observation.default_branch == "main" and
+  .homebrew_submission_observation.tap_commit == "8a2690ebd66ef036a1c4225922190e5022bd51b8" and
+  .homebrew_submission_observation.cask == "lokomotifai/tap/permitmark" and
+  .homebrew_submission_observation.version == "0.1.0-preview.0" and
+  .homebrew_submission_observation.architecture == "arm64-only" and
+  .homebrew_submission_observation.archive_sha256 == "2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6" and
+  .homebrew_submission_observation.installed_binary_sha256 == "0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad" and
+  .homebrew_submission_observation.strict_audit == true and
+  .homebrew_submission_observation.install == "PASS" and
+  .homebrew_submission_observation.strict_codesign == true and
+  .homebrew_submission_observation.uninstall_cleanup == true and
+  .homebrew_submission_observation.security.secret_scanning == true and
+  .homebrew_submission_observation.security.push_protection == true and
+  .homebrew_submission_observation.security.dependabot_security_updates == true and
+  .homebrew_submission_observation.security.open_secret_scanning_alerts == 0 and
+  .homebrew_submission_observation.security.open_dependabot_alerts == 0 and
+  .homebrew_submission_observation.security.actions_default_workflow_permissions == "read" and
+  .homebrew_submission_observation.security.actions_can_approve_pull_requests == false and
+  .homebrew_submission_observation.security.main_linear_history == true and
+  .homebrew_submission_observation.security.main_allow_force_pushes == false and
+  .homebrew_submission_observation.security.main_allow_deletions == false and
+  .homebrew_submission_observation.security.main_required_conversation_resolution == true and
+  .homebrew_submission_observation.evidence.digest == "1b6debb3b74bb873dbf9c863d3ad7f2b429f4611ef566fbbed6131cd5f7becfc" and
+  .homebrew_submission_observation.evidence.observed_at == "2026-08-14T14:16:05Z" and
   .preliminary_trademark_screening.status == "permitmark-owner-attested-cleared-for-current-public-use" and
   .preliminary_trademark_screening.selected_name == "PermitMark" and
   .preliminary_trademark_screening.former_name == "Proofmark" and
@@ -181,6 +226,14 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "fe8f582c7d4f923c04ac89c77edb47bb608456e87b328a7328e55fb4dea38e12" and
     .evidence.observed_at == "2026-08-14T13:58:46Z") and
+  (.checkpoints[] | select(.id == "github_release") |
+    .status == "observed" and
+    .evidence.digest == "a027705f021afad1512c5e9fd8533279c35aebea7071cd6b3c3a7dabec4c429b" and
+    .evidence.observed_at == "2026-08-14T14:11:58Z") and
+  (.checkpoints[] | select(.id == "homebrew_submission") |
+    .status == "observed" and
+    .evidence.digest == "1b6debb3b74bb873dbf9c863d3ad7f2b429f4611ef566fbbed6131cd5f7becfc" and
+    .evidence.observed_at == "2026-08-14T14:16:05Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([

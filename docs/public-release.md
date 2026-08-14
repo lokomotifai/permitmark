@@ -383,13 +383,16 @@ Digest: `1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2`.
    Vulnerability Reporting, and CodeQL default setup for Go and Actions are
    enabled. Administrator bypass remains available only for the controlled
    launch sequence and must not be mistaken for universal enforcement.
-3. Create the GitHub release from the exact approved archive set with checksums,
-   SPDX SBOMs, provenance, limitations, and residual-risk wording.
-4. Install the published artifact through the documented path and re-observe
-   digest, signature/notarization, allow/ask/deny, verify, dashboard, and cleanup.
-5. Replace the deliberately invalid Homebrew/winget draft coordinates only
-   after the release URL and digests exist; authorize and observe each registry
-   submission separately.
+3. Completed: publish the exact approved macOS-arm64 archive as GitHub
+   prerelease `v0.1.0-preview.0`, with checksums, SPDX SBOM, provenance,
+   limitations, and explicit residual-risk wording.
+4. Completed: anonymously download the published artifact and re-observe exact
+   digest, strict signature, timestamp, allow/ask/deny, sequence/anchor,
+   loopback dashboard, and owned cleanup.
+5. Completed for macOS arm64: publish and strict-audit the pinned Cask in the
+   public organization-owned `lokomotifai/homebrew-tap`, then observe a real
+   install, exact digest/signature/version, and uninstall cleanup. Winget stays
+   deliberately invalid and withheld because Windows is outside this preview.
 
 Private preparation observed 2026-08-14T12:49:26Z: CI run `31801465711`
 passed source/tests and all five cgo-free cross-builds. Annotated tag
@@ -397,8 +400,10 @@ passed source/tests and all five cgo-free cross-builds. Annotated tag
 Private draft prerelease `370570260` contains exactly five uploaded assets: the
 qualified notarized macOS arm64 archive, its SPDX SBOM, and exact bundle
 checksums/provenance/snapshot. GitHub's reported SHA-256 digests matched the
-local qualified bytes. The release remains draft, prerelease, private, and
-unpublished; this does not satisfy the public `github_release` checkpoint.
+local qualified bytes. At that historical observation the release remained
+draft, prerelease, private, and unpublished; it did not then satisfy the public
+`github_release` checkpoint. The later public observation below supersedes only
+that publication state, not the frozen bytes or their provenance.
 The evidence digest is SHA-256 over these exact newline-terminated lines:
 
     observed_at=2026-08-14T12:49:26Z
@@ -420,6 +425,90 @@ The evidence digest is SHA-256 over these exact newline-terminated lines:
     ci_conclusion=success
 
 Digest: `79aafdbaf1730f31e2630badc84f20a663803b13ec93f473cbc6fdd6835154d5`.
+
+Public GitHub prerelease publication and anonymous installation were observed
+2026-08-14. The release remained a prerelease, all five asset digests were
+unchanged, the annotated tag still resolved to exact source commit `6210186e…`,
+and the anonymous archive and release URLs returned HTTP 200. The downloaded
+binary matched SHA-256 `0a248b…`, passed strict Developer ID validation with
+Team `FF83T227P2`, hardened runtime and secure timestamp, then passed one
+synthetic allow/ask/deny clean-user sequence with anchor match and full owned
+cleanup. The evidence digest is SHA-256 over these exact newline-terminated
+lines:
+
+    observed_at=2026-08-14T14:11:58Z
+    repository=lokomotifai/permitmark
+    release_id=370570260
+    tag=v0.1.0-preview.0
+    tag_target=6210186e73794e306d990b7b66fffdf728e40410
+    draft=false
+    prerelease=true
+    published_at=2026-08-14T14:06:31Z
+    asset_count=5
+    archive_sha256=2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6
+    candidate_sha256=0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad
+    release_http=200
+    archive_http=200
+    anonymous_download=true
+    strict_codesign=true
+    team_id=FF83T227P2
+    hardened_runtime=true
+    secure_timestamp=true
+    install_allow_ask_deny=PASS;sequence=3;anchor_match=true
+    install_observation_sha256=26568a07c17c4368888a9b6c58ad22c14f96f6072fdf29744d22cc6583748f8c
+    state_keychain_broker_cleanup=PASS
+    source_ci_commit=53c572b56a2caa0fe273187ed1b63399333778b4
+    source_ci=PASS
+    codeql=PASS
+
+Digest: `a027705f021afad1512c5e9fd8533279c35aebea7071cd6b3c3a7dabec4c429b`.
+
+The organization-owned public Homebrew tap was then observed at exact commit
+`8a2690e…`. Its arm64-only Cask passed Ruby syntax, Homebrew style, and strict
+audit; a real install produced the exact signed candidate and a real uninstall
+removed both the link and Caskroom version. The evidence digest is SHA-256 over
+these exact newline-terminated lines:
+
+    observed_at=2026-08-14T14:16:05Z
+    repository=lokomotifai/homebrew-tap
+    url=https://github.com/lokomotifai/homebrew-tap
+    visibility=public
+    default_branch=main
+    tap_commit=8a2690ebd66ef036a1c4225922190e5022bd51b8
+    cask=lokomotifai/tap/permitmark
+    version=0.1.0-preview.0
+    architecture=arm64-only
+    archive_sha256=2a011b2dae773cc38e86f48e177556eac575b5aca1ada4baa1b30b3a5a34bdf6
+    installed_binary_sha256=0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad
+    ruby_syntax=PASS
+    homebrew_style=PASS
+    homebrew_strict_audit=PASS
+    homebrew_install=PASS
+    installed_version=permitmark 0.1.0-preview.0 (6210186e73794e306d990b7b66fffdf728e40410, go1.26.5, darwin/arm64)
+    strict_codesign=PASS;TeamIdentifier=FF83T227P2;runtime=true;timestamp=true
+    preview_and_pentest_caveat=present
+    homebrew_uninstall=PASS
+    installed_link_absent_after_uninstall=true
+    caskroom_absent_after_uninstall=true
+    secret_scanning=enabled
+    push_protection=enabled
+    dependabot_security_updates=enabled
+    open_secret_scanning_alerts=0
+    open_dependabot_alerts=0
+    actions_default_workflow_permissions=read
+    actions_can_approve_pull_requests=false
+    main_linear_history=true
+    main_force_pushes=false
+    main_deletions=false
+    main_conversation_resolution=true
+
+Digest: `1b6debb3b74bb873dbf9c863d3ad7f2b429f4611ef566fbbed6131cd5f7becfc`.
+
+With those two observations all fourteen ledger checkpoints are internally
+complete for the expressly scoped macOS-arm64 technical preview. `ready` does
+not mean stable support and does not claim an independent pentest: that test is
+still unperformed, temporarily deferred, and mandatory to reopen before stable
+release or broader support.
 
 ## Evidence rule
 
