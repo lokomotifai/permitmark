@@ -11,7 +11,7 @@ command -v jq >/dev/null 2>&1
 jq -e '
   .schema_version == 1 and
   (.public_launch_status == "blocked" or .public_launch_status == "ready") and
-  .technical_candidate.status == "independent-wp11-pass-pending-wp12-wp13" and
+  .technical_candidate.status == "wp12-pass-pending-independent-wp13" and
   .technical_candidate.product_name_at_observation == "PermitMark" and
   .technical_candidate.former_product_name == "Proofmark" and
   .technical_candidate.gate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
@@ -21,6 +21,7 @@ jq -e '
   .technical_candidate.signature_observation_sha256 == "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14" and
   .technical_candidate.native_exact_candidate_install_sha256 == "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530" and
   .technical_candidate.independent_verdict_sha256 == "f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2" and
+  .technical_candidate.wp12_manifest_sha256 == "cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638" and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
   .private_repository_bootstrap.status == "pushed-private" and
   .private_repository_bootstrap.repository == "lokomotifai/permitmark" and

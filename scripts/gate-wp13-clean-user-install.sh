@@ -18,7 +18,7 @@ test -z "$(git remote)"
 
 candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
 candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
-wp12_manifest_digest=868f3aa796be370e2ee879d8e63366ccf0f147bf0cf91e3462cb88a39ea59731
+wp12_manifest_digest=cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638
 for permitmark_input in \
 	"$WP13_INSTALL_CANDIDATE" \
 	"$WP13_INSTALL_SIGNED_RELEASE_MANIFEST" \

@@ -78,8 +78,18 @@ the observed chain head is
 `66f1a12f2c5cce1639f9d87f0e1e7f407eddad6053ad0c0f4c4819207b22820d`.
 The run recorded 20 allow, 20 ask, 20 deny, sequence 60, anchor match, unchanged
 candidate bytes, zero artifact matches, and complete Keychain/state/broker
-cleanup. PermitMark WP-12 is pending requalification against the current inputs
-listed above.
+cleanup. Those historical bytes do not qualify PermitMark; the current run is
+recorded separately below.
+
+The PermitMark run passed on 2026-08-14 at gate-source commit
+`ae5763cbdd891f694f1bddb94a6e02d4ef2dbb7c`. Its mode-0600 manifest SHA-256 is
+`cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`;
+the observed chain head is
+`1ab4bc38454f7707e870efb14acce9ce1be4b272626419fd5dfc9b3bd9ff8cb8`.
+It recorded 20 allow, 20 ask, 20 deny, sequence 60, anchor match, unchanged exact
+signed candidate bytes, zero artifact matches, and complete
+Keychain/state/broker cleanup. Real-work hours remain zero under the permanent
+waiver; this result does not imply real-project use.
 
 ## Legacy exercises
 

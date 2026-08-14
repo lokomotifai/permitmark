@@ -18,9 +18,10 @@ That exact candidate also passed the bounded synthetic authenticated Claude Code
 Independent signed-WP11 passed with zero unresolved findings; its private
 verdict SHA-256 is
 `f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
-Revised synthetic WP-12 and independent WP-13 remain required. There is still
-no public release, notarized binary, supported installation, or published
-package.
+Revised synthetic WP-12 also passed; its private manifest SHA-256 is
+`cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
+Independent WP-13 remains required. There is still no public release, notarized
+binary, supported installation, or published package.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the

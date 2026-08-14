@@ -16,8 +16,10 @@ The independent source-gate manifest SHA-256 is
 `6d2cdbb8ecdebae17a524766d4e1bed945619339530f39c7e187274d57ba4194`;
 the exact signed clean-user install observation SHA-256 is
 `e4443ab9ccaa1dbd6f8fd05f1c851e72701c4e81ed98e9cb674219efafb20ec2`.
-This qualifies WP-11 only; WP-12, WP-13, notarization, and publication remain
-separate gates.
+Revised synthetic WP-12 subsequently passed against the same exact candidate;
+its private manifest SHA-256 is
+`cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
+Independent WP-13, notarization, and publication remain separate gates.
 
 The signing gate uses the exact explicitly approved
 Developer ID Application identity, selected by its SHA-1 identity hash because
