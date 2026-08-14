@@ -20,8 +20,12 @@ verdict SHA-256 is
 `f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
 Revised synthetic WP-12 also passed; its private manifest SHA-256 is
 `cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
-Independent WP-13 remains required. There is still no public release, notarized
-binary, supported installation, or published package.
+Independent WP-13 passed with zero unresolved findings; its private verdict
+SHA-256 is
+`de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7`.
+PermitMark therefore has a macOS arm64 private technical candidate. There is
+still no public release, notarized binary, supported installation, or published
+package.
 
 The product owner selected the initial distribution scope as **macOS arm64
 private technical preview only**. This is not stable or public support, and the
@@ -276,8 +280,9 @@ Public implementation and authorization state lives in the
 The exact historical Proofmark Developer ID candidate passed signed WP-10,
 independent signed-WP11, revised synthetic WP-12, and independent WP-13. The
 rename invalidated those candidate-specific claims. The new PermitMark maker
-candidate passed signed WP-10; later independent stages remain pending. The
-permanent real-work waiver and its accepted residual risk remain unchanged.
+candidate passed signed WP-10, independent signed-WP11, revised synthetic
+WP-12, and independent WP-13. The permanent real-work waiver and its accepted
+residual risk remain unchanged.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md). The ordered external work and

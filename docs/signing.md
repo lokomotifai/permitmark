@@ -19,7 +19,16 @@ the exact signed clean-user install observation SHA-256 is
 Revised synthetic WP-12 subsequently passed against the same exact candidate;
 its private manifest SHA-256 is
 `cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
-Independent WP-13, notarization, and publication remain separate gates.
+Independent WP-13 subsequently passed at exact gate-source commit
+`8531b89d7d0d1b9d644ec04fab0b7e435a12aad9`. Its private mode-0600 verdict
+SHA-256 is
+`de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7`.
+The signed-release manifest SHA-256 is
+`5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63`;
+the exact signed macOS arm64 archive SHA-256 is
+`c65343402ea892ef8a10b689bc9600dfaed4ba79c32b2926868340fd2dc14aa9`.
+This is an independently verified private technical candidate, not a
+notarized, published, or supported release.
 
 The signing gate uses the exact explicitly approved
 Developer ID Application identity, selected by its SHA-1 identity hash because

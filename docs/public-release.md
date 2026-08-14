@@ -1,9 +1,9 @@
 # Public release runbook
 
-PermitMark has a post-rename signed WP-10 maker candidate but not yet an
-independently verified technical candidate. The predecessor Proofmark candidate
-passed the historical gates, but the rename invalidated its exact source/binary
-binding. Nothing has been publicly launched. This runbook orders the remaining
+PermitMark has a post-rename independently verified macOS arm64 private
+technical candidate. Signed WP-10, independent signed-WP11, revised synthetic
+WP-12, and independent WP-13 passed against the same exact candidate. Nothing
+has been publicly launched or notarized. This runbook orders the remaining
 external work without granting authority to perform any of it. The
 machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
@@ -19,6 +19,11 @@ entry has inspected evidence.
    real project or managed value was used; this is a maker observation, not an
    independent verdict. Manifest SHA-256:
    `d69cba9be9d0bd8d72ec23757b39bb0a4acae8cb551eb5a78c772ef8d851161e`.
+   A separately approved PermitMark rerun passed on 2026-08-14 against exact
+   candidate SHA-256
+   `ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
+   its private manifest SHA-256 is
+   `bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
 2. Completed 2026-08-13T20:38:51Z: the product owner selected only macOS arm64
    as the initial **private technical preview** scope. This is not stable/public
    support and does not imply notarization or update continuity. Darwin amd64,

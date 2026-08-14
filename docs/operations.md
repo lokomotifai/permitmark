@@ -4,14 +4,14 @@ This document describes the v1 state contract. The native keychain, local
 identity, platform state, evidence database, public CLI, and broker recovery are
 implemented and gated locally. The read-only loopback dashboard is integrated.
 Local snapshot release artifacts are reproducible and publish-disabled. An
-exact pre-rename Proofmark Developer ID macOS arm64 candidate passed independent
-WP-13 technical conformance and clean-user installation. The current PermitMark
-Developer ID maker candidate passed its exact signed native harness but still
-requires independent WP-11/WP-12/WP-13 qualification. It is not notarized or publicly supported. The
-selected initial distribution target remains macOS arm64 private technical
-preview only after requalification. The other four targets remain unsupported unsigned
-cross-built previews outside that scope until their platform and signing
-observations listed below are complete.
+exact pre-rename Proofmark Developer ID macOS arm64 candidate passed historical
+independent WP-13 technical conformance and clean-user installation. The current
+PermitMark Developer ID candidate independently passed signed-WP11, revised
+synthetic WP-12, and WP-13 technical conformance and clean-user installation.
+It is not notarized or publicly supported. The selected initial distribution
+target remains macOS arm64 private technical preview only. The other four
+targets remain unsupported unsigned cross-built previews outside that scope
+until their platform and signing observations listed below are complete.
 
 ## Persistent locations
 

@@ -167,9 +167,11 @@ remote-free no-hardlinks clone, began with historical WP-10 and WP-12 artifact
 roots absent, repeated the full official gate, and independently observed the
 exact signed macOS arm64 clean-user installation. Verdict SHA-256 is
 `68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93`.
-Those exact digests do not qualify the renamed PermitMark binary. PermitMark
-must produce and independently verify a fresh signed candidate. The former
-result was a private technical candidate only: notarization, publication,
+Those exact digests do not qualify the renamed PermitMark binary. PermitMark's
+fresh exact signed candidate subsequently passed independent WP-11, revised
+synthetic WP-12, and independent WP-13. Its WP-13 verdict SHA-256 is
+`de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7`.
+The result is a private technical candidate only: notarization, publication,
 registries, penetration testing, disclosure operation, legal approval, Windows
 signing, and non-arm64 native runs remain unperformed.
 

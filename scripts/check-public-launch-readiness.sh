@@ -11,7 +11,7 @@ command -v jq >/dev/null 2>&1
 jq -e '
   .schema_version == 1 and
   (.public_launch_status == "blocked" or .public_launch_status == "ready") and
-  .technical_candidate.status == "wp12-pass-pending-independent-wp13" and
+  .technical_candidate.status == "independent-wp13-pass-private-technical-candidate" and
   .technical_candidate.product_name_at_observation == "PermitMark" and
   .technical_candidate.former_product_name == "Proofmark" and
   .technical_candidate.gate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
@@ -22,6 +22,8 @@ jq -e '
   .technical_candidate.native_exact_candidate_install_sha256 == "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530" and
   .technical_candidate.independent_verdict_sha256 == "f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2" and
   .technical_candidate.wp12_manifest_sha256 == "cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638" and
+  .technical_candidate.wp13_signed_release_manifest_sha256 == "5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63" and
+  .technical_candidate.wp13_independent_verdict_sha256 == "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7" and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
   .private_repository_bootstrap.status == "pushed-private" and
   .private_repository_bootstrap.repository == "lokomotifai/permitmark" and
@@ -56,6 +58,10 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765" and
     .evidence.observed_at == "2026-08-14T08:01:16Z") and
+  (.checkpoints[] | select(.id == "permitmark_requalification") |
+    .status == "observed" and
+    .evidence.digest == "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7" and
+    .evidence.observed_at == "2026-08-14T09:34:22Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([
