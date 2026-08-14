@@ -253,9 +253,10 @@ With the required tools already installed:
 the cgo-free binary digest, and a final result under
 `artifacts/gates/WP-00/`. Build and gate artifacts are local and ignored by Git.
 The WP-13 local-preparation target is deliberately not a release-candidate
-verdict; the full target remains fail-closed until the same stable-signed
-candidate has independent signed-WP11 evidence and the revised WP-12 synthetic
-manifest. Real-work dogfood is permanently waived and unperformed.
+verdict; the full target remains fail-closed until the same exact notarized
+candidate has independent notarized-WP11 evidence, the revised WP-12 synthetic
+manifest, and an exact package manifest. Real-work dogfood is permanently
+waived and unperformed.
 
 ## Repository and release status
 
@@ -264,18 +265,21 @@ The canonical namespace is `github.com/lokomotifai/permitmark`. Its private
 2026-08-14. The four owner-only planning documents named in `.gitignore` are
 absent from the entire pushed history and remain local only. Pull-request and
 `main` source verification runs with read-only GitHub permissions; scheduled,
-release, and publishing workflows remain disabled. No package upload,
-notarization, disclosure-address publication, or third-party security transfer
-has occurred.
+release, and publishing workflows remain disabled. One private ZIP containing
+the exact macOS arm64 candidate was uploaded to Apple's notarization service and
+accepted. No public package upload, GitHub release, registry submission,
+disclosure-address publication, or third-party security transfer has occurred.
 
 Public implementation and authorization state lives in the
 [launch-readiness ledger](packaging/public-launch-status.json).
 The exact historical Proofmark Developer ID candidate passed signed WP-10,
 independent signed-WP11, revised synthetic WP-12, and independent WP-13. The
-rename invalidated those candidate-specific claims. The new PermitMark maker
-candidate passed signed WP-10, independent signed-WP11, revised synthetic
-WP-12, and independent WP-13. The permanent real-work waiver and its accepted
-residual risk remain unchanged.
+rename invalidated those candidate-specific claims. The current PermitMark
+candidate is timestamped and Apple-notarized and passed independent
+notarized-WP11 plus revised synthetic WP-12. Its package-specific independent
+WP-13 result is authoritative only when the launch ledger binds the exact
+package manifest and verdict digests. The permanent real-work waiver and its
+accepted residual risk remain unchanged.
 Operational state and recovery rules live in
 [docs/operations.md](docs/operations.md), and the upstream integration record is
 [docs/hook-contract.md](docs/hook-contract.md). The ordered external work and
