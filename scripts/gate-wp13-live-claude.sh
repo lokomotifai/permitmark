@@ -5,7 +5,7 @@ umask 077
 repository_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$repository_root"
 
-if test "${PERMITMARK_WP13_LIVE_CLAUDE_APPROVAL:-}" != 'approved-2026-08-13-exact-candidate-synthetic'; then
+if test "${PERMITMARK_WP13_LIVE_CLAUDE_APPROVAL:-}" != 'approved-2026-08-14-permitmark-ab5ff78d-synthetic'; then
 	printf '%s\n' 'WP-13 live Claude gate requires the recorded bounded approval token' >&2
 	exit 9
 fi
@@ -24,12 +24,14 @@ case "$WP13_LIVE_CANDIDATE:$WP13_LIVE_CLAUDE_BIN" in
 	*) printf '%s\n' 'WP-13 live paths must be absolute' >&2; exit 2 ;;
 esac
 
-candidate_digest=febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60
+candidate_commit=6210186e73794e306d990b7b66fffdf728e40410
+candidate_digest=ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc
 claude_digest=ba790279cab6ef77b713864d4bf5f764fcea87d3a3eb7591a41f741e45212b5c
 test "$(stat -f '%Lp' "$WP13_LIVE_CANDIDATE")" = 500
 test "$(shasum -a 256 "$WP13_LIVE_CANDIDATE" | awk '{print $1}')" = "$candidate_digest"
 test "$("$WP13_LIVE_CLAUDE_BIN" --version)" = '2.1.231 (Claude Code)'
 test "$(shasum -a 256 "$WP13_LIVE_CLAUDE_BIN" | awk '{print $1}')" = "$claude_digest"
+git diff --quiet "$candidate_commit"..HEAD -- cmd internal go.mod go.sum
 
 state_root="$HOME/Library/Application Support/PermitMark"
 test ! -e "$state_root"
@@ -116,7 +118,7 @@ manifest="$run_root/manifest.txt"
 	printf 'kind=permitmark-wp13-live-claude-maker-v1\n'
 	printf 'completed_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 	printf 'gate_source_commit=%s\n' "$(git rev-parse HEAD)"
-	printf 'candidate_source_commit=988e07d2a2ab25831becaaa86721942a65d706de\n'
+	printf 'candidate_source_commit=%s\n' "$candidate_commit"
 	printf 'candidate_binary_sha256=%s\n' "$candidate_digest"
 	printf 'claude_version=2.1.231 (Claude Code)\n'
 	printf 'claude_sha256=%s\n' "$claude_digest"
