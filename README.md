@@ -25,8 +25,10 @@ private technical preview only**. Notarization does not turn that scope into
 stable or public support. macOS amd64, Linux amd64/arm64, and Windows amd64
 remain unsupported unsigned cross-built previews outside the selected scope.
 `PermitMark` remains a working name. Preliminary exact-name searches were clean
-in the observed EUIPO, USPTO, and WIPO sessions, but qualified trademark review
-is still required before public visibility.
+in the observed EUIPO, USPTO, and WIPO sessions. The product owner subsequently
+attested that legal topics were resolved and approved PermitMark for the current
+public use; the underlying advice is not stored here and no broader legal claim
+is made.
 
 ## Security promise and boundary
 
@@ -296,6 +298,6 @@ The code is licensed under the Apache License 2.0; see [LICENSE](LICENSE) and
 [NOTICE](NOTICE). The license does not grant rights to use the PermitMark name as
 a product identity; see [TRADEMARKS.md](TRADEMARKS.md).
 
-[CLA.md](CLA.md) is an unapproved local legal draft. Public contributions are
-not accepted until the repository, disclosure process, and CLA have been
-approved and published through their explicit authorization checkpoint.
+[CLA.md](CLA.md) records the approved closed-contribution model for this
+technical preview. External contributions are not accepted; see
+[CONTRIBUTING.md](CONTRIBUTING.md).

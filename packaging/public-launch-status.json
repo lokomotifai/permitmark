@@ -67,11 +67,11 @@
     }
   },
   "preliminary_trademark_screening": {
-    "status": "permitmark-exact-name-no-results-not-clearance",
+    "status": "permitmark-owner-attested-cleared-for-current-public-use",
     "selected_name": "PermitMark",
     "former_name": "Proofmark",
-    "legal_clearance": false,
-    "public_name_frozen": false,
+    "legal_clearance": true,
+    "public_name_frozen": true,
     "permitmark_tmview_exact": "no-results-observed",
     "permitmark_uspto_exact": "no-results-observed",
     "permitmark_wipo_madrid_exact": "no-results-observed",
@@ -80,8 +80,8 @@
     "former_proofmark_ukipo_registered_similar": "UK00003974740",
     "report": "docs/trademark-screening.md",
     "evidence": {
-      "digest": null,
-      "observed_at": "2026-08-14"
+      "digest": "17e725219a1aa3b3f6160d34873ea8d21bafd456f1f275a1fd3f17a9016ef4a4",
+      "observed_at": "2026-08-14T13:05:07Z"
     }
   },
   "checkpoints": [
@@ -134,10 +134,13 @@
     },
     {
       "id": "trademark_clearance",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "17e725219a1aa3b3f6160d34873ea8d21bafd456f1f275a1fd3f17a9016ef4a4",
+        "observed_at": "2026-08-14T13:05:07Z"
+      },
       "requires_user": true,
-      "next_action": "Obtain qualified counsel review of PermitMark similarity, common-law use, intended territories/classes, registrability, and filing strategy before freezing the public name."
+      "next_action": "Reopen if the public name, product category, launch territory, or product-owner legal attestation changes; the underlying advice is intentionally not stored in the repository."
     },
     {
       "id": "disclosure_route",
@@ -148,10 +151,13 @@
     },
     {
       "id": "cla_legal_approval",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "e3a0252be025d53c090651b30f835d8372f1ff24cf8737aeb677ee0bd6251499",
+        "observed_at": "2026-08-14T13:05:07Z"
+      },
       "requires_user": true,
-      "next_action": "Obtain legal approval for the exact CLA and its acceptance mechanism."
+      "next_action": "External contributions are closed and no CLA mechanism applies; reopen before accepting any outside contribution."
     },
     {
       "id": "penetration_test",

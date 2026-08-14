@@ -106,27 +106,60 @@ entry has inspected evidence.
 4. Preliminary screening completed 2026-08-13T20:50:44Z and found material
    conflicts in the former Proofmark name. The product owner selected PermitMark
    on 2026-08-14 after exact-name EUIPO/USPTO/WIPO observations returned no
-   result. This did **not** legally clear or freeze PermitMark. The former exact USPTO application
+   result. The former exact USPTO application
    `99477001` is live in Classes 9/35/42 and covers digital-certificate software
    plus product/document authentication and brand protection. Registered UK
    `PROOFMARKED` `UK00003974740` covers authentication/security software and
    services in Classes 9/42; exact UK `PROOFMARK` `UK00003603405` is registered
-   in Class 41. Multiple active adjacent market uses also exist. Follow
-   `docs/trademark-screening.md` and obtain qualified counsel's written
-   similarity/common-law/territory/class/registrability recommendation for
-   PermitMark before any public-name decision.
+   in Class 41. Multiple active adjacent market uses also exist. On 2026-08-14,
+   the product owner attested that legal topics were resolved, approved
+   PermitMark for the current public use, and froze the public name. The
+   underlying advice is not stored here and the repository makes no broader
+   territory, class, registrability, or non-infringement claim.
 
-Do not create a release, registry entry, or public name claim before these
-decisions are recorded. The selected macOS-arm64-only private preview
+The selected macOS-arm64-only private preview
 keeps every other target visibly unsupported and outside distribution; it does
 not authorize a public release.
 
 ## Phase 2 — Make public participation safe
 
-1. Obtain legal approval for the exact CLA and its acceptance mechanism.
+1. Completed 2026-08-14: the product owner selected a legally resolved
+   closed-contribution model. No CLA or acceptance mechanism applies while
+   external contributions remain closed; reopen this checkpoint before any
+   outside contribution can be accepted.
 2. Provide a private vulnerability-reporting route and test it end to end.
 3. Update `CLA.md`, `SECURITY.md`, `TRADEMARKS.md`, and the structured ledger
    only from inspected approvals and observations.
+
+The trademark attestation digest is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T13:05:07Z
+    attestation_source=product-owner
+    legal_topics=resolved
+    selected_name=PermitMark
+    legal_clearance=approved-for-current-public-use
+    public_name_frozen=true
+    underlying_legal_advice=not-stored-in-repository
+    territory_or_class_details=not-asserted-by-repository
+    user_approved=true
+
+Digest: `17e725219a1aa3b3f6160d34873ea8d21bafd456f1f275a1fd3f17a9016ef4a4`.
+
+The closed-contribution legal decision digest is SHA-256 over these exact
+newline-terminated lines:
+
+    observed_at=2026-08-14T13:05:07Z
+    attestation_source=product-owner
+    legal_topics=resolved
+    external_contributions=closed
+    cla_required=false-while-contributions-closed
+    acceptance_mechanism=not-applicable-while-contributions-closed
+    pull_requests=may-be-reviewed-but-not-accepted
+    future_contribution_opening=requires-separate-approved-mechanism
+    user_approved=true
+
+Digest: `e3a0252be025d53c090651b30f835d8372f1ff24cf8737aeb677ee0bd6251499`.
 
 Private-repository hardening observed 2026-08-14T12:52:25Z: GitHub vulnerability
 alerts and automated Dependabot security fixes are enabled, and the repository

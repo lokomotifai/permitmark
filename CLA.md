@@ -1,18 +1,19 @@
-# PermitMark Contributor License Agreement — local legal draft
+# PermitMark contribution legal status
 
-This document is an unapproved working draft. It is not open for acceptance,
-does not create a contribution process, and must not be published as final legal
-language. Public contributions remain closed until authorized counsel approves
-the exact revision and the repository owner enables an observed signing path.
+External contributions are closed for the current technical preview. The
+product owner attested on 2026-08-14 that the legal topics were resolved and
+selected this closed-contribution model. No Contributor License Agreement is
+offered or required while external contributions remain closed, and there is no
+CLA acceptance mechanism to operate.
 
-The intended agreement will require each contributor to confirm that they have
-the right to submit the contribution and to grant the project owner broad,
-perpetual, worldwide, non-exclusive copyright and patent rights, including the
-right to use, reproduce, modify, distribute, sublicense, and relicense the
-contribution. It will also preserve contributor ownership and require disclosure
-of known third-party restrictions.
+A pull request, issue, commit, checkbox, email, or discussion does not constitute
+acceptance of a contribution. Such material may be reviewed for triage but will
+not be merged, copied, or relicensed. Bug reports must use synthetic data;
+security reports must use the repository's private vulnerability-reporting
+route.
 
-The final agreement must define at least:
+Before external contributions can open, the owner must publish a separately
+approved contribution mechanism that defines at least:
 
 - the legal identity of the project owner and contributor;
 - the exact copyright and patent grants;
@@ -23,6 +24,6 @@ The final agreement must define at least:
 - how an approved contribution may be used in both open-source and separately
   licensed products.
 
-No checkbox, commit trailer, pull request, or signature currently constitutes
-acceptance. Legal approval and public activation remain blocked in the
-[launch-readiness ledger](packaging/public-launch-status.json).
+The closed-contribution decision is recorded in the
+[launch-readiness ledger](packaging/public-launch-status.json) and must be
+reopened before this policy changes.

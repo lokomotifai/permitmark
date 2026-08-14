@@ -62,11 +62,11 @@ jq -e '
   .private_repository_security.disclosure_route_checkpoint_satisfied == false and
   .private_repository_security.evidence.digest == "56dca827ff91509ab218e824918c345ee4f766fdfe1749a1405ed56b7690d512" and
   .private_repository_security.evidence.observed_at == "2026-08-14T12:52:25Z" and
-  .preliminary_trademark_screening.status == "permitmark-exact-name-no-results-not-clearance" and
+  .preliminary_trademark_screening.status == "permitmark-owner-attested-cleared-for-current-public-use" and
   .preliminary_trademark_screening.selected_name == "PermitMark" and
   .preliminary_trademark_screening.former_name == "Proofmark" and
-  .preliminary_trademark_screening.legal_clearance == false and
-  .preliminary_trademark_screening.public_name_frozen == false and
+  .preliminary_trademark_screening.legal_clearance == true and
+  .preliminary_trademark_screening.public_name_frozen == true and
   .preliminary_trademark_screening.permitmark_tmview_exact == "no-results-observed" and
   .preliminary_trademark_screening.permitmark_uspto_exact == "no-results-observed" and
   .preliminary_trademark_screening.permitmark_wipo_madrid_exact == "no-results-observed" and
@@ -74,8 +74,8 @@ jq -e '
   .preliminary_trademark_screening.former_proofmark_ukipo_registered_exact == "UK00003603405" and
   .preliminary_trademark_screening.former_proofmark_ukipo_registered_similar == "UK00003974740" and
   .preliminary_trademark_screening.report == "docs/trademark-screening.md" and
-  .preliminary_trademark_screening.evidence.digest == null and
-  .preliminary_trademark_screening.evidence.observed_at == "2026-08-14" and
+  .preliminary_trademark_screening.evidence.digest == "17e725219a1aa3b3f6160d34873ea8d21bafd456f1f275a1fd3f17a9016ef4a4" and
+  .preliminary_trademark_screening.evidence.observed_at == "2026-08-14T13:05:07Z" and
   (.checkpoints[] | select(.id == "exact_candidate_live_claude_walkthrough") |
     .status == "observed" and
     .evidence.digest == "bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765" and
@@ -96,6 +96,14 @@ jq -e '
     .status == "observed" and
     .evidence.digest == "1525457844dd1f22c5411fd744fd2973c722b8d2d58d77624fe23a232192ccb2" and
     .evidence.observed_at == "2026-08-14T12:49:26Z") and
+  (.checkpoints[] | select(.id == "trademark_clearance") |
+    .status == "observed" and
+    .evidence.digest == "17e725219a1aa3b3f6160d34873ea8d21bafd456f1f275a1fd3f17a9016ef4a4" and
+    .evidence.observed_at == "2026-08-14T13:05:07Z") and
+  (.checkpoints[] | select(.id == "cla_legal_approval") |
+    .status == "observed" and
+    .evidence.digest == "e3a0252be025d53c090651b30f835d8372f1ff24cf8737aeb677ee0bd6251499" and
+    .evidence.observed_at == "2026-08-14T13:05:07Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([

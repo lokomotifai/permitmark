@@ -6,9 +6,11 @@ identify another product or service.
 
 “PermitMark” was selected as the replacement local working product name on
 2026-08-14. Preliminary exact-name searches found no result in the observed
-EUIPO TMview, USPTO, or WIPO Madrid sessions, but this is not legal clearance.
-Public launch remains blocked pending a qualified similarity, common-law,
-territorial, class, and registrability review.
+EUIPO TMview, USPTO, or WIPO Madrid sessions. On 2026-08-14, the product owner
+attested that the legal topics were resolved, approved PermitMark for the
+current public use, and froze the public name. The underlying legal advice is
+not stored in this repository, and this repository makes no broader territory,
+class, registrability, or non-infringement representation.
 
 A 2026-08-13 preliminary screening of the former `Proofmark` name found a live exact USPTO application in
 Classes 9/35/42, a registered exact UK mark in Class 41, a close registered UK
@@ -25,7 +27,7 @@ must not imply endorsement or official status, and should state that they are
 derived from the Apache-licensed PermitMark source. Nominative references should
 be limited to what is reasonably necessary to describe compatibility or origin.
 
-Questions about a future public trademark permission process cannot yet be sent
-to a public address because none has been approved. The naming and publication
-checkpoint is recorded in the
+Questions about trademark permission are not security reports and should not be
+sent through the private vulnerability-reporting route. The product-name legal
+attestation and its deliberately narrow boundary are recorded in the
 [launch-readiness ledger](packaging/public-launch-status.json).
