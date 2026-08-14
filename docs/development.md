@@ -169,11 +169,13 @@ exact signed macOS arm64 clean-user installation. Verdict SHA-256 is
 `68029557cee3516d03e7a82edc1051cac4c990dc8d8ac7cea7e0eb893c5bac93`.
 Those exact digests do not qualify the renamed PermitMark binary. PermitMark's
 exact timestamped candidate was accepted by Apple notarization and subsequently
-passed independent notarized-WP11 plus revised synthetic WP-12. The current
-candidate-specific WP-13 verdict is recorded in the launch-readiness ledger
-after independent completion. The result remains a private technical candidate
-only: publication, registries, penetration testing, disclosure operation, legal
-approval, Windows signing, and non-arm64 native runs remain unperformed.
+passed independent notarized-WP11 plus revised synthetic WP-12. Package-specific
+independent WP-13 then passed at exact gate/packaging commit
+`593c39a0e00332d042342b6fb6aea628c9bc38c5`; verdict SHA-256 is
+`27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad`.
+The result remains a private technical candidate only: publication, registries,
+penetration testing, disclosure operation, legal approval, Windows signing,
+and non-arm64 native runs remain unperformed.
 
 With explicit authenticated-network approval, `make gate-wp13-live-claude`
 will pin both a fresh exact Developer ID PermitMark candidate and one reviewed Claude

@@ -93,10 +93,10 @@ passed WP-13 and its historical verification is recorded in the
 [launch-readiness ledger](../packaging/public-launch-status.json).
 The rename changes the binary and identity domains. PermitMark now has an exact
 timestamped Developer ID macOS arm64 candidate accepted by Apple's notarization
-service. It passed independent notarized-WP11 and revised synthetic WP-12;
-candidate-specific WP-13 remains the final private release-conformance check.
-It is not a public release. The selected target remains macOS arm64 private
-technical preview only after requalification.
+service. It passed independent notarized-WP11, revised synthetic WP-12, and
+package-specific independent WP-13 at exact packaging commit
+`593c39a0e00332d042342b6fb6aea628c9bc38c5`. It is not a public release. The
+selected target remains macOS arm64 private technical preview only.
 Darwin amd64, Linux amd64/arm64, and Windows amd64 remain
 unsupported unsigned cross-built previews outside that scope and lack native
 WP-13 observations; third-party penetration testing also remains unperformed.

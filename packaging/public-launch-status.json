@@ -2,22 +2,22 @@
   "schema_version": 1,
   "public_launch_status": "blocked",
   "technical_candidate": {
-    "status": "notarized-wp12-pass-private-technical-candidate-awaiting-independent-wp13",
+    "status": "independent-notarized-wp13-pass-private-technical-candidate",
     "product_name_at_observation": "PermitMark",
     "former_product_name": "Proofmark",
-    "gate_source_commit": "88fe44a2ca53e3aef1c9cb8b5372cfb5e4e8265b",
+    "gate_source_commit": "593c39a0e00332d042342b6fb6aea628c9bc38c5",
     "candidate_source_commit": "6210186e73794e306d990b7b66fffdf728e40410",
     "candidate_sha256": "0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad",
     "wp10_manifest_sha256": "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560",
     "signature_observation_sha256": "0eec50d90c8250a0185c4dae1c36bffe79e4db72d2eb0ae657dacca01b8e3d38",
-    "native_exact_candidate_install_sha256": "214efc6591d1531651fa925c3b12e787751f069b8a2522c0e9e67259b4eafdea",
+    "native_exact_candidate_install_sha256": "dcd878c236b4046ea6cdc57e24671746ec5c5c1492899525c38f1c93105bb580",
     "independent_verdict_sha256": "397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de",
     "wp12_manifest_sha256": "4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70",
-    "wp13_signed_release_manifest_sha256": null,
-    "wp13_independent_verdict_sha256": null,
+    "wp13_signed_release_manifest_sha256": "f7985816fcb035a55e8579bc6bcfc05e22809a2123e4fd9ddfad8bdddb73fe92",
+    "wp13_independent_verdict_sha256": "27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad",
     "notarization_submission_id": "8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92",
     "notarization_status": "Accepted",
-    "observed_at": "2026-08-14T11:09:02Z"
+    "observed_at": "2026-08-14T12:20:02Z"
   },
   "private_repository_bootstrap": {
     "status": "pushed-private",
@@ -59,10 +59,13 @@
   "checkpoints": [
     {
       "id": "permitmark_requalification",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad",
+        "observed_at": "2026-08-14T12:20:02Z"
+      },
       "requires_user": true,
-      "next_action": "Complete fresh package-specific independent WP-13 verification for the exact notarized candidate and final packaging commit."
+      "next_action": "Repeat candidate-specific WP-10 through WP-13 qualification if source, signed bytes, packaging, or a bound input changes."
     },
     {
       "id": "exact_candidate_live_claude_walkthrough",

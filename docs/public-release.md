@@ -1,10 +1,10 @@
 # Public release runbook
 
 PermitMark has an exact timestamped Developer ID macOS arm64 private technical
-candidate accepted by Apple's notarization service. Independent notarized-WP11
-and revised synthetic WP-12 passed against the same bytes; package-specific
-WP-13 is the final private release-conformance check. Nothing has been publicly
-launched, supported, or published. This runbook orders the remaining external
+candidate accepted by Apple's notarization service. Independent notarized-WP11,
+revised synthetic WP-12, and package-specific independent WP-13 passed against
+the same bytes and exact packaging commit. Nothing has been publicly launched,
+supported, or published. This runbook orders the remaining external
 work without granting authority to perform any of it. The
 machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
@@ -161,7 +161,10 @@ service issues its ticket, but `stapler` cannot attach that ticket to the raw
 binary and `spctl` app assessment is not applicable. The gates therefore record
 both as `NOT_APPLICABLE`; neither is represented as a successful app/stapling
 observation. Independent notarized-WP11 and revised synthetic WP-12 passed
-against the exact same binary.
+against the exact same binary. Package-specific independent WP-13 then passed
+at exact packaging commit `593c39a0e00332d042342b6fb6aea628c9bc38c5`;
+verdict SHA-256 is
+`27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad`.
 
 1. Preserve the exact notarized candidate, Apple response, notary log, and
    independent verdict digests in every package-specific handoff.

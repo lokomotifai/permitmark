@@ -19,9 +19,13 @@ and its clean-user observation SHA-256 is
 Revised synthetic WP-12 then passed against the same exact bytes; its private
 manifest SHA-256 is
 `4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70`.
-The exact package-specific WP-13 manifest and independent verdict are recorded
-in `packaging/public-launch-status.json` after that package is frozen and
-verified. None of this publishes a release or creates public support.
+Package-specific independent WP-13 passed at exact gate/packaging commit
+`593c39a0e00332d042342b6fb6aea628c9bc38c5`. The notarized-release manifest
+SHA-256 is
+`f7985816fcb035a55e8579bc6bcfc05e22809a2123e4fd9ddfad8bdddb73fe92`;
+the independent verdict SHA-256 is
+`27fceed502937dc8c39ebb467bf6d7cebf0ee80d792663df8c492fc0f306a8ad`.
+None of this publishes a release or creates public support.
 
 The signing identity is selected by its SHA-1 identity hash because the login
 Keychain contains two certificates with the same display name. Every gate also

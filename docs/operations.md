@@ -7,10 +7,11 @@ Local snapshot release artifacts are reproducible and publish-disabled. An
 exact pre-rename Proofmark Developer ID macOS arm64 candidate passed historical
 independent WP-13 technical conformance and clean-user installation. The current
 PermitMark timestamped Developer ID candidate was accepted by Apple's
-notarization service and independently passed notarized-WP11 plus revised
-synthetic WP-12. Candidate-specific WP-13 release conformance and clean-user
-installation remain the final private handoff check. It is not published or
-publicly supported. The selected initial distribution target remains macOS
+notarization service and independently passed notarized-WP11, revised synthetic
+WP-12, and package-specific WP-13 release conformance and clean-user
+installation at exact packaging commit
+`593c39a0e00332d042342b6fb6aea628c9bc38c5`. It is not published or publicly
+supported. The selected initial distribution target remains macOS
 arm64 private technical preview only. The other four
 targets remain unsupported unsigned cross-built previews outside that scope
 until their platform and signing observations listed below are complete.
