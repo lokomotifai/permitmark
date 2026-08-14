@@ -33,7 +33,7 @@ if rg -n '^\s*(push|pull_request):' .github/workflows/hook-drift.yml .github/wor
 	exit 1
 fi
 rg -q -F 'go-version: 1.26.x' .github/workflows/ci.yml
-rg -q -F 'go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2' .github/workflows/ci.yml
+rg -q -F 'GOMODCACHE="${RUNNER_TEMP}/permitmark-golangci-mod" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2' .github/workflows/ci.yml
 rg -q -F 'GOMODCACHE: ${{ github.workspace }}/artifacts/cache/go-mod' .github/workflows/ci.yml
 rg -q -F 'run: make verify-change' .github/workflows/ci.yml
 rg -q -F 'run: make verify-cross-build' .github/workflows/ci.yml

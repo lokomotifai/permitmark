@@ -317,7 +317,7 @@ func listPackages(t *testing.T) []listedPackage {
 			return
 		}
 		repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(filename), "..", ".."))
-		command := exec.Command("go", "list", "-json", "-deps", "./...")
+		command := exec.Command("go", "list", "-json", "-deps", "./cmd/...", "./internal/...", "./test/...")
 		command.Dir = repositoryRoot
 		output, err := command.Output()
 		if err != nil {
@@ -345,9 +345,9 @@ func listPackages(t *testing.T) []listedPackage {
 	})
 	if packageListErr != nil {
 		if packageListStderr != "" {
-			t.Fatalf("go list -json -deps ./...: %v: %s", packageListErr, packageListStderr)
+			t.Fatalf("go list -json -deps source packages: %v: %s", packageListErr, packageListStderr)
 		}
-		t.Fatalf("go list -json -deps ./...: %v", packageListErr)
+		t.Fatalf("go list -json -deps source packages: %v", packageListErr)
 	}
 	return slices.Clone(packageList)
 }
