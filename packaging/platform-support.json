@@ -7,7 +7,7 @@
       "artifact": "preview",
       "build": "cross-built-and-native-exercised",
       "runtime": "native-observed-on-current-host",
-      "limitation": "PermitMark Developer ID candidate independently observed natively; notarization and public distribution unperformed"
+      "limitation": "Exact timestamped Developer ID candidate independently observed natively and accepted by Apple notarization; public distribution unperformed"
     },
     {
       "target": "darwin/amd64",

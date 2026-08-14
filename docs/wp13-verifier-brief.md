@@ -3,27 +3,30 @@
 > Current PermitMark release-candidate brief. A verdict for another source,
 > binary, package, or product name is not transferable.
 
-The exact verification inputs are:
+The current frozen candidate inputs are:
 
-- gate-source commit `8531b89d7d0d1b9d644ec04fab0b7e435a12aad9`;
 - candidate-source commit `6210186e73794e306d990b7b66fffdf728e40410`;
-- exact Developer ID macOS arm64 candidate SHA-256
-  `ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
-- signed WP-10 manifest SHA-256
-  `318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810`;
-- independent signed-WP11 verdict SHA-256
-  `f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`;
-- revised WP-12 manifest SHA-256
-  `cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`;
-- signed-release manifest SHA-256
-  `5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63`;
-- signed macOS arm64 archive SHA-256
-  `c65343402ea892ef8a10b689bc9600dfaed4ba79c32b2926868340fd2dc14aa9`;
-- release checksums SHA-256
-  `ebec202fda1dcdf2f5bd7bca7576e5dcded0fcff4c9d97dc5e338c9d7cd4abaa`.
+- exact timestamped Developer ID macOS arm64 candidate SHA-256
+  `0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad`;
+- notarized WP-10 manifest SHA-256
+  `313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560`;
+- independent notarized-WP11 verdict SHA-256
+  `397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de`;
+- revised notarized WP-12 manifest SHA-256
+  `4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70`;
+- Apple submission ID `8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92`, accepted
+  with status code zero and no reported issues;
+- Team ID `FF83T227P2` and embedded leaf certificate SHA-256
+  `97d086e276466e3c10881467b2f987df85e9e689fd6ba1160979542f1209184a`.
+
+The exact gate-source commit, notarized-release manifest, release checksums,
+archive, and provenance digests are supplied with each verifier assignment.
+They cannot be hard-coded here because the release provenance intentionally
+binds the packaging commit that contains this brief. Reject an assignment that
+does not provide those exact values and private absolute input paths.
 
 The verifier receives only the exact candidate archive/checksum, this brief,
-the independent signed-WP11 verdict, revised WP-12 synthetic manifest, and the
+the independent notarized-WP11 verdict, revised WP-12 synthetic manifest, and the
 commands named in this brief and the public release runbook. It must not receive
 maker reasoning, real managed values, project identifiers, or private task
 content.
@@ -35,10 +38,11 @@ Require the revised WP-12 manifest to bind the same commit,
 binary digest, synthetic chain head, twenty cycles/sixty decisions, native
 cleanup, zero managed-value persistence, permanent real-dogfood waiver, zero
 real-work hours, and accepted residual risk. Require the
-signed-release manifest to bind that commit/digest plus the observed Team ID,
-leaf-certificate digest, five archives, five SPDX documents, and the signed
-WP-10/WP-11 verdicts. A source-only ad-hoc rebuild is preparation evidence, not
-a substitute for that exact signed artifact manifest.
+notarized-release manifest to bind that commit/digest plus the observed Team ID,
+leaf-certificate digest, secure timestamp, Apple submission, five archives,
+five SPDX documents, and the notarized WP-10/WP-11 verdicts. A source-only
+ad-hoc rebuild is preparation evidence, not a substitute for that exact
+notarized artifact manifest.
 
 Run `make gate-release-candidate` natively on Darwin arm64 outside filesystem
 sandboxing, then independently rebuild and compare the candidate. Install the
@@ -61,7 +65,9 @@ report zero, findings are empty, and the handoff never implies real-work
 dogfooding. Require `unresolved_findings=0`; create a mode-0700 verdict
 directory with a mode-0600 verdict and adjacent SHA-256 sidecar. Record
 platform-native versus cross-built observations separately.
-Publication, registry submission, notarization,
-trademark clearance, disclosure operation, CLA approval, Windows signing, and a
-third-party penetration test remain `unperformed` unless directly evidenced;
+Notarization is observed only for the exact macOS arm64 standalone Mach-O.
+Gatekeeper app assessment and ticket stapling are not applicable to that raw
+binary and must never be reported as PASS. Publication, registry submission,
+trademark clearance, disclosure operation, CLA approval, Windows signing, and
+a third-party penetration test remain `unperformed` unless directly evidenced;
 never infer them from a technical gate.

@@ -6,31 +6,24 @@ it only inside a governed child process, redacts matched return data, and writes
 a signed locally verifiable evidence link for each policy decision.
 
 PermitMark is the 2026-08-14 rename of the locally developed Proofmark working
-tree. The pre-rename implementation passed independent local technical gates,
-but those exact source and binary verdicts remain historical Proofmark evidence:
-they do not qualify the renamed PermitMark binary. PermitMark source is now in a
-private repository, and exact commit `6210186e73794e306d990b7b66fffdf728e40410`
-has a local Developer ID signed macOS arm64 maker candidate with SHA-256
-`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`.
-That exact candidate also passed the bounded synthetic authenticated Claude Code
-`2.1.231` allow/ask/deny walkthrough; its private manifest SHA-256 is
-`bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
-Independent signed-WP11 passed with zero unresolved findings; its private
-verdict SHA-256 is
-`f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
-Revised synthetic WP-12 also passed; its private manifest SHA-256 is
-`cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
-Independent WP-13 passed with zero unresolved findings; its private verdict
-SHA-256 is
-`de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7`.
-PermitMark therefore has a macOS arm64 private technical candidate. There is
-still no public release, notarized binary, supported installation, or published
-package.
+tree. Historical Proofmark verdicts do not qualify PermitMark. Exact PermitMark
+source commit `6210186e73794e306d990b7b66fffdf728e40410` produced a hardened-
+runtime Developer ID macOS arm64 candidate with SHA-256
+`0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad`.
+Apple's notarization service accepted that exact timestamped binary under
+submission `8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92`. Independent WP-11 and the
+revised twenty-cycle synthetic WP-12 qualification passed against the same
+bytes. Candidate-specific release evidence is recorded in the checked-in
+launch-readiness ledger; this README does not itself grant publication or
+support status.
+
+PermitMark therefore has a notarized macOS arm64 private technical candidate.
+There is still no public release, supported installation, or published package.
 
 The product owner selected the initial distribution scope as **macOS arm64
-private technical preview only**. This is not stable or public support, and the
-candidate is not notarized. macOS amd64, Linux amd64/arm64, and Windows amd64
-remain unsupported cross-built previews and are outside that selected scope.
+private technical preview only**. Notarization does not turn that scope into
+stable or public support. macOS amd64, Linux amd64/arm64, and Windows amd64
+remain unsupported unsigned cross-built previews outside the selected scope.
 `PermitMark` remains a working name. Preliminary exact-name searches were clean
 in the observed EUIPO, USPTO, and WIPO sessions, but qualified trademark review
 is still required before public visibility.

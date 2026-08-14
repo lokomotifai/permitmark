@@ -6,10 +6,12 @@ implemented and gated locally. The read-only loopback dashboard is integrated.
 Local snapshot release artifacts are reproducible and publish-disabled. An
 exact pre-rename Proofmark Developer ID macOS arm64 candidate passed historical
 independent WP-13 technical conformance and clean-user installation. The current
-PermitMark Developer ID candidate independently passed signed-WP11, revised
-synthetic WP-12, and WP-13 technical conformance and clean-user installation.
-It is not notarized or publicly supported. The selected initial distribution
-target remains macOS arm64 private technical preview only. The other four
+PermitMark timestamped Developer ID candidate was accepted by Apple's
+notarization service and independently passed notarized-WP11 plus revised
+synthetic WP-12. Candidate-specific WP-13 release conformance and clean-user
+installation remain the final private handoff check. It is not published or
+publicly supported. The selected initial distribution target remains macOS
+arm64 private technical preview only. The other four
 targets remain unsupported unsigned cross-built previews outside that scope
 until their platform and signing observations listed below are complete.
 

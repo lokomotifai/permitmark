@@ -1,42 +1,34 @@
-# Local Developer ID candidate signing
+# Developer ID signing and notarization
 
-The current post-rename PermitMark maker candidate passed on 2026-08-14 at exact
-source commit `6210186e73794e306d990b7b66fffdf728e40410`. Its hardened-runtime
-Developer ID macOS arm64 binary SHA-256 is
-`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`;
-the private WP-10 manifest SHA-256 is
-`318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810`.
-This is maker evidence, not an independent verdict, public release, or
-notarized artifact.
+The current post-rename PermitMark candidate comes from exact source commit
+`6210186e73794e306d990b7b66fffdf728e40410`. Its hardened-runtime,
+secure-timestamp Developer ID macOS arm64 binary SHA-256 is
+`0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad`.
+Apple's notarization service accepted the exact submission
+`8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92` with status code zero and no reported
+issues. The private notarized WP-10 manifest SHA-256 is
+`313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560`.
 
-Independent signed-WP11 requalification passed on 2026-08-14 with zero
-unresolved findings. Its private mode-0600 verdict SHA-256 is
-`f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2`.
-The independent source-gate manifest SHA-256 is
-`6d2cdbb8ecdebae17a524766d4e1bed945619339530f39c7e187274d57ba4194`;
-the exact signed clean-user install observation SHA-256 is
-`e4443ab9ccaa1dbd6f8fd05f1c851e72701c4e81ed98e9cb674219efafb20ec2`.
-Revised synthetic WP-12 subsequently passed against the same exact candidate;
-its private manifest SHA-256 is
-`cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638`.
-Independent WP-13 subsequently passed at exact gate-source commit
-`8531b89d7d0d1b9d644ec04fab0b7e435a12aad9`. Its private mode-0600 verdict
-SHA-256 is
-`de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7`.
-The signed-release manifest SHA-256 is
-`5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63`;
-the exact signed macOS arm64 archive SHA-256 is
-`c65343402ea892ef8a10b689bc9600dfaed4ba79c32b2926868340fd2dc14aa9`.
-This is an independently verified private technical candidate, not a
-notarized, published, or supported release.
+Independent notarized-WP11 requalification passed with zero unresolved
+findings. Its private mode-0600 verdict SHA-256 is
+`397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de`;
+the independent source-gate manifest SHA-256 is
+`8b928e6e7aa33f539da53ca960b20a8eee47fba38cd4a30e2155a3b5272ad468`;
+and its clean-user observation SHA-256 is
+`214efc6591d1531651fa925c3b12e787751f069b8a2522c0e9e67259b4eafdea`.
+Revised synthetic WP-12 then passed against the same exact bytes; its private
+manifest SHA-256 is
+`4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70`.
+The exact package-specific WP-13 manifest and independent verdict are recorded
+in `packaging/public-launch-status.json` after that package is frozen and
+verified. None of this publishes a release or creates public support.
 
-The signing gate uses the exact explicitly approved
-Developer ID Application identity, selected by its SHA-1 identity hash because
-the login Keychain currently contains two certificates with the same display
-name. The gate additionally binds the embedded leaf certificate's SHA-256 and
-Team ID, so the SHA-1 value is only an unambiguous `codesign` selector.
+The signing identity is selected by its SHA-1 identity hash because the login
+Keychain contains two certificates with the same display name. Every gate also
+binds the embedded leaf certificate SHA-256 and Team ID; SHA-1 is only the
+unambiguous `codesign` selector.
 
-Run the signed WP-10 candidate gate only with the approved values:
+For a new local, timestamp-free rehearsal candidate, run:
 
 ```sh
 PERMITMARK_SIGNING_IDENTITY_SHA1=BEF889F43627EB304DB1ACCD2508CDDB3BE3D7D9 \
@@ -46,13 +38,14 @@ GOVULNDB=file:///absolute/authorized/local/vulnerability/database \
 make gate-wp10-signed-candidate
 ```
 
-The command performs no publication, upload, notarization, or timestamp-network
-request. It creates a hardened-runtime Developer ID signed macOS arm64 binary
-under the private ignored gate directory, verifies the embedded Apple chain,
-Team ID and leaf digest, and runs the exact binary through the synthetic native
-Keychain/IPC/hook/verify/dashboard/cleanup harness. The ordinary five-target
-snapshot remains an unsigned/ad-hoc local preview; final signed archives and
-notarization remain separate release operations.
+`gate-wp10-signed-candidate` deliberately performs no publication, upload,
+notarization, or timestamp-network request. It is not the current notarized
+candidate. The notarized gate instead consumes an already timestamped exact
+binary plus its ZIP, Apple submission info, and notarization log, then verifies
+the ticket binding, strict signature, Team ID, leaf digest, archive equality,
+native Keychain/IPC/hook behavior, and cleanup. A standalone Mach-O receives a
+notarization ticket but is not an app bundle: Gatekeeper app assessment and
+ticket stapling are recorded as `NOT_APPLICABLE`, never as PASS.
 
 ## Historical Proofmark evidence
 

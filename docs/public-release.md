@@ -1,10 +1,11 @@
 # Public release runbook
 
-PermitMark has a post-rename independently verified macOS arm64 private
-technical candidate. Signed WP-10, independent signed-WP11, revised synthetic
-WP-12, and independent WP-13 passed against the same exact candidate. Nothing
-has been publicly launched or notarized. This runbook orders the remaining
-external work without granting authority to perform any of it. The
+PermitMark has an exact timestamped Developer ID macOS arm64 private technical
+candidate accepted by Apple's notarization service. Independent notarized-WP11
+and revised synthetic WP-12 passed against the same bytes; package-specific
+WP-13 is the final private release-conformance check. Nothing has been publicly
+launched, supported, or published. This runbook orders the remaining external
+work without granting authority to perform any of it. The
 machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
 to list every unresolved checkpoint. A blocked exit is expected until every
@@ -26,7 +27,7 @@ entry has inspected evidence.
    `bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765`.
 2. Completed 2026-08-13T20:38:51Z: the product owner selected only macOS arm64
    as the initial **private technical preview** scope. This is not stable/public
-   support and does not imply notarization or update continuity. Darwin amd64,
+   support and did not itself imply notarization or update continuity. Darwin amd64,
    Linux amd64/arm64, and Windows amd64 remain unsupported cross-built previews
    and are outside the selected distribution scope.
 
@@ -144,28 +145,30 @@ penetration test.
 
 ## Phase 4 — Distribution identity
 
-Historical Proofmark preflight on 2026-08-13 found Xcode `notarytool` 1.1.2, `stapler`,
-`pkgbuild`, and `productbuild` installed. The frozen binary still has SHA-256
-`febe13ae45374b451bb5fde15f43d41b2faac4e1b0a197c0fbdcd46654e42f60`;
-strict `codesign` verification reports a valid Designated Requirement,
-Developer ID Application chain, hardened runtime, and Team ID `FF83T227P2`.
-That binary is not a PermitMark candidate. This is tool/signature readiness only. It does not select a submission
-container, create credentials, contact Apple, notarize, or staple anything.
+Completed 2026-08-14: exact PermitMark source commit
+`6210186e73794e306d990b7b66fffdf728e40410` was rebuilt twice to the same
+pre-sign digest, signed with hardened runtime and a secure Apple timestamp, and
+submitted as ZIP SHA-256
+`f2cff45c8600e499b77ef5099fda5fb92c8f33d0281d878b987dfe2fc2677313`.
+Apple accepted submission `8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92` with
+status code zero and no issues. The exact timestamped binary SHA-256 is
+`0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad`;
+its ticket binds CDHash `35b526c01a62f0af1bc8f19be60533cc74635b34`, architecture
+arm64, Team ID `FF83T227P2`, and the expected Developer ID chain.
 
-The current PermitMark Developer ID maker candidate is commit
-`6210186e73794e306d990b7b66fffdf728e40410`, binary SHA-256
-`ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc`.
-Its strict signature and exact native harness passed, but independent
-requalification and notarization remain unperformed.
+The distributed object is a standalone Mach-O, not an app bundle. Apple's
+service issues its ticket, but `stapler` cannot attach that ticket to the raw
+binary and `spctl` app assessment is not applicable. The gates therefore record
+both as `NOT_APPLICABLE`; neither is represented as a successful app/stapling
+observation. Independent notarized-WP11 and revised synthetic WP-12 passed
+against the exact same binary.
 
-1. Authorize Apple notarization for the exact approved macOS artifact.
-2. Submit, wait for success, staple where applicable, and independently verify
-   the stapled artifact without changing its release identity unexpectedly.
+1. Preserve the exact notarized candidate, Apple response, notary log, and
+   independent verdict digests in every package-specific handoff.
+2. Re-run candidate-specific WP-10 through WP-13 if source, signed bytes,
+   packaging, or any bound input changes.
 3. Decide Windows scope and signing only after a native Windows Git Bash,
    Credential Manager, named-pipe/ACL, dashboard, install, and cleanup run.
-
-The current timestamp-free local Developer ID signature is not notarization and
-does not authorize an upload to Apple.
 
 ## Phase 5 — Publish in dependency order
 

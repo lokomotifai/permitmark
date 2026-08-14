@@ -2,20 +2,22 @@
   "schema_version": 1,
   "public_launch_status": "blocked",
   "technical_candidate": {
-    "status": "independent-wp13-pass-private-technical-candidate",
+    "status": "notarized-wp12-pass-private-technical-candidate-awaiting-independent-wp13",
     "product_name_at_observation": "PermitMark",
     "former_product_name": "Proofmark",
-    "gate_source_commit": "6210186e73794e306d990b7b66fffdf728e40410",
+    "gate_source_commit": "88fe44a2ca53e3aef1c9cb8b5372cfb5e4e8265b",
     "candidate_source_commit": "6210186e73794e306d990b7b66fffdf728e40410",
-    "candidate_sha256": "ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc",
-    "wp10_manifest_sha256": "318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810",
-    "signature_observation_sha256": "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14",
-    "native_exact_candidate_install_sha256": "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530",
-    "independent_verdict_sha256": "f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2",
-    "wp12_manifest_sha256": "cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638",
-    "wp13_signed_release_manifest_sha256": "5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63",
-    "wp13_independent_verdict_sha256": "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7",
-    "observed_at": "2026-08-14T09:34:22Z"
+    "candidate_sha256": "0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad",
+    "wp10_manifest_sha256": "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560",
+    "signature_observation_sha256": "0eec50d90c8250a0185c4dae1c36bffe79e4db72d2eb0ae657dacca01b8e3d38",
+    "native_exact_candidate_install_sha256": "214efc6591d1531651fa925c3b12e787751f069b8a2522c0e9e67259b4eafdea",
+    "independent_verdict_sha256": "397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de",
+    "wp12_manifest_sha256": "4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70",
+    "wp13_signed_release_manifest_sha256": null,
+    "wp13_independent_verdict_sha256": null,
+    "notarization_submission_id": "8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92",
+    "notarization_status": "Accepted",
+    "observed_at": "2026-08-14T11:09:02Z"
   },
   "private_repository_bootstrap": {
     "status": "pushed-private",
@@ -57,13 +59,10 @@
   "checkpoints": [
     {
       "id": "permitmark_requalification",
-      "status": "observed",
-      "evidence": {
-        "digest": "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7",
-        "observed_at": "2026-08-14T09:34:22Z"
-      },
+      "status": "unperformed",
+      "evidence": null,
       "requires_user": true,
-      "next_action": "Repeat candidate-specific WP-10 through WP-13 qualification if source, signed bytes, packaging, or a bound input changes."
+      "next_action": "Complete fresh package-specific independent WP-13 verification for the exact notarized candidate and final packaging commit."
     },
     {
       "id": "exact_candidate_live_claude_walkthrough",
@@ -132,10 +131,13 @@
     },
     {
       "id": "apple_notarization",
-      "status": "unperformed",
-      "evidence": null,
+      "status": "observed",
+      "evidence": {
+        "digest": "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560",
+        "observed_at": "2026-08-14T10:39:26Z"
+      },
       "requires_user": true,
-      "next_action": "Explicitly authorize notarization of the exact release artifact and inspect the stapled result."
+      "next_action": "Repeat notarization only if the exact signed bytes change; standalone Mach-O Gatekeeper app assessment and stapling remain not applicable."
     },
     {
       "id": "windows_signing_decision",

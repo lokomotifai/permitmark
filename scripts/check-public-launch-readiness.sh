@@ -11,19 +11,21 @@ command -v jq >/dev/null 2>&1
 jq -e '
   .schema_version == 1 and
   (.public_launch_status == "blocked" or .public_launch_status == "ready") and
-  .technical_candidate.status == "independent-wp13-pass-private-technical-candidate" and
+  .technical_candidate.status == "notarized-wp12-pass-private-technical-candidate-awaiting-independent-wp13" and
   .technical_candidate.product_name_at_observation == "PermitMark" and
   .technical_candidate.former_product_name == "Proofmark" and
-  .technical_candidate.gate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
+  .technical_candidate.gate_source_commit == "88fe44a2ca53e3aef1c9cb8b5372cfb5e4e8265b" and
   .technical_candidate.candidate_source_commit == "6210186e73794e306d990b7b66fffdf728e40410" and
-  .technical_candidate.candidate_sha256 == "ab5ff78d4e0cb323732773ec2ce1c5ad739ef422dc12e606476a6f0bbe7d8dfc" and
-  .technical_candidate.wp10_manifest_sha256 == "318f59c2d882fc8648a90f096c3a971010f79d1f14b7303146f22494f4b7d810" and
-  .technical_candidate.signature_observation_sha256 == "4a9f5f982df1569ac0e08b90126e39de525c6fad56ccbbb1baa9ef27daa1ce14" and
-  .technical_candidate.native_exact_candidate_install_sha256 == "795dcc02e3be41ae889c9ece898d927797ba8abf895fac5c90dc0fc19c576530" and
-  .technical_candidate.independent_verdict_sha256 == "f9fd788e6945e714a3050db223b5694ae68372de6ca114b14a4234469bf464b2" and
-  .technical_candidate.wp12_manifest_sha256 == "cbc1d1bdbeeee409114bc1c51810ab641b4ca9a459b0bfebe773e79bb2f19638" and
-  .technical_candidate.wp13_signed_release_manifest_sha256 == "5f6058dedcd968a33a667f10ccf664178630225af1b6899da8695708184b2b63" and
-  .technical_candidate.wp13_independent_verdict_sha256 == "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7" and
+  .technical_candidate.candidate_sha256 == "0a248b7238bf5cabf77652bce5ea21fcf669534075c672e9b312afbcc83a80ad" and
+  .technical_candidate.wp10_manifest_sha256 == "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560" and
+  .technical_candidate.signature_observation_sha256 == "0eec50d90c8250a0185c4dae1c36bffe79e4db72d2eb0ae657dacca01b8e3d38" and
+  .technical_candidate.native_exact_candidate_install_sha256 == "214efc6591d1531651fa925c3b12e787751f069b8a2522c0e9e67259b4eafdea" and
+  .technical_candidate.independent_verdict_sha256 == "397449ac75099986e7420f1142db851e9cfe4a4068d1f73686e1a5e7626cd0de" and
+  .technical_candidate.wp12_manifest_sha256 == "4ba6a1f1cbd27902a7706f6fc3002dfa5f5079a3aecd02d7df3f863056686f70" and
+  .technical_candidate.wp13_signed_release_manifest_sha256 == null and
+  .technical_candidate.wp13_independent_verdict_sha256 == null and
+  .technical_candidate.notarization_submission_id == "8d8eed1e-6c13-4bd6-af0b-2fa30c0a0e92" and
+  .technical_candidate.notarization_status == "Accepted" and
   (.technical_candidate.observed_at | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
   .private_repository_bootstrap.status == "pushed-private" and
   .private_repository_bootstrap.repository == "lokomotifai/permitmark" and
@@ -59,9 +61,11 @@ jq -e '
     .evidence.digest == "bb189ee7f108f72fede80f94d01626af389afd5f638b5ba53e14443eb6bb4765" and
     .evidence.observed_at == "2026-08-14T08:01:16Z") and
   (.checkpoints[] | select(.id == "permitmark_requalification") |
+    .status == "unperformed" and .evidence == null) and
+  (.checkpoints[] | select(.id == "apple_notarization") |
     .status == "observed" and
-    .evidence.digest == "de51d798a0455c0cdc4cc8f831f28dfd01d5752ec58b845c6ccb11fc0fdd36e7" and
-    .evidence.observed_at == "2026-08-14T09:34:22Z") and
+    .evidence.digest == "313522556d6436dcbbfe1e88a0b22c0247e939a637717edc7f33ab9cbdc85560" and
+    .evidence.observed_at == "2026-08-14T10:39:26Z") and
   (.checkpoints | type == "array" and length == 14) and
   ([.checkpoints[].id] | unique | length == 14) and
   ([.checkpoints[].id] | sort) == ([
