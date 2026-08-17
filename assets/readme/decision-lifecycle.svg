@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 312" width="880" height="312"
+     preserveAspectRatio="xMidYMid meet" role="img" aria-label="A named request is evaluated against the first matching policy rule and resolves to allow, ask, or deny. Allow issues a single-use ticket, ask requires the Claude approval UI, deny starts no child process, and all three append one signed evidence record."
+     font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+<title>PermitMark decision lifecycle</title>
+<desc>A named request is evaluated against the first matching policy rule and resolves to allow, ask, or deny. Allow issues a single-use ticket, ask requires the Claude approval UI, deny starts no child process, and all three append one signed evidence record.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#7C7A76"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="880" height="312" fill="#FBFAF8"/>
+<rect x="32" y="112" width="168" height="88" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<text x="116" y="140" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#7C7A76" letter-spacing="1.76">REQUEST</text>
+<text x="116" y="166" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="400" fill="#111111">{{pm:NAME}}</text>
+<text x="116" y="187" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">hook or run --</text>
+<path d="M 206 156 H 226" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="232" y="88" width="192" height="136" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<text x="328" y="114" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#7C7A76" letter-spacing="1.76">POLICY</text>
+<text x="328" y="141" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="500" fill="#111111">First matching rule</text>
+<text x="328" y="165" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">anchored command glob</text>
+<text x="328" y="183" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">secret name allowlist</text>
+<line x1="252" y1="194" x2="404" y2="194" stroke="#E7E5DF" stroke-width="1"/>
+<text x="328" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#111111">default: deny</text>
+<rect x="472" y="40" width="176" height="68" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<text x="496" y="70" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#111111">allow</text>
+<text x="496" y="91" text-anchor="start" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">single-use ticket</text>
+<path d="M 654 74 H 690" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="472" y="122" width="176" height="68" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<rect x="472" y="122" width="4" height="68" fill="#D11F26"/>
+<text x="496" y="152" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#D11F26">ask</text>
+<text x="496" y="173" text-anchor="start" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">Claude approval UI</text>
+<path d="M 654 156 H 690" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="472" y="204" width="176" height="68" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<text x="496" y="234" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="500" fill="#111111">deny</text>
+<text x="496" y="255" text-anchor="start" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">no child process</text>
+<path d="M 654 238 H 690" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 430 156 H 448 V 74 H 466" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 430 156 H 466" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 430 156 H 448 V 238 H 466" fill="none" stroke="#7C7A76" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="696" y="40" width="152" height="232" rx="4" fill="#FFFFFF" stroke="#D6D3CC" stroke-width="1"/>
+<text x="772" y="70" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="500" fill="#7C7A76" letter-spacing="1.76">EVIDENCE</text>
+<line x1="712" y1="86" x2="832" y2="86" stroke="#E7E5DF" stroke-width="1"/>
+<text x="772" y="116" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">one signed record</text>
+<text x="772" y="138" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">per decision</text>
+<text x="772" y="170" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="11.5" font-weight="400" fill="#7C7A76">hash-linked chain</text>
+<line x1="712" y1="190" x2="832" y2="190" stroke="#E7E5DF" stroke-width="1"/>
+<rect x="712" y="212" width="120" height="32" rx="16" fill="#F0EFEC" stroke="#F0EFEC" stroke-width="1"/>
+<text x="772" y="232" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="400" fill="#111111">verify</text>
+</svg>

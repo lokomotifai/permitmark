@@ -5,15 +5,15 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. PermitMark has no supported binary release yet.
+        Thanks for the report. PermitMark is a macOS arm64 technical preview with no support claim.
         Do not include credentials, managed values, private project data, or security findings.
         Use [Private Vulnerability Reporting](https://github.com/lokomotifai/permitmark/security/advisories/new) for suspected vulnerabilities.
   - type: input
     id: source
     attributes:
-      label: Source revision
-      description: Commit SHA or exact source snapshot used.
-      placeholder: 40-character Git commit SHA
+      label: Version or source revision
+      description: Output of `permitmark --version`, or the exact commit SHA for a local build.
+      placeholder: v0.1.0-preview.0
     validations:
       required: true
   - type: dropdown

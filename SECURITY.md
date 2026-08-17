@@ -1,9 +1,21 @@
 # Security policy
 
-PermitMark is a security-sensitive project under local development. Its source
-repository is public, but it has no public binary release, supported-version
-line, or supported installation. Do not treat this source snapshot as a
-security control for production credentials.
+PermitMark is a security-sensitive project. Its source repository is public and
+`v0.1.0-preview.0` is published as a macOS arm64 **technical preview**, but there
+is no supported-version line and no support claim. The independent penetration
+test is temporarily deferred and its residual risk is accepted for the preview
+only. Do not treat this preview as a security control for production credentials.
+
+## Supported versions
+
+| Version              | Status                                             | Security fixes                                   |
+| -------------------- | -------------------------------------------------- | ------------------------------------------------ |
+| `main`               | Development                                        | Fixed here first                                 |
+| `v0.1.0-preview.0`   | macOS arm64 technical preview, no support claim     | Addressed by a new preview, not by a backport     |
+| Cross-built previews | macOS amd64, Linux, Windows — never distributed     | Not applicable                                    |
+
+A future stable support statement will cover only artifacts and platforms that
+have passed native release gates and the reopened penetration-test checkpoint.
 
 ## Reporting a vulnerability
 
@@ -41,10 +53,34 @@ An authorized maintainer will:
 No report, artifact, or finding is uploaded or shared with a third party without
 separate authorization for its data classification and destination.
 
-## Support and disclosure limits
+## Response targets and safe harbor
 
-There are currently no supported versions. A future v1 support statement will
-cover only artifacts and platforms that have passed native release gates. The
-threat-model exclusions in [docs/threat-model.md](docs/threat-model.md) are not
-vulnerabilities in themselves, but an unexpected failure inside the claimed
-governed-access boundary is.
+The project has one maintainer and no paid on-call, so these are best-effort
+targets rather than guarantees: acknowledgment within 5 business days, an initial
+assessment within 10 business days, and a disclosure plan agreed with the reporter
+before any public write. If a target slips, the maintainer says so in the advisory
+thread instead of going silent.
+
+Research performed in good faith under this policy — against your own machine,
+using synthetic data, without exfiltrating anyone's data, degrading a third party's
+service, or breaking the law — will not be met with legal action from this project.
+Testing must stay inside your own environment; PermitMark runs entirely on the
+local machine, so there is nothing of ours to test against remotely.
+
+## What is in scope
+
+An unexpected failure **inside** the governed-access boundary is a vulnerability:
+a managed value reaching model output, disk, logs, evidence, process arguments, or
+an unauthorized child; a policy decision that authorizes more than its rule
+allows; a redaction miss on a form PermitMark claims to cover; an evidence chain
+that verifies after tampering; or a dashboard response that returns something it
+promises never to return.
+
+The exclusions in [docs/threat-model.md](docs/threat-model.md) are design
+boundaries, not vulnerabilities — a malicious developer, root, a hostile same-user
+process, a compromised OS, or a secret introduced outside PermitMark. Reports that
+only demonstrate an exclusion will be closed with a pointer to that document.
+
+Non-security questions belong in [SUPPORT.md](SUPPORT.md); conduct incidents in
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md); trademark questions in
+[TRADEMARKS.md](TRADEMARKS.md). None of these use the private security route.

@@ -1,13 +1,15 @@
 # Public release runbook
 
 PermitMark has a public source repository and an exact timestamped Developer ID
-macOS arm64 private technical candidate accepted by Apple's notarization
-service. Independent notarized-WP11, revised synthetic WP-12, and
-package-specific independent WP-13 passed against the same bytes and exact
-packaging commit. No binary release, supported installation, or package has
-been published. This runbook orders the remaining external work without
-granting authority to perform any of it. The
-machine-readable state is
+macOS arm64 candidate accepted by Apple's notarization service. Independent
+notarized-WP11, revised synthetic WP-12, and package-specific independent WP-13
+passed against the same bytes and exact packaging commit. Those exact bytes are
+now published as the `v0.1.0-preview.0` prerelease and distributed through the
+organization-owned Homebrew tap as a macOS arm64 technical preview; no supported
+installation, stable release, or additional platform package exists, and the
+independent penetration test remains deferred. This runbook records the ordered
+release work and the remaining external checkpoints without granting authority to
+perform any of them. The machine-readable state is
 `packaging/public-launch-status.json`; run `make check-public-launch-readiness`
 to list every unresolved checkpoint. A blocked exit is expected until every
 entry has inspected evidence.

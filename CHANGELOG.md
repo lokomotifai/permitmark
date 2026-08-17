@@ -7,15 +7,50 @@ Changelog categories and Semantic Versioning compatibility rules.
 
 ### Changed
 
+- Rewrote `README.md` around the published preview: the installation route now
+  leads, and candidate digests, submission identifiers, milestone codes, and
+  rename history moved to the documents and ledger that own them.
+- Reconciled `SECURITY.md`, `CHECKSUMS.md`, `docs/public-release.md`,
+  `docs/operations.md`, and `docs/threat-model.md` with the published macOS arm64
+  technical preview, and added a supported-version table, an in-scope definition,
+  best-effort response targets, and a safe-harbor statement to the security policy.
+- Replaced the CLI help closing paragraph, which claimed no public release
+  existed, with a preview and no-supported-version statement; the pinned
+  `contracts/cli/v1/help.txt` was updated in the same change.
+
+### Added
+
+- `README.tr.md`, a Turkish translation of the README; the English text stays
+  canonical.
+- Brand and diagram assets under `assets/`, plus `assets/brand/README.md`
+  recording the mark, its design tokens, and its usage rules.
+- Community documents for the closed preview: `SUPPORT.md`, `MAINTAINERS.md`,
+  `GOVERNANCE.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`, and `SECURITY-INSIGHTS.yml`.
+- Documentation and support-question issue forms alongside the existing synthetic
+  bug form.
+
+## [0.1.0-preview.0] - 2026-08-14
+
+Published as a macOS arm64 technical preview: Developer ID signed, Apple-notarized,
+distributed through the `lokomotifai/homebrew-tap` cask, and independently
+qualified against the exact released bytes. Not a stable release and not a support
+claim; the independent penetration test is deferred with accepted preview residual
+risk.
+
+### Changed
+
 - Renamed the active product identity from the rejected working name
   `Proofmark` to `PermitMark`: command, Go module, project configuration,
   Keychain service, local state, IPC protocol, environment variables,
   redaction markers, packages, and draft distribution metadata now use the new
   name. The pre-rename signed binary and WP-10–WP-13 verdicts remain historical
   evidence and do not qualify a PermitMark binary.
-- Renamed the existing empty private GitHub bootstrap from
-  `lokomotifai/proofmark` to `lokomotifai/permitmark`; it remains branchless,
-  remote-free locally, and unpushed.
+- Renamed the GitHub repository from `lokomotifai/proofmark` to
+  `lokomotifai/permitmark`, then pushed, made it public, and hardened it:
+  required review, strict `verify` status, linear history, no force pushes or
+  deletions, read-only default workflow permissions, secret scanning with push
+  protection, Dependabot security updates, and CodeQL on an extended query suite
+  with every initial alert triaged to zero open.
 
 ### Added
 
@@ -24,8 +59,13 @@ Changelog categories and Semantic Versioning compatibility rules.
   loopback dashboard.
 - Deterministic cgo-free preview archives for five target combinations, adjacent
   SHA-256 checksums, SPDX 2.3 SBOMs, and unsigned local provenance statements.
-- Publish-disabled CI definitions plus non-installable Homebrew and winget
-  metadata drafts that use reserved example coordinates.
+- Read-only pull-request and `main` source verification in CI, with scheduled,
+  release, and publishing workflows left disabled.
+- A published `v0.1.0-preview.0` prerelease carrying the exact notarized macOS
+  arm64 archive, and an installable cask in the public `lokomotifai/homebrew-tap`
+  that pins the published archive's SHA-256 and reproduces the same binary digest
+  on a clean-user install. Winget metadata remains a non-installable placeholder
+  while Windows stays outside the selected scope.
 - Hermetic, adversarial, race, fuzz, native macOS arm64, artifact, license, and
   source-to-SBOM verification gates.
 - Independent conformance coverage for all eleven release invariants plus
@@ -64,15 +104,18 @@ Changelog categories and Semantic Versioning compatibility rules.
   loopback dashboard observation, raw/four-Base64 scanning, and scoped cleanup.
   The observed Claude Code build is exact `2.1.231`; this is not a general
   forward-compatibility claim.
-- An explicitly selected initial distribution scope: macOS arm64 private
-  technical preview only. Other build targets remain unsupported cross-built
-  previews; no stable/public support or notarization claim is introduced.
-- An empty private GitHub bootstrap at `lokomotifai/proofmark`, with no local
-  remote or push. GitHub's private-repository ruleset entitlement remains an
-  explicit blocker before the first protected push.
+- An explicitly selected initial distribution scope, first as a private and then
+  as a published macOS arm64 technical preview. Other build targets remain
+  unsupported cross-built previews and are not distributed; no stable or public
+  support claim is introduced.
+- An end-to-end test of GitHub Private Vulnerability Reporting using an outside
+  reporter and a synthetic no-vulnerability report: acknowledged privately and
+  closed without publication, with the immutable observation recorded in the
+  ledger.
 - A preliminary, non-legal trademark screening report that records the former
-  name conflicts and the exact-name PermitMark screen. The new public name
-  remains unfrozen pending qualified counsel review.
+  name conflicts and the exact-name PermitMark screen. The product owner attested
+  that the legal topics were resolved and froze `PermitMark` as the public name;
+  the underlying advice is intentionally not stored in this repository.
 
 ### Security
 
@@ -82,9 +125,9 @@ Changelog categories and Semantic Versioning compatibility rules.
   Host/Origin/path inputs, and embeds all assets without remote endpoints.
 - The authorized local official Go vulnerability database was reviewed by the
   pinned govulncheck gate with no known reachable vulnerability. A future
-  database refresh, public package installation, Windows/Linux/Darwin-amd64
-  native behavior, notarization, penetration testing, and update continuity
-  remain explicitly unobserved or pending; one independently verified local
-  signed candidate does not imply platform support.
+  database refresh, Windows/Linux/Darwin-amd64 native behavior, independent
+  penetration testing, and update continuity remain explicitly unobserved or
+  deferred; a notarized, independently verified macOS arm64 preview does not
+  imply support for any platform.
 
-No release has been published.
+[0.1.0-preview.0]: https://github.com/lokomotifai/permitmark/releases/tag/v0.1.0-preview.0

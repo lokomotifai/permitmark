@@ -11,4 +11,18 @@ vulnerability-reporting flow described in [SECURITY.md](SECURITY.md).
 
 The owner must publish a separately approved contribution and acceptance
 mechanism before external contributions can open. See [CLA.md](CLA.md) for the
-current legal status.
+current legal status and [GOVERNANCE.md](GOVERNANCE.md) for who decides.
+
+## Where to go instead
+
+| Need                          | Route                                        |
+| ----------------------------- | -------------------------------------------- |
+| Synthetic bug, docs defect, question | [SUPPORT.md](SUPPORT.md)              |
+| Suspected vulnerability       | [SECURITY.md](SECURITY.md)                   |
+| Conduct incident              | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)     |
+| Direction and non-goals       | [ROADMAP.md](ROADMAP.md)                     |
+| Using the name or logo        | [TRADEMARKS.md](TRADEMARKS.md)               |
+
+Reporting a defect precisely, with a synthetic reproduction, is genuinely useful
+work even while code contributions are closed. The Code of Conduct applies to
+everyone participating in this repository, including in security advisories.

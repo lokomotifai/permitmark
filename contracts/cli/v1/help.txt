@@ -9,6 +9,5 @@ Usage:
   permitmark verify [--json]
   permitmark dashboard [--port PORT] [--open]
 
-No public release exists yet. In this development build, only --help and
---version identify the local build; public commands are implemented but not a
-published or supported release.
+This is a technical preview with no supported-version line. Use --version to
+identify the running build; a local source build is never a published release.

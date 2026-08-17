@@ -10,11 +10,11 @@ PermitMark timestamped Developer ID candidate was accepted by Apple's
 notarization service and independently passed notarized-WP11, revised synthetic
 WP-12, and package-specific WP-13 release conformance and clean-user
 installation at exact packaging commit
-`593c39a0e00332d042342b6fb6aea628c9bc38c5`. It is not published or publicly
-supported. The selected initial distribution target remains macOS
-arm64 private technical preview only. The other four
-targets remain unsupported unsigned cross-built previews outside that scope
-until their platform and signing observations listed below are complete.
+`593c39a0e00332d042342b6fb6aea628c9bc38c5`. Those bytes are published as the
+`v0.1.0-preview.0` macOS arm64 technical preview; that is a distribution
+decision, not a public support claim. The other four targets remain unsupported
+unsigned cross-built previews outside that scope, are not distributed, and stay
+so until their platform and signing observations listed below are complete.
 
 ## Persistent locations
 

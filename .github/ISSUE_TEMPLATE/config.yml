@@ -3,3 +3,12 @@ contact_links:
   - name: Private security report
     url: https://github.com/lokomotifai/permitmark/security/advisories/new
     about: Report suspected vulnerabilities privately; never include secrets in a public issue.
+  - name: Support routes and boundary
+    url: https://github.com/lokomotifai/permitmark/blob/main/SUPPORT.md
+    about: Which route fits your need, and what preview support does not cover.
+  - name: Threat model
+    url: https://github.com/lokomotifai/permitmark/blob/main/docs/threat-model.md
+    about: What PermitMark protects and which threats are deliberately out of scope.
+  - name: Contribution status
+    url: https://github.com/lokomotifai/permitmark/blob/main/CONTRIBUTING.md
+    about: External contributions are closed during the technical preview.
