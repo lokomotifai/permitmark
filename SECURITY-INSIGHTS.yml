@@ -1,0 +1,110 @@
+header:
+  schema-version: 2.2.0
+  last-updated: "2026-08-17"
+  last-reviewed: "2026-08-17"
+  url: https://raw.githubusercontent.com/lokomotifai/permitmark/main/SECURITY-INSIGHTS.yml
+  comment: >-
+    Local governance runtime for approved secret use by Claude Code. This file
+    describes the project's security posture; it is not a certification, and the
+    independent penetration test is temporarily deferred.
+project:
+  name: PermitMark
+  administrators:
+    - name: Fatih Guner
+      affiliation: Lokomotif AI
+      primary: true
+  repositories:
+    - name: permitmark
+      url: https://github.com/lokomotifai/permitmark
+      comment: Canonical source repository.
+    - name: homebrew-tap
+      url: https://github.com/lokomotifai/homebrew-tap
+      comment: Organization-owned tap distributing the macOS arm64 technical preview cask.
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    security-policy: https://github.com/lokomotifai/permitmark/blob/main/SECURITY.md
+    comment: >-
+      GitHub Private Vulnerability Reporting is the only approved route. The
+      outside-reporter, acknowledgment, and unpublicized-closure path was tested
+      end to end with a synthetic report.
+  documentation:
+    detailed-guide: https://github.com/lokomotifai/permitmark/blob/main/README.md
+    code-of-conduct: https://github.com/lokomotifai/permitmark/blob/main/CODE_OF_CONDUCT.md
+    threat-model: https://github.com/lokomotifai/permitmark/blob/main/docs/threat-model.md
+    signature-verification: https://github.com/lokomotifai/permitmark/blob/main/CHECKSUMS.md
+repository:
+  url: https://github.com/lokomotifai/permitmark
+  status: active
+  accepts-change-request: false
+  accepts-automated-change-request: false
+  comment: >-
+    External contributions are closed during the technical preview; pull requests
+    are not merged or copied. See CONTRIBUTING.md and CLA.md.
+  core-team:
+    - name: Fatih Guner
+      affiliation: Lokomotif AI
+      primary: true
+  license:
+    url: https://github.com/lokomotifai/permitmark/blob/main/LICENSE
+    expression: Apache-2.0
+  documentation:
+    contributing-guide: https://github.com/lokomotifai/permitmark/blob/main/CONTRIBUTING.md
+    security-policy: https://github.com/lokomotifai/permitmark/blob/main/SECURITY.md
+    governance: https://github.com/lokomotifai/permitmark/blob/main/GOVERNANCE.md
+    review-policy: https://github.com/lokomotifai/permitmark/blob/main/GOVERNANCE.md
+  security:
+    assessments:
+      self:
+        comment: >-
+          Executable repository gates plus independent verifier re-runs against
+          exact release bytes: hermetic build, adversarial, race, fuzz, native
+          macOS arm64, zero-egress, artifact-scan, and clean-user install
+          conformance. No certification is claimed.
+    tools:
+      - name: CodeQL
+        type: SCA
+        version: default-setup
+        comment: Extended query suite, remote and local threat model, no open alerts.
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: false
+      - name: govulncheck
+        type: SCA
+        version: "1.6.0"
+        comment: Pinned gate against an explicitly authorized local Go vulnerability database.
+        integration:
+          ad-hoc: false
+          ci: false
+          before-release: true
+      - name: golangci-lint
+        type: SAST
+        version: "2.12.2"
+        comment: Checked-in v2 configuration; required by the verify gate.
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: true
+      - name: Syft
+        type: SCA
+        version: "1.50.0"
+        comment: SPDX 2.3 SBOM generation for release archives.
+        integration:
+          ad-hoc: false
+          ci: false
+          before-release: true
+      - name: GitHub secret scanning
+        type: secret-scanning
+        comment: Push protection enabled; no open alerts.
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: false
+      - name: Dependabot
+        type: SCA
+        comment: Security updates enabled; no open alerts.
+        integration:
+          ad-hoc: false
+          ci: true
+          before-release: false

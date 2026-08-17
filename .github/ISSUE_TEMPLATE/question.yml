@@ -1,0 +1,74 @@
+name: Support question
+description: Ask a focused question about using the technical preview.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        PermitMark is a macOS arm64 technical preview with no support claim; answers are best-effort.
+        Read [SUPPORT.md](https://github.com/lokomotifai/permitmark/blob/main/SUPPORT.md),
+        [README.md](https://github.com/lokomotifai/permitmark/blob/main/README.md), and
+        [docs/threat-model.md](https://github.com/lokomotifai/permitmark/blob/main/docs/threat-model.md) first —
+        many questions are answered by a documented boundary or recovery procedure.
+        Do not include credentials, managed values, private project data, or security findings.
+        Use [Private Vulnerability Reporting](https://github.com/lokomotifai/permitmark/security/advisories/new) for suspected vulnerabilities.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `permitmark --version`, or the source commit SHA for a local build.
+      placeholder: v0.1.0-preview.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - macOS arm64
+        - macOS amd64 (unsupported preview)
+        - Linux amd64 (unsupported preview)
+        - Linux arm64 (unsupported preview)
+        - Windows amd64 (unsupported preview)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Policy and matching
+        - Keychain and secret values
+        - Claude Code hooks and approval
+        - Redaction
+        - Evidence and verification
+        - Dashboard
+        - Installation and build
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: State what you are trying to do, what you tried, and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Synthetic context
+      description: Commands, policy excerpts, or output using fake values only.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: This question contains no secret, private project content, or live credential.
+          required: true
+        - label: I understand this is an unsupported technical preview and answers are best-effort.
+          required: true

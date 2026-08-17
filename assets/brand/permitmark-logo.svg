@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="PermitMark">
+<title>PermitMark</title>
+<desc>A signal-red tile holding two white brackets that enclose a single dot: a governed boundary around one secret value.</desc>
+<rect width="256" height="256" fill="#D11F26"/>
+<path d="M100 52 H52 V204 H100 V180 H76 V76 H100 Z" fill="#FBFAF8"/>
+<path d="M156 52 H204 V204 H156 V180 H180 V76 H156 Z" fill="#FBFAF8"/>
+<circle cx="128" cy="128" r="18" fill="#FBFAF8"/>
+</svg>

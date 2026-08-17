@@ -1,0 +1,63 @@
+name: Documentation report
+description: Report an inaccurate, unclear, or missing statement in the documentation.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Accuracy matters more than polish here: a documented security or status claim
+        that is wrong is a defect worth reporting.
+        Do not include credentials, managed values, private project data, or security findings.
+        Use [Private Vulnerability Reporting](https://github.com/lokomotifai/permitmark/security/advisories/new) for suspected vulnerabilities.
+  - type: input
+    id: location
+    attributes:
+      label: Location
+      description: File path or URL, with a heading or line number where possible.
+      placeholder: docs/threat-model.md — "Excluded threats"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Problem
+      options:
+        - Factually wrong
+        - Contradicts another document
+        - Overstates support, security, or release status
+        - Unclear or ambiguous
+        - Missing information
+        - Broken link, example, or command
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: Current text
+      description: Quote the exact passage.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Explain the problem and, where relevant, what you observed instead.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction
+      description: Optional. A proposed wording is welcome as a comment; pull requests are not accepted during the closed preview.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: This report contains no secret, private project content, or live credential.
+          required: true
+        - label: I do not believe this is a security vulnerability.
+          required: true
